@@ -174,13 +174,13 @@
     /* تطبيق الأندرويد: واجهة الويب للتعرّف لا تعمل داخل WebView، فنستعمل المكوّن الأصلي نفسه الذي يستعمله المسمّع الآلي */
     var NE = G.MusammiEngine && G.MusammiEngine();
     if (NE) {
-      var on = true, cur = 0;
+      var on = true, cur = 0, h0 = [];
       var run = function () {
-        if (!on) return; cur = 0;
+        if (!on) return; cur = 0; h0 = []; var g = getEng && getEng(); if (g && g.p > 0) g.gap = true;
         NE.start(function (t, fin) {
           if (!on) return;
-          var T0 = c.tokenize(t || ""), out = onRes(T0, cur, !!fin);
-          cur = fin ? 0 : cur + (out ? out.used : 0);
+          var T0 = c.tokenize(t || ""), from = c.remap ? c.remap(h0, T0, cur) : cur, out = onRes(T0, from, !!fin);
+          cur = fin ? 0 : from + (out ? out.used : 0); h0 = T0.slice(0, cur);
         }, function (e) {
           if (!on) return;
           if (e === "not-allowed" || e === "service-not-allowed" || e === "network" || e === "language-not-supported") { on = false; onErr(e); return; }
@@ -200,6 +200,7 @@
         var res = e.results[i], fin = !!res.isFinal, from = cons[i] || 0, alts = [], k, en = getEng && getEng(), T0, out;
         for (k = 0; k < res.length; k++) alts.push(res[k].transcript);
         T0 = (en && alts.length > 1 && c.pickAlt) ? c.pickAlt(en, alts, from, fin, hist[i]).T : c.tokenize(alts[0] || "");
+        if (c.remap) from = c.remap(hist[i], T0, from);
         out = onRes(T0, from, fin);
         cons[i] = fin ? T0.length : from + (out ? out.used : 0);
         hist[i] = T0.slice(0, cons[i]);
@@ -207,7 +208,7 @@
       }
     };
     r.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "language-not-supported")) { active = false; onErr(e.error); } };
-    r.onend = function () { if (active) { cons = {}; hist = {}; setTimeout(function () { if (active) { try { r.start(); } catch (e) {} } }, 30); } };
+    r.onend = function () { if (active) { cons = {}; hist = {}; var g = getEng && getEng(); if (g && g.p > 0) g.gap = true; setTimeout(function () { if (active) { try { r.start(); } catch (e) {} } }, 30); } };
     try { r.start(); } catch (e) { return null; }
     return { stop: function () { active = false; try { r.onend = null; r.onresult = null; r.onerror = null; r.abort ? r.abort() : r.stop(); } catch (e) {} } };
   }
