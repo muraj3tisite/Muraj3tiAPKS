@@ -170,7 +170,27 @@
   /* التعرّف الصوتي بنفس إعدادات المسمّع الآلي: نتائج مؤقتة ونهائية، وكل نتيجة تُعالَج من حيث وصلنا (cons) فلا تتأخر الكلمات.
      onRes(tokens, from, isFinal) تعيد {used} */
   function listen(onRes, onErr) {
-    var SR = G.SpeechRecognition || G.webkitSpeechRecognition, c = C(); if (!SR || !c) return null;
+    var c = C(); if (!c) return null;
+    /* تطبيق الأندرويد: واجهة الويب للتعرّف لا تعمل داخل WebView، فنستعمل المكوّن الأصلي نفسه الذي يستعمله المسمّع الآلي */
+    var NE = G.MusammiEngine && G.MusammiEngine();
+    if (NE) {
+      var on = true, cur = 0;
+      var run = function () {
+        if (!on) return; cur = 0;
+        NE.start(function (t, fin) {
+          if (!on) return;
+          var T0 = c.tokenize(t || ""), out = onRes(T0, cur, !!fin);
+          cur = fin ? 0 : cur + (out ? out.used : 0);
+        }, function (e) {
+          if (!on) return;
+          if (e === "not-allowed" || e === "service-not-allowed" || e === "network" || e === "language-not-supported") { on = false; onErr(e); return; }
+          setTimeout(run, 30);
+        });
+      };
+      run();
+      return { stop: function () { on = false; try { NE.stop(); } catch (e) {} } };
+    }
+    var SR = G.SpeechRecognition || G.webkitSpeechRecognition; if (!SR) return null;
     var r, active = true, cons = {};
     try { r = new SR(); } catch (e) { return null; }
     r.lang = "ar-SA"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;

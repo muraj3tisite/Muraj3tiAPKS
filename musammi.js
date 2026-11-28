@@ -344,7 +344,7 @@
   }
   function farJump(T, stable, final) {
     if (!st.on || st.wait || !G.tjFetchPage) return false;
-    var now = Date.now(); if (now - (st.farT || 0) < 1500) return false;
+    var now = Date.now(); if (now - (st.farT || 0) < 900) return false;
     var f = farFind(T, stable, final), cur = (G.tjState && G.tjState.pg) || 0;
     if (!f || !f.pg || f.pg === cur) return false;
     st.farT = now; st.j = f.j; st.wait = true; st.far = true; st.peek = null; st.pos = -1;   /* نحتفظ بالكلام المنطوق ونحدّد الموضع في الصفحة الجديدة */
@@ -380,7 +380,7 @@
     }
     if (!best) return false;
     for (p = 0; p < best.q; p++) reveal(p);   /* الكلمة المقروءة وكل ما قبلها */
-    st.pos = best.q; st.j = best.j; st.s0 = best.p; return true;
+    st.pos = best.q; st.j = best.j; st.s0 = best.p; follow(); return true;
   }
   /* قفزة صامتة: إن أعاد القارئ من موضع آخر (كلمتان متتاليتان صحيحتان) ننتقل إليه دون صافرة، وأقرب موضع للحالي أولًا */
   function findJump(T, avail) {
@@ -400,8 +400,18 @@
   }
   function flash(e, c) { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); }   /* يعيد تشغيل الوميض */
   function markRe(a, b) { for (var i = a; i < b; i++) if (W[i]) W[i].els.forEach(function (e) { flash(e, "wre"); }); if (b > a) setCur(b - 1); }
+  /* يُبقي الكلمة الحالية ظاهرة: إن بدأ القارئ من منتصف الصفحة أو انتقلنا به إلى صفحة أخرى تنزل الصفحة إلى موضعه */
+  function follow() {
+    try {
+      var n = Date.now(); if (n - (st.scT || 0) < 250) return; st.scT = n;
+      var w = W[Math.max(0, Math.min(st.pos, W.length - 1))], e = w && w.els && w.els[0]; if (!e) return;
+      var r = e.getBoundingClientRect(), vh = G.innerHeight || 700;
+      if (r.top < 80 || r.bottom > vh - 200) e.scrollIntoView({ block: "center", behavior: (G.matchMedia && G.matchMedia("(prefers-reduced-motion:reduce)").matches) ? "auto" : "smooth" });
+    } catch (x) {}
+  }
   function adv() {   /* بعد كل تقدّم: إن بلغ القارئ أبعد نقطة وصل إليها سابقًا انتهت الإعادة */
     if (st.pos > st.max) st.max = st.pos;
+    follow();
     if (st.rr && st.pos >= st.max) { st.rr = false; [].forEach.call(document.querySelectorAll("#mushafText .wcur"), function (e) { e.classList.remove("wcur"); }); }
   }
   /* كشف فوري (مثل ترتيل): الكلمة التي ينطقها القارئ الآن تظهر قبل أن يثبّتها التعرّف، ثم تُؤكَّد أو تُخفى */
@@ -570,6 +580,7 @@
   }
   /* من بين بدائل التعرّف نختار الأوفق لموضع القارئ (بدائل الصياغة تقلّل الصافرات الكاذبة) */
   function bestAlt(alts) {
+    if (!st.on) return alts[0];
     var b = alts[0], bs = -1, i, s;
     for (i = 0; i < alts.length; i++) { s = altScore(toks(alts[i].t)); if (s > bs) { bs = s; b = alts[i]; } }
     return b;
@@ -643,6 +654,7 @@
       stop: function () { alive = false; clean(); try { P.stop(); } catch (e) {} }
     };
   }
+  G.MusammiEngine = function () { var P = nativeSR(); return P ? nativeEngine(P) : null; };
   function engine() {
     var NP = nativeSR(); if (NP) return nativeEngine(NP);
     var SR = G.SpeechRecognition || G.webkitSpeechRecognition; if (!SR) return null;
@@ -687,7 +699,7 @@
       if (!ok) return toast("ملف النص غير موجود: ضع data/quran-text.json.", "", 6000);
       var en = engine(); if (!en) return toast(NOSR, "", 6000);
       toast("");
-      st.tmo = 700; st.rec = en; st.on = true; setLive(true);
+      st.tmo = 480; st.rec = en; st.on = true; setLive(true);
       resetPage(); lock();
       setTimeout(buildIndex, 600);   /* فهرس المصحف للبحث عن الصفحة البعيدة، يُبنى بعد بدء الإصغاء فلا يؤخّره */
       var run = function () {
