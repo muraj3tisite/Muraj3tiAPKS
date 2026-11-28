@@ -169,7 +169,7 @@
   function allowed(n) { return n < 15 ? 0 : (n < 30 ? 1 : (n < 60 ? 2 : (n < 100 ? 3 : 4))); }
   /* التعرّف الصوتي بنفس إعدادات المسمّع الآلي: نتائج مؤقتة ونهائية، وكل نتيجة تُعالَج من حيث وصلنا (cons) فلا تتأخر الكلمات.
      onRes(tokens, from, isFinal) تعيد {used} */
-  function listen(onRes, onErr) {
+  function listen(onRes, onErr, getEng) {
     var c = C(); if (!c) return null;
     /* تطبيق الأندرويد: واجهة الويب للتعرّف لا تعمل داخل WebView، فنستعمل المكوّن الأصلي نفسه الذي يستعمله المسمّع الآلي */
     var NE = G.MusammiEngine && G.MusammiEngine();
@@ -191,19 +191,23 @@
       return { stop: function () { on = false; try { NE.stop(); } catch (e) {} } };
     }
     var SR = G.SpeechRecognition || G.webkitSpeechRecognition; if (!SR) return null;
-    var r, active = true, cons = {};
+    var r, active = true, cons = {}, hist = {};
     try { r = new SR(); } catch (e) { return null; }
-    r.lang = "ar-SA"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.lang = "ar-SA"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
     r.onresult = function (e) {
       if (!active) return;
       for (var i = e.resultIndex; i < e.results.length; i++) {
-        var res = e.results[i], fin = !!res.isFinal, T0 = c.tokenize((res[0] && res[0].transcript) || ""), from = cons[i] || 0, out = onRes(T0, from, fin);
+        var res = e.results[i], fin = !!res.isFinal, from = cons[i] || 0, alts = [], k, en = getEng && getEng(), T0, out;
+        for (k = 0; k < res.length; k++) alts.push(res[k].transcript);
+        T0 = (en && alts.length > 1 && c.pickAlt) ? c.pickAlt(en, alts, from, fin, hist[i]).T : c.tokenize(alts[0] || "");
+        out = onRes(T0, from, fin);
         cons[i] = fin ? T0.length : from + (out ? out.used : 0);
+        hist[i] = T0.slice(0, cons[i]);
         if (!active) return;
       }
     };
     r.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "language-not-supported")) { active = false; onErr(e.error); } };
-    r.onend = function () { if (active) { cons = {}; setTimeout(function () { if (active) { try { r.start(); } catch (e) {} } }, 150); } };
+    r.onend = function () { if (active) { cons = {}; hist = {}; setTimeout(function () { if (active) { try { r.start(); } catch (e) {} } }, 30); } };
     try { r.start(); } catch (e) { return null; }
     return { stop: function () { active = false; try { r.onend = null; r.onresult = null; r.onerror = null; r.abort ? r.abort() : r.stop(); } catch (e) {} } };
   }
@@ -533,7 +537,7 @@
         T && (T.fatal = err === "not-allowed" || err === "service-not-allowed" ? "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة."
           : "تعذّر التعرّف الصوتي. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.");
         finish(false);
-      });
+      }, function () { return eng; });
       if (!rec) { T && (T.fatal = "هذا المتصفح لا يدعم التعرّف الصوتي. استخدم Chrome أو Edge أو Safari."); return finish(false); }
       iv = setInterval(function () {
         var el = Date.now() - start; setBar("ikTm", 100 - el / lim * 100);
