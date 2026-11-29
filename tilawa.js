@@ -162,14 +162,16 @@
   /* ===== جلسة تلاوة حرة: يحدّد المحرك موضع القارئ في أي مكان من المصحف ===== */
   function start(o) {
     return load(tier(), o.onProgress).then(function (T) {
-      var ses = T.startFreeRecitation(), un = ses.subscribe(o.onEvent);
+      var ses = o.passage ? T.startMemorization(o.passage) : T.startFreeRecitation(), un = ses.subscribe(o.onEvent);   /* الاختبار يحدّد الآيات، والتسميع الحر يحدّد الموضع بنفسه */
       return T.listen(ses, { prepared: o.prepared, onError: o.onError || function () {} }).then(function (m) {
         return { stop: function () { return m.stop().catch(function () {}).then(function () { try { un(); ses.dispose(); } catch (e) {} }); } };
       }, function (e) { try { un(); ses.dispose(); } catch (x) {} throw e; });
     });
   }
 
-  G.MTilawa = { supported: supported, shouldUse: shouldUse, isReady: isReady, prepareMic: prepareMic, start: start, words: words, info: info, download: download, remove: remove, pref: pref, setPref: setPref, tier: tier, setTier: setTier, MODELS: MODELS };
+  /* تجهيز المحرك مسبقًا (دون ميكروفون) ليبدأ الإصغاء فور الحاجة */
+  function warm() { if (!shouldUse()) return; load(tier()).catch(function () {}); }
+  G.MTilawa = { warm: warm, supported: supported, shouldUse: shouldUse, isReady: isReady, prepareMic: prepareMic, start: start, words: words, info: info, download: download, remove: remove, pref: pref, setPref: setPref, tier: tier, setTier: setTier, MODELS: MODELS };
 
   /* ===== قسم «محرك التسميع» في الإعدادات ===== */
   function ui() {

@@ -5,7 +5,7 @@
    أو من نطاق يحدّده المستخدم: سور، أجزاء، أحزاب، صفحات (من … إلى …)، ويمكن جمع أكثر من نطاق.
    تظهر الآيات المطلوبة بشكل صفحة المصحف نفسها (خط الصفحة QPC وأسطرها وألوان التجويد وعلامة رقم الآية) وتنكشف كلمةً كلمة.
    الإصغاء بالمحرّك نفسه الذي يستعمله المسمّع الآلي في «مصحفي» (G.MushafiCore)، فتتساوى الدقة والسرعة.
-   يحتاج الإنترنت: الصوت من everyayah.com والتعرّف الصوتي من المتصفح. */
+   الصوت من everyayah.com (يحتاج إنترنت؛ دونه تُعرض الآية نصًّا). التعرّف: محرك التلاوة (يعمل دون إنترنت بعد تنزيله) أو تعرّف المتصفح. */
 (function (G) {
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
@@ -169,48 +169,69 @@
   function allowed(n) { return n < 15 ? 0 : (n < 30 ? 1 : (n < 60 ? 2 : (n < 100 ? 3 : 4))); }
   /* التعرّف الصوتي بنفس إعدادات المسمّع الآلي: نتائج مؤقتة ونهائية، وكل نتيجة تُعالَج من حيث وصلنا (cons) فلا تتأخر الكلمات.
      onRes(tokens, from, isFinal) تعيد {used} */
-  function listen(onRes, onErr, getEng) {
-    var c = C(); if (!c) return null;
-    /* تطبيق الأندرويد: واجهة الويب للتعرّف لا تعمل داخل WebView، فنستعمل المكوّن الأصلي نفسه الذي يستعمله المسمّع الآلي */
-    var NE = G.MusammiEngine && G.MusammiEngine();
-    if (NE) {
-      var on = true, cur = 0, h0 = [];
-      var run = function () {
-        if (!on) return; cur = 0; h0 = []; var g = getEng && getEng(); if (g && g.p > 0) g.gap = true;
-        NE.start(function (t, fin) {
-          if (!on) return;
-          var T0 = c.tokenize(t || ""), from = c.remap ? c.remap(h0, T0, cur) : cur, out = onRes(T0, from, !!fin);
-          cur = fin ? 0 : from + (out ? out.used : 0); h0 = T0.slice(0, cur);
-        }, function (e) {
-          if (!on) return;
-          if (e === "not-allowed" || e === "service-not-allowed" || e === "network" || e === "language-not-supported") { on = false; onErr(e); return; }
-          setTimeout(run, 30);
-        });
-      };
-      run();
-      return { stop: function () { on = false; try { NE.stop(); } catch (e) {} } };
-    }
-    var SR = G.SpeechRecognition || G.webkitSpeechRecognition; if (!SR) return null;
-    var r, active = true, cons = {}, hist = {};
+  function listen(onRes, onErr) {
+    var SR = G.SpeechRecognition || G.webkitSpeechRecognition, c = C(); if (!SR || !c) return null;
+    var r, active = true, cons = {};
     try { r = new SR(); } catch (e) { return null; }
-    r.lang = "ar-SA"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    r.lang = "ar-SA"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     r.onresult = function (e) {
       if (!active) return;
       for (var i = e.resultIndex; i < e.results.length; i++) {
-        var res = e.results[i], fin = !!res.isFinal, from = cons[i] || 0, alts = [], k, en = getEng && getEng(), T0, out;
-        for (k = 0; k < res.length; k++) alts.push(res[k].transcript);
-        T0 = (en && alts.length > 1 && c.pickAlt) ? c.pickAlt(en, alts, from, fin, hist[i]).T : c.tokenize(alts[0] || "");
-        if (c.remap) from = c.remap(hist[i], T0, from);
-        out = onRes(T0, from, fin);
+        var res = e.results[i], fin = !!res.isFinal, T0 = c.tokenize((res[0] && res[0].transcript) || ""), from = cons[i] || 0, out = onRes(T0, from, fin);
         cons[i] = fin ? T0.length : from + (out ? out.used : 0);
-        hist[i] = T0.slice(0, cons[i]);
         if (!active) return;
       }
     };
     r.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "network" || e.error === "language-not-supported")) { active = false; onErr(e.error); } };
-    r.onend = function () { if (active) { cons = {}; hist = {}; var g = getEng && getEng(); if (g && g.p > 0) g.gap = true; setTimeout(function () { if (active) { try { r.start(); } catch (e) {} } }, 30); } };
+    r.onend = function () { if (active) { cons = {}; setTimeout(function () { if (active) { try { r.start(); } catch (e) {} } }, 150); } };
     try { r.start(); } catch (e) { return null; }
     return { stop: function () { active = false; try { r.onend = null; r.onresult = null; r.onerror = null; r.abort ? r.abort() : r.stop(); } catch (e) {} } };
+  }
+
+
+  /* ===== محرك التلاوة (Tilawa): يعمل على الجهاز ودون إنترنت بعد تنزيله من الإعدادات =====
+     جلسة حفظ على الآيات المطلوبة فقط. نربط مواضع كلماته بكلمات المقطع (EO) ونحدّث eng وmark كما يفعل التعرّف الصوتي. */
+  function tlOn() { return !!(G.MTilawa && G.MTilawa.shouldUse()); }
+  function tlFail(e) {
+    var r = e && e.reason;
+    if (r === "denied") return "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة.";
+    if (r === "insecure-context") return "الميكروفون يحتاج رابط https.";
+    if (r === "unavailable") return "تعذّر تشغيل الميكروفون على هذا الجهاز.";
+    if (!navigator.onLine) return "محرك التلاوة غير منزَّل على جهازك. اتصل بالإنترنت أو نزّله من الإعدادات.";
+    return "تعذّر تشغيل محرك التلاوة: " + ((e && e.cause && e.cause.message) || (e && e.message) || e);
+  }
+  /* P: المقطع (prepMulti). onPos(r0, r1) / onErr(a, b, ok, id) تُستدعيان بمجال كلمات EO. onReady بعد جهوزية المحرك */
+  function tlListen(P, onPos, onChk, onReady, onFail) {
+    var M2 = G.MTilawa, prep, h = null, stopped = false, ses0 = null, base = {}, cnt = {}, k0, pa;
+    P.EO.forEach(function (e, i) { if (base[e.key] === undefined) base[e.key] = i; cnt[e.key] = (cnt[e.key] || 0) + 1; });
+    function span(loc) {
+      var key = loc && (loc.surah + ":" + loc.ayah), nt = cnt[key], n, a, b;
+      if (!nt || !(loc.word >= 1)) return null;
+      n = M2.words(loc.surah, loc.ayah) || nt;
+      if (n === nt) { a = loc.word - 1; b = a + 1; } else { a = Math.floor((loc.word - 1) * nt / n); b = Math.max(a + 1, Math.floor(loc.word * nt / n)); }
+      a = Math.min(a, nt - 1); b = Math.min(b, nt);
+      return { a: base[key] + a, b: base[key] + b };
+    }
+    try { prep = M2.prepareMic(); } catch (e) { setTimeout(function () { onFail(e); }, 0); return { stop: function () {}, flush: function () { return Promise.resolve(); } }; }
+    pa = P.EO[0]; k0 = { surah: pa.s, fromAyah: pa.a, toAyah: P.EO[P.EO.length - 1].a };
+    M2.start({
+      prepared: prep, passage: k0,
+      onEvent: function (e) {
+        if (stopped && !h) return;
+        if (e.type === "position" && e.state === "locked" && e.observed && e.observed[0]) {
+          var r = span(e.observed[0].word), s0 = e.observed[0].span && span(e.observed[0].span.start);
+          if (r) onPos(s0 ? Math.min(s0.a, r.a) : r.a, r.b);
+        } else if (e.type === "checker") {
+          var q = span(e.location); if (q) onChk(q.a, q.b, e.state, e.id);
+        }
+      },
+      onError: function () {}
+    }).then(function (x) { if (stopped) return x.stop(); h = x; onReady(); }, function (e) { prep.release(); if (!stopped) onFail(e); });
+    return {
+      /* flush: ننهي الجلسة فتصل آخر الأخطاء قبل الحكم النهائي */
+      flush: function () { stopped = true; var x = h; h = null; return x ? x.stop() : (prep.release(), Promise.resolve()); },
+      stop: function () { stopped = true; var x = h; h = null; if (x) x.stop(); else prep.release(); }
+    };
   }
 
   /* ===== الصوت: عبارة الطلب (تسجيل أو نطق المتصفح) وتلاوة الشيخ المنشاوي ===== */
@@ -516,16 +537,38 @@
   function chanceRun(sid, keys, label, P, items) {
     return new Promise(function (resolve) {
       var n = P.E.length, allow = allowed(n), start = Date.now(), lim = Math.min(300000, 15000 + 1500 * n),
-        lastT = Date.now(), seen = false, done = false, rec = null, iv = null, mark = [], core = C(), eng = new core.Engine(P.EO, { start: 0 });
+        lastT = Date.now(), seen = false, done = false, rec = null, iv = null, mark = [], core = C(), eng = new core.Engine(P.EO, { start: 0 }), tl = tlOn(), terr = {};
       var box = $("ikAy"); paint(items, eng, mark, box);
       items.onSwap = function () { if (!done) paint(items, eng, mark, $("ikAy")); };
       function good() { return eng.p >= n && eng.err <= allow; }
       function finish(ok) {
-        if (done) return; done = true; clearInterval(iv); if (rec) rec.stop(); CUR = null;
-        if (!dead(sid)) { box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
-        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (e) { return e <= eng.p; }).length });
+        if (done) return; done = true; clearInterval(iv);
+        var fin = function () {
+          if (tl && !(T && T.fatal)) ok = good();                 /* بعد وصول آخر أخطاء المحرك */
+          CUR = null;
+          if (!dead(sid)) { box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
+          resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (e) { return e <= eng.p; }).length });
+        };
+        if (tl && rec) rec.flush().then(fin, fin); else { if (rec) rec.stop(); fin(); }
       }
       CUR = { finish: finish };
+      if (tl) {
+        rec = tlListen(P, function (a, b) {                        /* موضع القارئ */
+          if (done) return; var i; seen = true; lastT = Date.now();
+          for (i = a; i < b; i++) if (mark[i] !== 2) mark[i] = 1;
+          for (i = a; i >= 0 && !mark[i]; i--) mark[i] = 1;       /* ما قبله قُرئ أيضًا ما لم يُعلَّم خطأ */
+          if (b > eng.p) eng.p = b; eng.done = eng.p >= n;
+          paint(items, eng, mark, box);
+          if (eng.done) finish(good());
+        }, function (a, b, state, id) {                            /* حكم المحرك على كلمة */
+          var i;
+          if (state === "confirmed" && !terr[id]) { terr[id] = [a, b]; for (i = a; i < b; i++) mark[i] = 2; eng.err++; if (!done) beep(); }
+          else if (state === "resolved" && terr[id]) { for (i = terr[id][0]; i < terr[id][1]; i++) mark[i] = 1; delete terr[id]; eng.err = Math.max(0, eng.err - 1); }
+          paint(items, eng, mark, box);
+        }, function () { start = Date.now(); lastT = Date.now(); }, function (e) {   /* المحرك جاهز: يبدأ العدّ من الآن */
+          T && (T.fatal = tlFail(e)); finish(false);
+        });
+      } else
       rec = listen(function (T0, from, fin) {
         if (done) return { used: 0 };
         var out = eng.feed(T0, from, fin);
@@ -538,7 +581,7 @@
         T && (T.fatal = err === "not-allowed" || err === "service-not-allowed" ? "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة."
           : "تعذّر التعرّف الصوتي. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.");
         finish(false);
-      }, function () { return eng; });
+      });
       if (!rec) { T && (T.fatal = "هذا المتصفح لا يدعم التعرّف الصوتي. استخدم Chrome أو Edge أو Safari."); return finish(false); }
       iv = setInterval(function () {
         var el = Date.now() - start; setBar("ikTm", 100 - el / lim * 100);
@@ -603,7 +646,8 @@
   }
 
   function start() {
-    if (!navigator.onLine) return renderSetup("يحتاج الاختبار اتصالًا بالإنترنت. اتصل ثم أعد المحاولة.");
+    if (!navigator.onLine && !tlOn()) return renderSetup("يحتاج الاختبار اتصالًا بالإنترنت، أو نزّل محرك التلاوة من الإعدادات ليعمل دون إنترنت. اتصل ثم أعد المحاولة.");
+    if (tlOn()) G.MTilawa.warm();   /* يُجهَّز المحرك أثناء تلاوة الآية الأولى */
     var R = scopeRange(); if (!R) return renderSetup(CFG.sc === "mine" ? "حدّد حفظك أولًا من «اليوم ← تعديل موضع حفظي»." : "لا توجد آيات كاملة في هذا النطاق.");
     /* تهيئة الصوت داخل نقرة المستخدم (تشترطه بعض المتصفحات) */
     if (!AU) AU = new Audio();

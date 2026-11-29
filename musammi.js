@@ -695,7 +695,7 @@
   }
   /* موضع كلمة المحرك {surah, ayah, word} في ترقيم كلمات المصحف: الصفحة، ومجال الكلمات المرسومة (a..b) داخل الآية */
   function tlInfo(loc) {
-    var X = buildPX(); if (!X || !loc || !X.sb[loc.surah]) return null;
+    var X = buildPX(); if (!X || !loc || X.sb[loc.surah] === undefined) return null;
     var k = X.sb[loc.surah] + loc.ayah - 1, tot = X.V.AY[k] - 1, n = G.MTilawa.words(loc.surah, loc.ayah) || tot, a, b, gw, lo = 1, hi, mid;
     if (!(tot > 0) || !(loc.word >= 1)) return null;
     if (n === tot) { a = loc.word - 1; b = a + 1; } else { a = Math.floor((loc.word - 1) * tot / n); b = Math.max(a + 1, Math.floor(loc.word * tot / n)); }
