@@ -1,15 +1,22 @@
 /* غيّر رقم الإصدار عند كل تحديث تنشره: أي تغيير في هذا الملف يُظهر للمستخدمين رسالة «يتوفر تحديث» */
-var VERSION = "1.9.8";
+var VERSION = "1.9.6";
 var CACHE = "murajaati-" + VERSION;
 /* خطوط صفحات المصحف تُحفظ في مخزن دائم لا يُمسح عند تغيير الإصدار، حتى لا تُنزَّل (نحو ١٠٠ ميجا) من جديد */
 var FONTS = "mfonts-v1";
-function store(url) { return /\/fonts\/p\d+\.woff$/.test(url) ? FONTS : CACHE; }
+/* مشغّل محرك التلاوة (ort + wasm) يُحفظ في مخزن دائم أيضًا، فلا يُنزَّل من جديد عند كل تحديث للتطبيق.
+   النموذج (٦٨ م.ب) ونص المرجع تحفظهما الصفحة نفسها في "tilawa-models" فلا نخزّنهما هنا مرتين. */
+var TIL = "mtilawa-v1";
+function tilExt(u) {
+  return (u.hostname === "tilawa.dev" && u.pathname.indexOf("/v1/runtime/") === 0) ||
+    (u.hostname === "cdn.jsdelivr.net" && u.pathname.indexOf("/npm/onnxruntime-web@") === 0);
+}
+function store(url) { return /\/fonts\/p\d+\.woff$/.test(url) ? FONTS : (/tilawa\.dev\/v1\/runtime\/|onnxruntime-web@/.test(url) ? TIL : CACHE); }
 /* مواقع خارجية يحتاجها التطبيق ونخزّنها ليعمل دون إنترنت بعد أول فتح */
 var EXT = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "www.gstatic.com"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(["./", "manifest.json", "robot.js?v=4", "musammi.js?v=27", "ikhtibar.js?v=13", "mushafi.js?v=7", "backup.js?v=2", "data/quran-text.json"].map(function (u) { return c.add(u).catch(function () {}); }));
+    return Promise.all(["./", "manifest.json", "robot.js?v=4", "tilawa.js?v=1", "tilawa-engine.js?v=1", "musammi.js?v=27", "ikhtibar.js?v=10", "mushafi.js?v=5", "backup.js?v=2", "data/quran-text.json"].map(function (u) { return c.add(u).catch(function () {}); }));
   }));
 });
 
@@ -38,7 +45,12 @@ self.addEventListener("fetch", function (e) {
   if (r.method !== "GET") return;
   if (r.headers.get("range")) return;   /* الصوت (تلاوة الاختبار وعبارة «أكمل») يُترك للشبكة: طلبات الصوت الجزئية لا تُخزَّن */
   var ext = u.origin !== location.origin;
-  if (ext && EXT.indexOf(u.hostname) < 0) return;
+  if (ext && EXT.indexOf(u.hostname) < 0 && !tilExt(u)) return;
+  if (ext && tilExt(u)) {
+    /* ملفات المشغّل ثابتة الإصدار: من الذاكرة أولًا دون إعادة تنزيل في الخلفية (حجمها كبير) */
+    e.respondWith(caches.match(r).then(function (m) { return m || fetch(r).then(function (res) { put(r, res, true); return res; }); }));
+    return;
+  }
   if (!ext && r.mode === "navigate") {
     /* الصفحة: الشبكة أولًا لتصل التحديثات، والنسخة المخزّنة عند انقطاع الإنترنت */
     e.respondWith(
