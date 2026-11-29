@@ -32,7 +32,7 @@
   function setPref(p) { lss("mteng", p); }
   /* مفاتيح «تم التنزيل» (متزامنة): تُكتب بعد نجاح التنزيل وتُمسح عند الحذف */
   function okTiers() { return (lsg("mtilOK") || "").split(",").filter(Boolean); }
-  function isReady(t) { return okTiers().indexOf(t || tier()) >= 0 && lsg("mtilRt") === "1"; }
+  function isReady(t) { return okTiers().indexOf(t || tier()) >= 0 && lsg("mtilRt") === "2" && !!lsg("mtilRtU"); }
   /* هل يُستعمل محرك التلاوة الآن؟ إن اختاره المستخدم، أو انقطع الإنترنت وهو منزَّل */
   function shouldUse() { return supported() && (pref() === "tilawa" || (!navigator.onLine && isReady())); }
 
@@ -44,9 +44,29 @@
       document.head.appendChild(s);
     });
   }
+  /* مشغّل ONNX يُقرأ من مخزن التطبيق نفسه إن وُجد، فلا يعتمد على sw.js ولا على الإنترنت */
+  function ortFromCache() {
+    return caches.open(RCACHE).then(function (c) { return c.match(ORT); }).then(function (r) { return r ? r.text() : null; }).catch(function () { return null; }).then(function (t) {
+      if (!t) return false;
+      var s = document.createElement("script"); s.textContent = t; document.head.appendChild(s); return !!G.ort;
+    });
+  }
   function lib() {
     if (G.TilawaWeb && G.ort) return Promise.resolve();
-    return (G.ort ? Promise.resolve() : script(ORT)).then(function () { return G.TilawaWeb ? 0 : script(ENGINE); });
+    var p = G.ort ? Promise.resolve() : ortFromCache().then(function (ok) { return ok ? 0 : script(ORT); });
+    return p.then(function () { return G.TilawaWeb ? 0 : script(ENGINE); });
+  }
+  /* ملفا التشغيل (mjs + wasm) من المخزن إلى روابط blob محلية، ويُمرَّران للمحرك بدل tilawa.dev */
+  var RTB = null;
+  function rtPaths() {
+    if (RTB) return Promise.resolve(RTB);
+    var u; try { u = JSON.parse(lsg("mtilRtU") || "null"); } catch (e) {}
+    if (!u || !u.mjs || !u.wasm) return Promise.resolve(null);
+    function blob(url, type) {
+      return caches.open(RCACHE).then(function (c) { return c.match(url); }).then(function (r) { if (!r) throw 0; return r.arrayBuffer(); })
+        .then(function (b) { return URL.createObjectURL(new Blob([b], { type: type })); });
+    }
+    return Promise.all([blob(u.mjs, "text/javascript"), blob(u.wasm, "application/wasm")]).then(function (a) { return (RTB = { mjs: a[0], wasm: a[1] }); }, function () { return null; });
   }
 
   /* ===== نص المرجع (٥ م.ب): يُحفظ في نفس مخزن النموذج، فلا يُطلب من الشبكة بعد أول مرة ===== */
@@ -75,25 +95,28 @@
     if (inst && instTier === t) return Promise.resolve(inst);
     if (loading && loadingTier === t) return loading;
     loadingTier = t;
-    loading = lib().then(getRef).then(function (ref) {
+    loading = lib().then(function () { return Promise.all([getRef(), rtPaths()]); }).then(function (a) {
       var old = inst ? inst.dispose().catch(function () {}) : Promise.resolve(); inst = null;
-      return old.then(function () { return G.TilawaWeb.createTilawa({ tier: t, reference: ref, onProgress: onP || function () {} }); });
+      var o = { tier: t, reference: a[0], onProgress: onP || function () {} }; if (a[1]) o.wasmPaths = a[1];
+      return old.then(function () { return G.TilawaWeb.createTilawa(o); });
     }).then(function (x) { inst = x; instTier = t; loading = null; return x; }, function (e) { loading = null; throw e; });
     return loading;
   }
   function release() { var x = inst; inst = null; instTier = ""; return x ? x.dispose().catch(function () {}) : Promise.resolve(); }
 
-  /* ملفات المشغّل (ort + wasm) التي طلبها المحرك أثناء التحميل: نحفظها نحن أيضًا، فيجدها sw.js دون إنترنت */
+  /* ملفات المشغّل التي طلبها المحرك أثناء التحميل (mjs وwasm) مع سكربت ort: نحفظها في "mtilawa-v1" ونسجّل روابطها */
   function prime() {
-    var seen = {}, urls = performance.getEntriesByType("resource").map(function (e) { return e.name; }).filter(function (u) {
-      if (seen[u] || !/tilawa\.dev\/v1\/runtime\/|onnxruntime-web/.test(u)) return false; return (seen[u] = 1);
-    });
-    if (!urls.some(function (u) { return /\.wasm(\?|$)/.test(u); })) return Promise.reject(new Error("لم يُحمَّل مشغّل النموذج"));
+    var seen = [], known = null;
+    try { known = JSON.parse(lsg("mtilRtU") || "null"); } catch (e) {}
+    performance.getEntriesByType("resource").forEach(function (e) { if (/tilawa\.dev\/v1\/runtime\//.test(e.name) && seen.indexOf(e.name) < 0) seen.push(e.name); });
+    var mjs = seen.filter(function (u) { return /\.mjs(\?|$)/.test(u); }).pop() || (known && known.mjs),
+        wasm = seen.filter(function (u) { return /\.wasm(\?|$)/.test(u); }).pop() || (known && known.wasm);
+    if (!mjs || !wasm) return Promise.reject(new Error("لم يُحمَّل مشغّل النموذج"));
     return caches.open(RCACHE).then(function (c) {
-      return Promise.all(urls.map(function (u) {
-        return c.match(u).then(function (m) { return m || fetch(u, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return c.put(u, r); }); });
+      return Promise.all([ORT, mjs, wasm].map(function (u) {
+        return c.match(u).then(function (m) { return m || fetch(u, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " " + u.split("/").pop()); return c.put(u, r); }); });
       }));
-    }).then(function () { lss("mtilRt", "1"); });
+    }).then(function () { lss("mtilRtU", JSON.stringify({ mjs: mjs, wasm: wasm })); lss("mtilRt", "2"); });
   }
 
   /* حالة الملفات المحفوظة فعلًا (للواجهة) */
@@ -114,7 +137,7 @@
   }
   function remove() {
     return release().then(function () { return Promise.all([caches.delete(MCACHE), caches.delete(RCACHE)]); }).then(function () {
-      REF = null; REFN = {}; lss("mtilOK", null); lss("mtilRt", null); setPref("browser");
+      REF = null; REFN = {}; RTB = null; lss("mtilOK", null); lss("mtilRt", null); lss("mtilRtU", null); setPref("browser");
     });
   }
 
