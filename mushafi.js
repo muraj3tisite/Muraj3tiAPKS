@@ -697,7 +697,7 @@
     if (tr) bars(true); else bars(true, 2800);
     AU.msg = ""; AU.cls = "";
     trMeta();
-    if (isRB()) autoPrepare();
+    if (isRB()) { autoPrepare(); if (tlOn()) G.MTilawa.warm(); }
   }
   function trMeta() { if (!built) return; renderAct(); renderFin(); measure(); }
   function measure() {
@@ -755,7 +755,7 @@
     if (!isRB()) { rbEl.style.display = "none"; rbEl.innerHTML = ""; return; }
     var R = G.MRobot, gg = "m", nm = T.robotDef, av = "🤖", ops = "", seen = {};
     try { if (R) { gg = R.who().g; nm = R.name(gg); av = R.svg(gg, 40, AU.active ? "rb-live" : ""); } } catch (e) {}
-    if (AU.E && AU.pg === cur) AU.E.forEach(function (e, k) { if (!seen[e.key]) { seen[e.key] = 1; ops += '<option value="' + k + '"' + (k === AU.st ? " selected" : "") + ">" + (e.af ? "" : "↪ ") + T.ayah + " " + num(e.a) + "</option>"; } });
+    if (!tlOn() && AU.E && AU.pg === cur) AU.E.forEach(function (e, k) { if (!seen[e.key]) { seen[e.key] = 1; ops += '<option value="' + k + '"' + (k === AU.st ? " selected" : "") + ">" + (e.af ? "" : "↪ ") + T.ayah + " " + num(e.a) + "</option>"; } });
     rbEl.style.display = "flex";
     rbEl.innerHTML = '<div class="mq-rbi">' + av + '</div><div class="mq-rbt"><b>' + esc(nm) + '</b><span class="mq-as ' + AU.cls + '" id="mqAs" role="status">' + esc(AU.msg || rbHint()) + "</span></div>" +
       (ops ? '<select id="mqFr" aria-label="' + T.from + '">' + ops + "</select>" : "") +
@@ -862,7 +862,7 @@
     setAs(T.prepText); renderAct();
     loadTextQ(function (ok) {
       if (!on || !isRB()) return;
-      if (!ok) { setAs(T.textFail, "bad"); renderAct(); return; }
+      if (!ok && !tlOn()) { setAs(T.textFail, "bad"); renderAct(); return; }   /* محرك التلاوة لا يحتاج نص البحث */
       if (!pageEl.querySelector(".qw")) return;          /* الصفحة لم تُرسم بعد: يعيد trRender المحاولة */
       autoBuild(0); autoStatus(true); renderAct(); if (cb) cb();
     });
@@ -895,7 +895,7 @@
     if (!AU.eng) return;
     if (!AU.active && !force) return;
     var done = Math.max(0, AU.eng.p - AU.st), total = Math.max(1, AU.E.length - AU.st);
-    setAs((AU.active ? T.listening : rbHint()) + (AU.active ? num(done) + " / " + num(total) + " " + T.words : "") + (AU.eng.err ? " · " + T.errs + " " + num(AU.eng.err) : ""), AU.eng.err ? "warn" : "");
+    setAs((AU.active ? (AU.tlOn ? "محرك تلاوة · " : "") + T.listening : rbHint()) + (AU.active ? num(done) + " / " + num(total) + " " + T.words : "") + (AU.eng.err ? " · " + T.errs + " " + num(AU.eng.err) : ""), AU.eng.err ? "warn" : "");
   }
   function beep() {
     var n = Date.now(); if (n - AU.bt < 600) return; AU.bt = n;
@@ -942,7 +942,7 @@
     if (!sp) return;
     if (sp.pg !== cur) {                                         /* القارئ في صفحة أخرى: ننتقل إليها */
       if (AU.tlWait) { AU.tlQ = { loc: loc, start: start }; return; }
-      if (AU.tlOff !== sp.pg) { AU.tlOff = sp.pg; return; }      /* لا ننتقل حتى يتكرر الموضع في الصفحة الأخرى */
+      if (AU.tlSeen && AU.tlOff !== sp.pg) { AU.tlOff = sp.pg; return; }   /* أثناء التلاوة: لا ننتقل حتى يتكرر الموضع. وأول موضع ننتقل إليه فورًا */
       AU.tlOff = 0; AU.tlWait = true; AU.tlQ = { loc: loc, start: start };
       clearTimeout(AU.tlT); AU.tlT = setTimeout(function () { if (AU.tlWait) { AU.tlWait = false; autoStop(); setAs("تعذّر فتح الصفحة. تأكد من الاتصال ثم اضغط الميكروفون للمتابعة.", "bad"); renderAct(); } }, 15000);
       go(sp.pg); return;
@@ -952,7 +952,11 @@
     ix = tlIdx(sp); if (!ix.length) return;
     lo = ix[0]; hi = ix[ix.length - 1]; from = lo; s0 = start ? tlSpan(start) : null;
     if (s0 && s0.pg === cur) { si = tlIdx(s0); if (si.length) from = Math.min(si[0], lo); } else if (s0 && s0.pg < cur) from = 0;   /* بدأ القراءة من صفحة سابقة */
-    if (AU.tlFull === null) AU.tlFull = from === 0;
+    AU.tlSeen = true;
+    if (AU.tlFull === null) {                                    /* أول موضع في هذه الصفحة */
+      AU.tlFull = from === 0;
+      for (j = 0; j < from; j++) if (!AU.mark[j]) AU.mark[j] = 1;   /* كل ما قبل نقطة بدء القارئ يُكشف دون أي خطأ */
+    }
     for (j = from; j <= hi; j++) if (AU.mark[j] !== 2) AU.mark[j] = 1;
     AU.eng.p = hi + 1; AU.eng.done = AU.eng.p >= AU.E.length;
     paintAuto(); autoStatus(true);
@@ -982,7 +986,7 @@
   function tlStart() {
     var M2 = G.MTilawa, prep;
     try { prep = M2.prepareMic(); } catch (e) { setAs(tlMsg(e), "bad"); renderAct(); return; }   /* داخل نقرة المستخدم */
-    AU.tlPrep = prep; AU.active = true; AU.tlOn = true; AU.tlWait = false; AU.tlQ = null; AU.tlOff = 0; AU.tlE = {}; AU.tlDone = 0; AU.tlFull = null; AU.tlM = null; AU.tlh = null;
+    AU.tlPrep = prep; AU.active = true; AU.tlOn = true; AU.tlWait = false; AU.tlQ = null; AU.tlOff = 0; AU.tlE = {}; AU.tlDone = 0; AU.tlFull = null; AU.tlM = null; AU.tlh = null; AU.tlSeen = false;
     setAs("جارٍ تجهيز المحرك…"); renderAct();
     var run = function () {
       if (!AU.active || !AU.tlOn) return;
