@@ -11,8 +11,8 @@
   var $ = function (i) { return document.getElementById(i); };
   /* القرّاء: kind=ea ملفات آية آية SSSAAA.mp3 (everyayah.com). kind=sura ملف لكل سورة، وتُقصّ الآية منه بجدول توقيت tm = {"السورة":[بداية آية١، بداية آية٢، …، نهاية الأخيرة]} بالثواني */
   var RECS = [
-    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.jpg" },
-    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.jpg" }
+    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.webp" },
+    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp" }
   ];
   function recOf(id) { for (var i = 0; i < RECS.length; i++) if (RECS[i].id === id) return RECS[i]; return RECS[0]; }
   function rec() { return recOf(CFG.r); }
