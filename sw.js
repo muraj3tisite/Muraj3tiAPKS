@@ -1,5 +1,5 @@
 /* غيّر رقم الإصدار عند كل تحديث تنشره: أي تغيير في هذا الملف يُظهر للمستخدمين رسالة «يتوفر تحديث» */
-var VERSION = "1.9.9";
+var VERSION = "1.9.10";
 var CACHE = "murajaati-" + VERSION;
 /* خطوط صفحات المصحف تُحفظ في مخزن دائم لا يُمسح عند تغيير الإصدار، حتى لا تُنزَّل (نحو ١٠٠ ميجا) من جديد */
 var FONTS = "mfonts-v1";
@@ -15,8 +15,9 @@ function store(url) { return /\/fonts\/p\d+\.woff$/.test(url) ? FONTS : (/tilawa
 var EXT = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "www.gstatic.com"];
 
 self.addEventListener("install", function (e) {
+  self.skipWaiting();   /* يُفعَّل التحديث فورًا (والصفحة تُعيد التحميل مرة واحدة) فلا يبقى المستخدم على نسخة قديمة */
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(["./", "manifest.json", "robot.js?v=4", "tilawa.js?v=4", "tilawa-engine.js?v=1", "musammi.js?v=28", "ikhtibar.js?v=11", "mushafi.js?v=7", "backup.js?v=2", "data/quran-text.json"].map(function (u) { return c.add(u).catch(function () {}); }));
+    return Promise.all(["./", "manifest.json", "robot.js?v=4", "tilawa.js?v=5", "tilawa-engine.js?v=1", "musammi.js?v=28", "ikhtibar.js?v=11", "mushafi.js?v=8", "backup.js?v=2", "data/quran-text.json"].map(function (u) { return c.add(u).catch(function () {}); }));
   }));
 });
 

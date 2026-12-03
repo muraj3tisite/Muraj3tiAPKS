@@ -28,8 +28,10 @@
   }
   function tier() { var t = lsg("mtilT"); return t === "full" || t === "lite" ? t : autoTier(); }
   function setTier(t) { lss("mtilT", t); }
-  function pref() { return lsg("mteng") === "tilawa" ? "tilawa" : "browser"; }
-  function setPref(p) { lss("mteng", p); }
+  /* الافتراضي: محرك التلاوة. ولا يُستعمل تعرّف المتصفح إلا إن اختاره المستخدم (مفتاح جديد، فلا يرث اختيارًا قديمًا) */
+  var VER = 5;
+  function pref() { return lsg("mteng2") === "browser" ? "browser" : "tilawa"; }
+  function setPref(p) { lss("mteng2", p); }
   /* مفاتيح «تم التنزيل» (متزامنة): تُكتب بعد نجاح التنزيل وتُمسح عند الحذف */
   function okTiers() { return (lsg("mtilOK") || "").split(",").filter(Boolean); }
   function isReady(t) { return okTiers().indexOf(t || tier()) >= 0 && lsg("mtilRt") === "3" && !!rtRec(); }
@@ -150,12 +152,12 @@
       }
     }).then(function () { return prime(rec); }).then(function () {
       var ok = okTiers(); if (ok.indexOf(t) < 0) ok.push(t); lss("mtilOK", ok.join(","));
-      setPref("tilawa"); forceNet = false; return release();
+      forceNet = false; return release();
     }, function (e) { forceNet = false; throw e; });
   }
   function remove() {
     return release().then(function () { return Promise.all([caches.delete(MCACHE), caches.delete(RCACHE)]); }).then(function () {
-      REF = null; REFN = {}; RTB = {}; lss("mtilOK", null); lss("mtilRt", null); lss("mtilRtU", null); setPref("browser");
+      REF = null; REFN = {}; RTB = {}; lss("mtilOK", null); lss("mtilRt", null); lss("mtilRtU", null); setPref("tilawa");
     });
   }
 
@@ -191,7 +193,18 @@
   /* تجهيز المحرك مسبقًا (دون ميكروفون) ليبدأ الإصغاء فور الحاجة */
   function warm() { if (!shouldUse() || !supported()) return; load(tier()).catch(function () {}); }
   /* نجهّز المحرك مبكرًا (وقت خمول الصفحة) ليبدأ التسميع فورًا */
-  function idleWarm() { var f = function () { warm(); }; if (G.requestIdleCallback) G.requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 2500); }
+  function idleWarm() {
+    var f = function () {
+      if (!supported()) return;
+      info().then(function (i) {
+        var t = tier();
+        /* النموذج محفوظ من تنزيل سابق لكن ملفات التشغيل ناقصة: نكمل التنزيل بصمت (صغير) ثم نجهّز المحرك */
+        if (navigator.onLine && i[t] && i.ref && !isReady(t)) { return download().then(warm, warm); }
+        warm();
+      });
+    };
+    if (G.requestIdleCallback) G.requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 2500);
+  }
 
   /* ===== فحص المحرك: يختبر كل خطوة ويكتب النتيجة، لتعرف أين يتعطل بالضبط ===== */
   function diagnose(log) {
@@ -231,7 +244,7 @@
       });
     }).then(function () { L(null, "انتهى الفحص في " + ((Date.now() - t0) / 1000).toFixed(1) + " ث"); });
   }
-  G.MTilawa = { diagnose: diagnose, warm: warm, supported: supported, shouldUse: shouldUse, isReady: isReady, prepareMic: prepareMic, start: start, words: words, info: info, download: download, remove: remove, pref: pref, setPref: setPref, tier: tier, setTier: setTier, MODELS: MODELS };
+  G.MTilawa = { ver: VER, diagnose: diagnose, warm: warm, supported: supported, shouldUse: shouldUse, isReady: isReady, prepareMic: prepareMic, start: start, words: words, info: info, download: download, remove: remove, pref: pref, setPref: setPref, tier: tier, setTier: setTier, MODELS: MODELS };
 
   /* ===== قسم «محرك التسميع» في الإعدادات ===== */
   function ui() {
@@ -245,7 +258,7 @@
       seg(eng, "e", pref()); seg(tr, "t", tier());
       info().then(function (i) {
         var t = tier(), have = i[t] && i.ref && isReady(t), any = i.full || i.lite;
-        stt.textContent = have ? "✓ المحرك محفوظ على جهازك (" + (t === "full" ? "الكامل" : "الخفيف") + ")، ويعمل التسميع دون إنترنت." : "غير منزَّل بعد: يلزم تنزيله مرة واحدة ليعمل دون إنترنت.";
+        stt.textContent = (have ? "✓ المحرك محفوظ على جهازك (" + (t === "full" ? "الكامل" : "الخفيف") + ")، ويعمل التسميع دون إنترنت." : "غير منزَّل بعد: يلزم تنزيله مرة واحدة ليعمل دون إنترنت.") + " · إصدار " + AR(VER);
         if (!busy) { btn.disabled = have; btn.textContent = have ? "المحرك جاهز ✓" : "تنزيل المحرك للعمل دون إنترنت (نحو " + AR(MODELS[t].mb + 10) + " م.ب)"; }
         del.hidden = !any;
         if (!busy) bar.style.width = have ? "100%" : "0%";

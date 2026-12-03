@@ -656,6 +656,7 @@
   var M = "read", TASK = null, revSet = {}, topEl, botEl, modeEl, actEl, finEl, rbEl, sh2, sh3, textQ = [], textBusy = false;
   function isRB() { return M !== "read"; }   /* المسمّع الآلي يظهر في الحفظ والمراجعة والتسميع */
   function isF() { try { return G.MRobot && G.MRobot.who().g === "f"; } catch (e) { return false; } }
+  G.MUSHAFI_TL = 8;
   var AU = { rec: null, active: false, E: null, W: null, eng: null, st: 0, pg: 0, mark: [], cons: {}, ac: null, bt: 0, tokOf: null, msg: "", cls: "", resume: false, tm: 0 };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function A() { return G.S || null; }
@@ -695,7 +696,7 @@
     [].forEach.call(modeEl.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === m ? "true" : "false"); });
     [].forEach.call(pageEl.querySelectorAll(".aya-t.rev,.qw.on,.qw.x"), function (x) { x.classList.remove("rev", "on", "x"); });
     if (tr) bars(true); else bars(true, 2800);
-    AU.msg = ""; AU.cls = "";
+    AU.msg = ""; AU.cls = ""; AU.noTL = false;
     trMeta();
     if (isRB()) { autoPrepare(); if (tlOn()) G.MTilawa.warm(); }
   }
@@ -910,7 +911,7 @@
 
   /* ===== محرك التلاوة (Tilawa): يعمل على الجهاز، ودون إنترنت بعد تنزيله من الإعدادات =====
      تلاوة حرة: يحدّد المحرك موضع القارئ في أي صفحة، فنكشف الكلمات الصحيحة ونعلّم المبدّلة والمتروكة والزائدة. */
-  function tlOn() { return !!(G.MTilawa && G.MTilawa.shouldUse()); }
+  function tlOn() { return !AU.noTL && !!(G.MTilawa && G.MTilawa.shouldUse()); }
   /* موضع كلمة المحرك {surah, ayah, word} ← كلمات الخط المقابلة في الآية (a..b) وصفحتها */
   function tlSpan(loc) {
     var X = idx(), k = loc ? X.keys[loc.surah + ":" + loc.ayah] : undefined, tot, n, a, b;
@@ -998,7 +999,11 @@
         if (!AU.active || !AU.tlOn) return h.stop();               /* ألغى المستخدم أثناء التحميل */
         AU.tlh = h; autoStatus(true); renderAct();
       }, function (e) {
-        prep.release(); AU.tlPrep = null; AU.active = false; AU.tlOn = false; setAs(tlMsg(e), "bad"); renderAct(); paintAuto();
+        prep.release(); AU.tlPrep = null; AU.active = false; AU.tlOn = false;
+        if (navigator.onLine && (G.SpeechRecognition || G.webkitSpeechRecognition) && !(e && e.reason === "denied")) {   /* تعذّر المحرك: نكمل بتعرّف المتصفح */
+          AU.noTL = true; renderAct(); setAs("تعذّر محرك التلاوة، استُعمل تعرّف المتصفح مؤقتًا.", "warn"); setTimeout(autoStart, 50); return;
+        }
+        setAs(tlMsg(e), "bad"); renderAct(); paintAuto();
       });
     };
     if (!AU.eng || AU.pg !== cur) autoPrepare(run); else run();
