@@ -1,21 +1,27 @@
 /* اختباري — اختبار المحفوظ.
-   تُتلى آية بصوت الشيخ محمد صديق المنشاوي (مرتّل)، ثم تبدأ فرصة القارئ ليكمل ما بعدها.
+   تُتلى آية بصوت القارئ الذي يختاره المستخدم من البطاقات (المنشاوي، سلمان المطيري)، ثم تبدأ فرصة القارئ ليكمل ما بعدها.
    يُكمل القارئ الآيات التالية كلها دفعة واحدة (عددًا محدّدًا من ١ إلى ٥، أو إلى آخر الصفحة)، ثم تأتي آية جديدة، وهكذا.
    الآيات تُختار عشوائيًا من الصفحات المحفوظة (أجزاء كاملة أو صفحات متفرقة، من خطة المستخدم)،
    أو من نطاق يحدّده المستخدم: سور، أجزاء، أحزاب، صفحات (من … إلى …)، ويمكن جمع أكثر من نطاق.
    تظهر الآيات المطلوبة بشكل صفحة المصحف نفسها (خط الصفحة QPC وأسطرها وألوان التجويد وعلامة رقم الآية) وتنكشف كلمةً كلمة.
    الإصغاء بالمحرّك نفسه الذي يستعمله المسمّع الآلي في «مصحفي» (G.MushafiCore)، فتتساوى الدقة والسرعة.
-   الصوت من everyayah.com (يحتاج إنترنت؛ دونه تُعرض الآية نصًّا). التعرّف: محرك التلاوة (يعمل دون إنترنت بعد تنزيله) أو تعرّف المتصفح. */
+   يحتاج الإنترنت: الصوت من everyayah.com والتعرّف الصوتي من المتصفح. */
 (function (G) {
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
-  var AUDIO = "https://everyayah.com/data/Minshawy_Murattal_128kbps/";   /* الشيخ محمد صديق المنشاوي (مرتّل)، ملفات SSSAAA.mp3 */
+  /* القرّاء: kind=ea ملفات آية آية SSSAAA.mp3 (everyayah.com). kind=sura ملف لكل سورة، وتُقصّ الآية منه بجدول توقيت tm = {"السورة":[بداية آية١، بداية آية٢، …، نهاية الأخيرة]} بالثواني */
+  var RECS = [
+    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.jpg" },
+    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.jpg" }
+  ];
+  function recOf(id) { for (var i = 0; i < RECS.length; i++) if (RECS[i].id === id) return RECS[i]; return RECS[0]; }
+  function rec() { return recOf(CFG.r); }
   var BSMN = "بسم لله لرحمن لرحيم";
   function C() { return G.MushafiCore || null; }   /* محرّك المسمّع الآلي (يُحمَّل مع mushafi.js) */
   function nz(s) { var c = C(); return c ? c.norm(s) : ""; }
 
-  var CFG = { n: 5, c: 3, m: "count" };   /* عدد الاختبارات (٥–١٠)، وعدد الآيات المطلوب إكمالها في كل اختبار (١–٥)، ونطاق الإكمال: count = عدد آيات، page = إلى آخر الصفحة */
-  try { var sv = JSON.parse(localStorage.getItem("ikCfg") || "null"); if (sv && sv.n >= 5 && sv.n <= 10 && sv.c >= 1 && sv.c <= 5) CFG = { n: sv.n, c: sv.c, m: sv.m === "page" ? "page" : "count" }; loadScope(sv); } catch (e) {}
+  var CFG = { n: 5, c: 3, m: "count", r: "minshawi" };   /* عدد الاختبارات (٥–١٠)، وعدد الآيات المطلوب إكمالها في كل اختبار (١–٥)، ونطاق الإكمال: count = عدد آيات، page = إلى آخر الصفحة */
+  try { var sv = JSON.parse(localStorage.getItem("ikCfg") || "null"); if (sv && sv.n >= 5 && sv.n <= 10 && sv.c >= 1 && sv.c <= 5) CFG = { n: sv.n, c: sv.c, m: sv.m === "page" ? "page" : "count", r: recOf(sv.r).id }; loadScope(sv); } catch (e) {}
   /* نطاق الاختبار: sc = mine (كل المحفوظ) أو s سور / j أجزاء / h أحزاب / p صفحات. rg: آخر «من–إلى» لكل نوع، ex: نطاقات مضافة [النوع، من، إلى] */
   function maxOf(t) { return { s: 114, j: 30, h: 60, p: 604 }[t] || 0; }
   function okRg(t, a, b) { return a === (a | 0) && b === (b | 0) && a >= 1 && a <= b && b <= maxOf(t); }
@@ -188,52 +194,6 @@
     return { stop: function () { active = false; try { r.onend = null; r.onresult = null; r.onerror = null; r.abort ? r.abort() : r.stop(); } catch (e) {} } };
   }
 
-
-  /* ===== محرك التلاوة (Tilawa): يعمل على الجهاز ودون إنترنت بعد تنزيله من الإعدادات =====
-     جلسة حفظ على الآيات المطلوبة فقط. نربط مواضع كلماته بكلمات المقطع (EO) ونحدّث eng وmark كما يفعل التعرّف الصوتي. */
-  function tlOn() { return !!(G.MTilawa && G.MTilawa.shouldUse()); }
-  function tlFail(e) {
-    var r = e && e.reason;
-    if (r === "denied") return "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة.";
-    if (r === "insecure-context") return "الميكروفون يحتاج رابط https.";
-    if (r === "unavailable") return "تعذّر تشغيل الميكروفون على هذا الجهاز.";
-    if (!navigator.onLine) return "محرك التلاوة غير منزَّل على جهازك. اتصل بالإنترنت أو نزّله من الإعدادات.";
-    return "تعذّر تشغيل محرك التلاوة: " + ((e && e.cause && e.cause.message) || (e && e.message) || e);
-  }
-  /* P: المقطع (prepMulti). onPos(r0, r1) / onErr(a, b, ok, id) تُستدعيان بمجال كلمات EO. onReady بعد جهوزية المحرك */
-  function tlListen(P, onPos, onChk, onReady, onFail) {
-    var M2 = G.MTilawa, prep, h = null, stopped = false, ses0 = null, base = {}, cnt = {}, k0, pa;
-    P.EO.forEach(function (e, i) { if (base[e.key] === undefined) base[e.key] = i; cnt[e.key] = (cnt[e.key] || 0) + 1; });
-    function span(loc) {
-      var key = loc && (loc.surah + ":" + loc.ayah), nt = cnt[key], n, a, b;
-      if (!nt || !(loc.word >= 1)) return null;
-      n = M2.words(loc.surah, loc.ayah) || nt;
-      if (n === nt) { a = loc.word - 1; b = a + 1; } else { a = Math.floor((loc.word - 1) * nt / n); b = Math.max(a + 1, Math.floor(loc.word * nt / n)); }
-      a = Math.min(a, nt - 1); b = Math.min(b, nt);
-      return { a: base[key] + a, b: base[key] + b };
-    }
-    try { prep = M2.prepareMic(); } catch (e) { setTimeout(function () { onFail(e); }, 0); return { stop: function () {}, flush: function () { return Promise.resolve(); } }; }
-    pa = P.EO[0]; k0 = { surah: pa.s, fromAyah: pa.a, toAyah: P.EO[P.EO.length - 1].a };
-    M2.start({
-      prepared: prep, passage: k0,
-      onEvent: function (e) {
-        if (stopped && !h) return;
-        if (e.type === "position" && e.state === "locked" && e.observed && e.observed[0]) {
-          var r = span(e.observed[0].word), s0 = e.observed[0].span && span(e.observed[0].span.start);
-          if (r) onPos(s0 ? Math.min(s0.a, r.a) : r.a, r.b);
-        } else if (e.type === "checker") {
-          var q = span(e.location); if (q) onChk(q.a, q.b, e.state, e.id);
-        }
-      },
-      onError: function () {}
-    }).then(function (x) { if (stopped) return x.stop(); h = x; onReady(); }, function (e) { prep.release(); if (!stopped) onFail(e); });
-    return {
-      /* flush: ننهي الجلسة فتصل آخر الأخطاء قبل الحكم النهائي */
-      flush: function () { stopped = true; var x = h; h = null; return x ? x.stop() : (prep.release(), Promise.resolve()); },
-      stop: function () { stopped = true; var x = h; h = null; if (x) x.stop(); else prep.release(); }
-    };
-  }
-
   /* ===== الصوت: عبارة الطلب (تسجيل أو نطق المتصفح) وتلاوة الشيخ المنشاوي ===== */
   var AU = null, ACX = null;
   function playSrc(src, maxMs) {
@@ -245,8 +205,38 @@
       setTimeout(function () { f(false); }, maxMs || 120000);
     });
   }
-  function play(k) { return playSrc(AUDIO + pad3(D.s[k]) + pad3(D.a[k]) + ".mp3"); }
-  function silence() { try { if (AU) { AU.onended = null; AU.onerror = null; AU.pause(); } } catch (e) {} }
+  var TMC = {};
+  function loadTimings(R) {
+    if (TMC[R.id]) return Promise.resolve(TMC[R.id]);
+    return fetch(R.tm).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || typeof j !== "object") throw 0; return (TMC[R.id] = j); });
+  }
+  /* آية مقصوصة من ملف سورة كاملة: نبدأ من توقيتها وننتهي عند بداية التي بعدها */
+  function playSura(R, k) {
+    var s = D.s[k], a = D.a[k];
+    return loadTimings(R).then(function (tm) {
+      var tt = tm[s], st = tt && tt[a - 1], en = tt && tt[a];
+      if (!(st >= 0) || !(en > st)) return false;
+      return new Promise(function (res) {
+        var d = false, tk = null, f = function (v) { if (d) return; d = true; clearTimeout(tk); AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; AU.onended = null; AU.onerror = null; try { AU.pause(); } catch (e) {} res(v); };
+        var src = R.url(s), go = function () {
+          try { AU.currentTime = st; } catch (e) {}
+          AU.onplaying = function () { AU.onplaying = null; clearTimeout(tk); tk = setTimeout(function () { f(true); }, Math.max(100, (en - AU.currentTime) * 1000)); };
+          AU.ontimeupdate = function () { if (AU.currentTime >= en - .02) f(true); };
+          var p = AU.play(); if (p && p.catch) p.catch(function () { f(false); });
+        };
+        AU.onended = function () { f(true); }; AU.onerror = function () { f(false); };
+        if (AU.getAttribute("src") === src && AU.readyState >= 1) go();
+        else { AU.onloadedmetadata = function () { AU.onloadedmetadata = null; go(); }; AU.src = src; }
+        tk = setTimeout(function () { f(false); }, (en - st) * 1000 + 30000);
+      });
+    }).catch(function () { return false; });
+  }
+  function play(k) {
+    var R = rec();
+    if (AU) { AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; }
+    return R.kind === "sura" ? playSura(R, k) : playSrc(R.base + pad3(D.s[k]) + pad3(D.a[k]) + ".mp3");
+  }
+  function silence() { try { if (AU) { AU.onended = null; AU.onerror = null; AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; AU.pause(); } } catch (e) {} }
   /* صافرة الخطأ: نفسها صافرة المسمّع الآلي */
   function ac() {
     try { var a = (G.MusammiAC && G.MusammiAC()) || ACX || (ACX = new (G.AudioContext || G.webkitAudioContext)()); ACX = a; if (a.state === "suspended") a.resume(); return a; } catch (e) { return null; }
@@ -301,7 +291,17 @@
     "#t-test .ik-ft{display:flex;flex-wrap:wrap;column-gap:10px}#t-test .ik-ft>div{flex:1 1 190px;min-width:0}#t-test .ik-ft select,#t-test .ik-ft input{width:100%}" +
     "#t-test #ikScope{flex-wrap:nowrap}#t-test #ikScope button{flex:1 1 auto;min-width:0;padding:6px 2px;white-space:nowrap;font-size:14px}" +
     "#t-test .ik-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#t-test .ik-ex button{font-size:14px}" +
-    "#t-test .ik-big{font-size:44px;font-weight:800;text-align:center;line-height:1.3;margin:6px 0}";
+    "#t-test .ik-big{font-size:44px;font-weight:800;text-align:center;line-height:1.3;margin:6px 0}" +
+    "#t-test .ik-rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:6px 0 4px}" +
+    "#t-test .ik-rc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px 9px 12px;margin:0;border:2px solid #b98a2e;border-radius:70px 70px 18px 18px;background:radial-gradient(circle at 50% 0,#12306b,#041029 78%);color:#f5b83d;cursor:pointer;font:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}" +
+    "#t-test .ik-rc[aria-pressed=true]{border-color:#f5b83d;box-shadow:0 0 0 2px rgba(245,184,61,.55),0 8px 22px rgba(245,184,61,.25);transform:translateY(-2px)}" +
+    "#t-test .ik-rc:not([aria-pressed=true]){opacity:.82}" +
+    "#t-test .ik-ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1.08;border-radius:60px 60px 10px 10px;overflow:hidden;background:linear-gradient(#1a3d82,#0b1f4a);border:1px solid rgba(245,184,61,.5)}" +
+    "#t-test .ik-ph b{font-size:46px;font-weight:800;color:#f5b83d}" +
+    "#t-test .ik-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    "#t-test .ik-rn{font-size:15px;font-weight:800;line-height:1.5;text-align:center;color:#f5b83d}" +
+    "#t-test .ik-rn i{display:block;font-style:normal;font-size:12px;font-weight:500;color:#c5d0e6}" +
+    "#t-test .ik-rc[aria-pressed=true] .ik-rn::before{content:'✦ ';font-size:12px}";
   function css() { if ($("ikCss")) return; var s = document.createElement("style"); s.id = "ikCss"; s.textContent = CSS; document.head.appendChild(s); }
 
   var root = function () { return $("t-test"); };
@@ -348,8 +348,11 @@
     for (i = 5; i <= 10; i++) seg1 += '<button data-n="' + i + '" aria-pressed="' + (CFG.n === i) + '">' + AR(i) + "</button>";
     for (i = 1; i <= 5; i++) seg2 += '<button data-c="' + i + '" aria-pressed="' + (CFG.c === i) + '">' + cl[i - 1] + "</button>";
     el.innerHTML = '<div class="card"><h2>اختباري</h2>' +
-      '<p class="sub">تُتلى عليك آية بصوت الشيخ محمد صديق المنشاوي، ثم ' + gn("أكمل", "أكملي") + ' ما بعدها من حفظك، الآيات التالية كلها دفعة واحدة، فإن أصبتَ ظهرت كلها، ثم تأتي آية جديدة.</p>' +
+      '<p class="sub">تُتلى عليك آية بصوت الشيخ ' + esc(rec().name) + '، ثم ' + gn("أكمل", "أكملي") + ' ما بعدها من حفظك، الآيات التالية كلها دفعة واحدة، فإن أصبتَ ظهرت كلها، ثم تأتي آية جديدة.</p>' +
       (msg ? '<p class="warn" role="alert">' + esc(msg) + "</p>" : "") +
+      '<label>القارئ</label><div class="ik-rcs" id="ikR">' + RECS.map(function (r) {
+        return '<button type="button" class="ik-rc" data-r="' + r.id + '" aria-pressed="' + (CFG.r === r.id) + '"><span class="ik-ph"><b>' + r.ini + '</b>' + (r.img ? '<img src="' + r.img + '" alt="" loading="lazy">' : "") + '</span><span class="ik-rn">' + esc(r.name) + "<i>" + esc(r.sub) + "</i></span></button>";
+      }).join("") + "</div>" +
       (D ? '<div id="ikScBox">' + scopeHTML() + '</div><p id="ikSum" role="status"></p>' : "") +
       '<label>عدد الاختبارات</label><div class="seg" id="ikN">' + seg1 + "</div>" +
       '<label>نطاق الإكمال بعد الآية</label><div class="seg" id="ikM"><button data-m="count" aria-pressed="' + !pm + '">عدد من الآيات</button><button data-m="page" aria-pressed="' + pm + '">إلى آخر الصفحة</button></div>' +
@@ -357,6 +360,7 @@
       '<div class="row"><button class="p" id="ikGo" disabled>ابدأ الاختبار</button></div>' +
       '<p class="sub" style="margin-top:10px">يحتاج اتصالًا بالإنترنت وإذن الميكروفون.</p></div>';
     if (D) paintScope();
+    [].forEach.call(el.querySelectorAll(".ik-ph img"), function (im) { im.addEventListener("error", function () { im.remove(); }); });   /* بلا صورة: يبقى الحرف الأول */
   }
 
   function renderRun() {
@@ -537,38 +541,16 @@
   function chanceRun(sid, keys, label, P, items) {
     return new Promise(function (resolve) {
       var n = P.E.length, allow = allowed(n), start = Date.now(), lim = Math.min(300000, 15000 + 1500 * n),
-        lastT = Date.now(), seen = false, done = false, rec = null, iv = null, mark = [], core = C(), eng = new core.Engine(P.EO, { start: 0 }), tl = tlOn(), terr = {};
+        lastT = Date.now(), seen = false, done = false, rec = null, iv = null, mark = [], core = C(), eng = new core.Engine(P.EO, { start: 0 });
       var box = $("ikAy"); paint(items, eng, mark, box);
       items.onSwap = function () { if (!done) paint(items, eng, mark, $("ikAy")); };
       function good() { return eng.p >= n && eng.err <= allow; }
       function finish(ok) {
-        if (done) return; done = true; clearInterval(iv);
-        var fin = function () {
-          if (tl && !(T && T.fatal)) ok = good();                 /* بعد وصول آخر أخطاء المحرك */
-          CUR = null;
-          if (!dead(sid)) { box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
-          resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (e) { return e <= eng.p; }).length });
-        };
-        if (tl && rec) rec.flush().then(fin, fin); else { if (rec) rec.stop(); fin(); }
+        if (done) return; done = true; clearInterval(iv); if (rec) rec.stop(); CUR = null;
+        if (!dead(sid)) { box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
+        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (e) { return e <= eng.p; }).length });
       }
       CUR = { finish: finish };
-      if (tl) {
-        rec = tlListen(P, function (a, b) {                        /* موضع القارئ */
-          if (done) return; var i; seen = true; lastT = Date.now();
-          for (i = a; i < b; i++) if (mark[i] !== 2) mark[i] = 1;
-          for (i = a; i >= 0 && !mark[i]; i--) mark[i] = 1;       /* ما قبله قُرئ أيضًا ما لم يُعلَّم خطأ */
-          if (b > eng.p) eng.p = b; eng.done = eng.p >= n;
-          paint(items, eng, mark, box);
-          if (eng.done) finish(good());
-        }, function (a, b, state, id) {                            /* حكم المحرك على كلمة */
-          var i;
-          if (state === "confirmed" && !terr[id]) { terr[id] = [a, b]; for (i = a; i < b; i++) mark[i] = 2; eng.err++; if (!done) beep(); }
-          else if (state === "resolved" && terr[id]) { for (i = terr[id][0]; i < terr[id][1]; i++) mark[i] = 1; delete terr[id]; eng.err = Math.max(0, eng.err - 1); }
-          paint(items, eng, mark, box);
-        }, function () { start = Date.now(); lastT = Date.now(); }, function (e) {   /* المحرك جاهز: يبدأ العدّ من الآن */
-          T && (T.fatal = tlFail(e)); finish(false);
-        });
-      } else
       rec = listen(function (T0, from, fin) {
         if (done) return { used: 0 };
         var out = eng.feed(T0, from, fin);
@@ -646,8 +628,7 @@
   }
 
   function start() {
-    if (!navigator.onLine && !tlOn()) return renderSetup("يحتاج الاختبار اتصالًا بالإنترنت، أو نزّل محرك التلاوة من الإعدادات ليعمل دون إنترنت. اتصل ثم أعد المحاولة.");
-    if (tlOn()) G.MTilawa.warm();   /* يُجهَّز المحرك أثناء تلاوة الآية الأولى */
+    if (!navigator.onLine) return renderSetup("يحتاج الاختبار اتصالًا بالإنترنت. اتصل ثم أعد المحاولة.");
     var R = scopeRange(); if (!R) return renderSetup(CFG.sc === "mine" ? "حدّد حفظك أولًا من «اليوم ← تعديل موضع حفظي»." : "لا توجد آيات كاملة في هذا النطاق.");
     /* تهيئة الصوت داخل نقرة المستخدم (تشترطه بعض المتصفحات) */
     if (!AU) AU = new Audio();
@@ -669,6 +650,12 @@
     if (b.dataset.n) { CFG.n = +b.dataset.n; saveCfg(); [].forEach.call($("ikN").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
     if (b.dataset.m) { CFG.m = b.dataset.m === "page" ? "page" : "count"; saveCfg(); [].forEach.call($("ikM").children, function (x) { x.setAttribute("aria-pressed", x === b); }); $("ikCBox").classList.toggle("hide", CFG.m === "page"); return; }
     if (b.dataset.c) { CFG.c = +b.dataset.c; saveCfg(); [].forEach.call($("ikC").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
+    if (b.dataset.r) {
+      var R = recOf(b.dataset.r);
+      if (R.kind !== "sura") { CFG.r = R.id; saveCfg(); return renderSetup(); }
+      b.disabled = true;   /* قارئ بملف سورة: نتأكد من وجود جدول توقيت آياته قبل اعتماده */
+      return loadTimings(R).then(function () { CFG.r = R.id; saveCfg(); renderSetup(); }, function () { renderSetup("جدول توقيت آيات «" + R.name + "» غير موجود بعد (" + R.tm + ")، فبقي القارئ السابق."); });
+    }
     if (b.dataset.sc) { CFG.sc = b.dataset.sc; saveCfg(); return renderScope(); }
     if (b.dataset.ex) { CFG.ex.splice(+b.dataset.ex, 1); saveCfg(); return renderScope(); }
     if (b.id === "ikAdd") { CFG.ex = chosen(); saveCfg(); return renderScope(); }
