@@ -1,18 +1,19 @@
 /* اختباري — اختبار المحفوظ.
-   تُتلى آية بصوت القارئ الذي يختاره المستخدم من البطاقات (المنشاوي، سلمان المطيري)، ثم تبدأ فرصة القارئ ليكمل ما بعدها.
+   تُتلى آية بصوت القارئ الذي يختاره المستخدم من البطاقات (المنشاوي، سلمان المطيري، محمد اللحيدان)، ثم تبدأ فرصة القارئ ليكمل ما بعدها.
    يُكمل القارئ الآيات التالية كلها دفعة واحدة (عددًا محدّدًا من ١ إلى ٥، أو إلى آخر الصفحة)، ثم تأتي آية جديدة، وهكذا.
    الآيات تُختار عشوائيًا من الصفحات المحفوظة (أجزاء كاملة أو صفحات متفرقة، من خطة المستخدم)،
    أو من نطاق يحدّده المستخدم: سور، أجزاء، أحزاب، صفحات (من … إلى …)، ويمكن جمع أكثر من نطاق.
    تظهر الآيات المطلوبة بشكل صفحة المصحف نفسها (خط الصفحة QPC وأسطرها وألوان التجويد وعلامة رقم الآية) وتنكشف كلمةً كلمة.
    الإصغاء بالمحرّك نفسه الذي يستعمله المسمّع الآلي في «مصحفي» (G.MushafiCore)، فتتساوى الدقة والسرعة.
-   يحتاج الإنترنت: الصوت من everyayah.com (المنشاوي) وway2quran.com (سلمان) والتعرّف الصوتي من المتصفح. */
+   يحتاج الإنترنت: الصوت من everyayah.com (المنشاوي) وway2quran.com (سلمان) وmp3quran.net (اللحيدان) والتعرّف الصوتي من المتصفح. */
 (function (G) {
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
   /* القرّاء: kind=ea ملفات آية آية SSSAAA.mp3 (everyayah.com). kind=sura ملف لكل سورة، وتُقصّ الآية منه بجدول توقيت tm = {"السورة":[بداية آية١، بداية آية٢، …، نهاية الأخيرة]} بالثواني */
   var RECS = [
     { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.webp" },
-    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp" }
+    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp" },
+    { id: "luhaidan", name: "محمد اللحيدان", sub: "حفص عن عاصم", ini: "م", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/luhaidan.json", img: "img/reciters/luhaidan.webp" }
   ];
   function recOf(id) { for (var i = 0; i < RECS.length; i++) if (RECS[i].id === id) return RECS[i]; return RECS[0]; }
   function rec() { return recOf(CFG.r); }
