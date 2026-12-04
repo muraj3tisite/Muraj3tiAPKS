@@ -5,7 +5,7 @@
    أو من نطاق يحدّده المستخدم: سور، أجزاء، أحزاب، صفحات (من … إلى …)، ويمكن جمع أكثر من نطاق.
    تظهر الآيات المطلوبة بشكل صفحة المصحف نفسها (خط الصفحة QPC وأسطرها وألوان التجويد وعلامة رقم الآية) وتنكشف كلمةً كلمة.
    الإصغاء بالمحرّك نفسه الذي يستعمله المسمّع الآلي في «مصحفي» (G.MushafiCore)، فتتساوى الدقة والسرعة.
-   يحتاج الإنترنت: الصوت من everyayah.com والتعرّف الصوتي من المتصفح. */
+   يحتاج الإنترنت: الصوت من everyayah.com (المنشاوي) وway2quran.com (سلمان) والتعرّف الصوتي من المتصفح. */
 (function (G) {
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
@@ -205,7 +205,7 @@
       setTimeout(function () { f(false); }, maxMs || 120000);
     });
   }
-  var TMC = {};
+  var TMC = {}, CUT = null;
   function loadTimings(R) {
     if (TMC[R.id]) return Promise.resolve(TMC[R.id]);
     return fetch(R.tm).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || typeof j !== "object") throw 0; return (TMC[R.id] = j); });
@@ -217,13 +217,13 @@
       var tt = tm[s], st = tt && tt[a - 1], en = tt && tt[a];
       if (!(st >= 0) || !(en > st)) return false;
       return new Promise(function (res) {
-        var d = false, tk = null, f = function (v) { if (d) return; d = true; clearTimeout(tk); AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; AU.onended = null; AU.onerror = null; try { AU.pause(); } catch (e) {} res(v); };
+        var d = false, tk = null, iv = null, f = function (v) { if (d) return; d = true; clearTimeout(tk); clearInterval(iv); if (CUT === f) CUT = null; AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; AU.onended = null; AU.onerror = null; try { AU.pause(); } catch (e) {} res(v); };
         var src = R.url(s), go = function () {
           try { AU.currentTime = st; } catch (e) {}
-          AU.onplaying = function () { AU.onplaying = null; clearTimeout(tk); tk = setTimeout(function () { f(true); }, Math.max(100, (en - AU.currentTime) * 1000)); };
-          AU.ontimeupdate = function () { if (AU.currentTime >= en - .02) f(true); };
+          iv = setInterval(function () { if (!AU.paused && !AU.seeking && AU.currentTime >= en - .02) f(true); }, 40);   /* بحسب موضع الصوت، فلا يقطعه بطء التحميل */
           var p = AU.play(); if (p && p.catch) p.catch(function () { f(false); });
         };
+        CUT = f;
         AU.onended = function () { f(true); }; AU.onerror = function () { f(false); };
         if (AU.getAttribute("src") === src && AU.readyState >= 1) go();
         else { AU.onloadedmetadata = function () { AU.onloadedmetadata = null; go(); }; AU.src = src; }
@@ -236,7 +236,7 @@
     if (AU) { AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; }
     return R.kind === "sura" ? playSura(R, k) : playSrc(R.base + pad3(D.s[k]) + pad3(D.a[k]) + ".mp3");
   }
-  function silence() { try { if (AU) { AU.onended = null; AU.onerror = null; AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; AU.pause(); } } catch (e) {} }
+  function silence() { if (CUT) CUT(false); try { if (AU) { AU.onended = null; AU.onerror = null; AU.ontimeupdate = null; AU.onplaying = null; AU.onloadedmetadata = null; AU.pause(); } } catch (e) {} }
   /* صافرة الخطأ: نفسها صافرة المسمّع الآلي */
   function ac() {
     try { var a = (G.MusammiAC && G.MusammiAC()) || ACX || (ACX = new (G.AudioContext || G.webkitAudioContext)()); ACX = a; if (a.state === "suspended") a.resume(); return a; } catch (e) { return null; }
@@ -358,7 +358,8 @@
       '<label>نطاق الإكمال بعد الآية</label><div class="seg" id="ikM"><button data-m="count" aria-pressed="' + !pm + '">عدد من الآيات</button><button data-m="page" aria-pressed="' + pm + '">إلى آخر الصفحة</button></div>' +
       '<div id="ikCBox"' + (pm ? ' class="hide"' : "") + '><label>عدد الآيات المطلوب إكمالها دفعة واحدة</label><div class="seg" id="ikC">' + seg2 + "</div></div>" +
       '<div class="row"><button class="p" id="ikGo" disabled>ابدأ الاختبار</button></div>' +
-      '<p class="sub" style="margin-top:10px">يحتاج اتصالًا بالإنترنت وإذن الميكروفون.</p></div>';
+      '<p class="sub" style="margin-top:10px">يحتاج اتصالًا بالإنترنت وإذن الميكروفون.</p>' +
+      '<p class="sub">توقيت تلاوة سلمان المطيري: <span dir="ltr">QUD Technologies - Qur\'anic Universal Audio (https://qud.dev)</span> — <a href="data/timings/LICENSE.txt" target="_blank" rel="noopener">الرخصة</a></p></div>';
     if (D) paintScope();
     [].forEach.call(el.querySelectorAll(".ik-ph img"), function (im) { im.addEventListener("error", function () { im.remove(); }); });   /* بلا صورة: يبقى الحرف الأول */
   }
