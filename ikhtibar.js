@@ -564,12 +564,12 @@
     });
   }
   function paint(items, eng, mark, box) {
-    var i, j, it, first = -1, bad;
+    var i, j, it, first = -1, bad, hi = eng.hi != null ? eng.hi : eng.p;   /* hi: أبعد كلمة بلغها القارئ، وp: موضعه الآن (يتراجع عند إعادة القراءة) */
     for (i = 0; i < items.length; i++) {
       it = items[i]; if (!it.el) continue;
-      if (it.thr <= eng.p && !it.el.classList.contains("on")) it.el.classList.add("on");
+      if (it.thr <= hi && !it.el.classList.contains("on")) it.el.classList.add("on");
       if (first < 0 && it.thr > eng.p && !it.mark) first = i;
-      if (!it.mark && it.el.classList.contains("on") && !it.el.classList.contains("x")) { bad = false; for (j = it.a; j < it.b; j++) if (mark[j] === 2) bad = true; if (bad) it.el.classList.add("x"); }
+      if (!it.mark && it.el.classList.contains("on")) { bad = false; for (j = it.a; j < it.b; j++) if (mark[j] === 2) bad = true; it.el.classList.toggle("x", bad); }   /* الكلمة المصحَّحة تزول علامة خطئها وحدها */
     }
     [].forEach.call(box.querySelectorAll(".nx"), function (e) { e.classList.remove("nx"); });
     if (first >= 0) { items[first].el.classList.add("nx"); try { var rc = items[first].el.getBoundingClientRect(); if (rc.top < 110 || rc.bottom > (window.innerHeight || 700) - 150) items[first].el.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) {} }
@@ -580,7 +580,7 @@
     [].forEach.call(box.querySelectorAll(".nx"), function (e) { e.classList.remove("nx"); });
     items.forEach(function (it) {
       if (!it.el || it.el.classList.contains("on")) return;
-      it.el.classList.add("on"); if (!ok && !it.mark) it.el.classList.add("x");
+      it.el.classList.add("on");   /* الكلمة التي لم تُقرأ تُكشف عادية: الأحمر لما أخطأ فيه القارئ فعلًا فقط */
     });
   }
 
@@ -611,37 +611,61 @@
   /* الإصغاء بمحرك Tilawa: الآيات المطلوبة معروفة مسبقًا، فيتابع موضع القارئ ويؤكد أخطاءه */
   function tilRun(sid, keys, P, items) {
     return new Promise(function (resolve) {
-      var n = P.E.length, words = {}, done = false, ending = false, iv = null, endT = null, mark = [], eng = { p: 0, err: 0 }, bad = {},
+      var n = P.E.length, words = {}, done = false, ending = false, iv = null, endT = null, mark = [], eng = { p: 0, hi: 0, err: 0 }, bad = {}, pend = {}, allw = [], widx = {}, hw = -1, lw = -1, rrFrom = -1,
         start = Date.now(), lim = Math.min(300000, 15000 + 1500 * n), lastT = start, seen = false, ses = null, wide = null, til0 = null, evN = 0, chunks = 0, peak = 0, voiceAt = 0, listenAt = 0, stage = 0;
       keys.forEach(function (key, ix) {
         var off = ix ? P.ends[ix - 1] : 0;
         words[+key.split(":")[1]] = P.disp.filter(function (x) { return !x.mark && x.a >= off && x.b <= P.ends[ix]; });
       });
+      allw = P.disp.filter(function (x) { return !x.mark; }); allw.forEach(function (x, i) { widx[x.a] = i; });
       var surah = +keys[0].split(":")[0], ayahs = keys.map(function (k) { return +k.split(":")[1]; });
       var box = $("ikAy"); paint(items, eng, mark, box);
       items.onSwap = function () { if (!done) paint(items, eng, mark, $("ikAy")); };
       function wordAt(r) { var w = r && r.surah === surah && words[r.ayah]; return w && w.length ? w[Math.max(0, Math.min(w.length - 1, r.word - 1))] : null; }
+      /* كل كلمة تُحاسَب وحدها: خطأ كلمة لا يمسّ جارتها، وتصحيحها يزيل خطأها وحده */
+      function fixW(w) { if (!w || !bad[w.a]) return; delete bad[w.a]; eng.err--; for (var j2 = w.a; j2 < w.b; j2++) mark[j2] = 1; }
+      /* بلغ القارئ آخر الكلمات: إن بقي خطأ يُسقطه، أو شكّ لم يُحسم، أمهلناه ليعيد القراءة ويصحّح قبل الحكم */
+      function checkEnd() {
+        if (done || ending) return;
+        clearTimeout(endT); endT = null;
+        if (eng.hi < n) return;
+        endT = setTimeout(close, (eng.err > allowed(n) || Object.keys(pend).length) ? 3500 : 250);
+      }
       function onEvent(e) {
         if (done) return;
-        var w, j;
+        var w, j, wi, x;
         evN++; if (evN <= 14 || e.type === "position") dbg("ev " + e.type + "/" + e.state + (e.observed && e.observed[0] && e.observed[0].word ? " " + e.observed[0].word.surah + ":" + e.observed[0].word.ayah + ":" + e.observed[0].word.word : ""));
         if (e.type === "position" && e.state === "locked" && e.observed && e.observed[0]) {
           w = wordAt(e.observed[0].word); if (!w) { dbg("word not on page"); return; }
-          seen = true;
-          if (w.b > eng.p) { eng.p = w.b; lastT = Date.now(); }
-          if (eng.p >= n && !endT) endT = setTimeout(close, 250);   /* مهلة قصيرة لتأكيد خطأ في آخر الكلمات */
+          seen = true; wi = widx[w.a];
+          if (w.b > eng.hi || wi !== lw) lastT = Date.now();   /* نشاط حقيقي: تقدّم أو انتقال لكلمة أخرى (إعادة قراءة) */
+          lw = wi;
+          if (w.b > eng.hi) { eng.hi = w.b; eng.p = w.b; hw = wi; rrFrom = -1; }
+          else {
+            eng.p = w.b;
+            if (wi < hw) rrFrom = rrFrom < 0 ? wi : Math.min(rrFrom, wi);   /* أعاد القارئ من موضع أقدم */
+          }
+          if (rrFrom >= 0) { for (x = rrFrom; x < wi; x++) fixW(allw[x]); if (wi >= hw) rrFrom = -1; }   /* ما أعاده صحيحًا يزول خطؤه */
+        } else if (e.type === "checker" && e.state === "suspected") {
+          if (e.id) pend[e.id] = 1; checkEnd(); return;
         } else if (e.type === "checker" && e.state === "confirmed") {
-          w = wordAt(e.location); if (!w || bad[w.a]) return;
-          bad[w.a] = 1; eng.err++; for (j = w.a; j < w.b; j++) mark[j] = 2; beep();
+          if (e.id) delete pend[e.id];
+          w = wordAt(e.location); if (!w || bad[w.a]) { checkEnd(); return; }
+          bad[w.a] = 1; eng.err++; for (j = w.a; j < w.b; j++) mark[j] = 2; beep(); lastT = Date.now();
+        } else if (e.type === "checker" && (e.state === "resolved" || e.state === "uncertain")) {   /* resolved: أعاد القارئ الكلمة فصحّحها */
+          if (e.id) delete pend[e.id];
+          if (e.state === "resolved") { fixW(wordAt(e.location)); lastT = Date.now(); } else { checkEnd(); return; }
         } else return;
         paint(items, eng, mark, $("ikAy"));
+        checkEnd();
       }
+
       function finish(ok) {
         if (done) return; done = true; clearInterval(iv); clearTimeout(endT); if (MIC) MIC.listen(null); if (ses) ses.dispose(); if (wide) { try { wide.dispose(); } catch (x) {} wide = null; } CUR = null;
         if (!dead(sid)) { box = $("ikAy"); box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
-        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (x) { return x <= eng.p; }).length });
+        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (x) { return x <= eng.hi; }).length });
       }
-      function judge() { finish(eng.p >= n && eng.err <= allowed(n)); }
+      function judge() { finish(eng.hi >= n && eng.err <= allowed(n)); }
       /* ننهي الجلسة ليحسم المحرك ما بقي (آخر الكلمات والأخطاء المعلّقة) ثم نحكم */
       function close() {
         if (done || ending) return; ending = true; if (MIC) MIC.listen(null);
@@ -695,7 +719,7 @@
       });
       MIC.ready.then(function () { dbg("mic ready"); return G.MTilawa.load(); }).then(function (til) {
         if (done) return; til0 = til; dbg("engine ready, session " + surah + ":" + Math.min.apply(null, ayahs) + "-" + Math.max.apply(null, ayahs));
-        ses = til.startMemorization({ surah: surah, fromAyah: Math.min.apply(null, ayahs), toAyah: Math.max.apply(null, ayahs) }, { confirm: { after: "delay", ms: 400 } });
+        ses = til.startMemorization({ surah: surah, fromAyah: Math.min.apply(null, ayahs), toAyah: Math.max.apply(null, ayahs) }, { confirm: { after: "delay", ms: 1100 } });
         ses.subscribe(onEvent);
         q.splice(0).forEach(function (c) { ses.pushAudio(c[0], c[1]).catch(function () {}); });
       }).catch(function (e) { fail(e); });
@@ -709,11 +733,11 @@
         lastT = Date.now(), seen = false, done = false, rec = null, iv = null, mark = [], core = C(), eng = new core.Engine(P.EO, { start: 0 });
       var box = $("ikAy"); paint(items, eng, mark, box);
       items.onSwap = function () { if (!done) paint(items, eng, mark, $("ikAy")); };
-      function good() { return eng.p >= n && eng.err <= allow; }
+      function good() { return eng.hi >= n && eng.err <= allow; }
       function finish(ok) {
         if (done) return; done = true; clearInterval(iv); if (rec) rec.stop(); CUR = null;
         if (!dead(sid)) { box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
-        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (e) { return e <= eng.p; }).length });
+        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (e) { return e <= eng.hi; }).length });
       }
       CUR = { finish: finish };
       rec = listen(function (T0, from, fin) {
@@ -722,7 +746,7 @@
         if (T0.length > from) { seen = true; lastT = Date.now(); }
         out.ev.forEach(function (v) { mark[v.i] = v.ok ? 1 : 2; if (!v.ok) beep(); });
         paint(items, eng, mark, box);
-        if (eng.done) finish(good());
+        if (eng.done && eng.err <= allow) finish(good());   /* إن بقي خطأ يُسقط الاختبار فنُمهل القارئ ليعيد القراءة ويصحّح (تنهيه مهلة السكوت أدناه) */
         return out;
       }, function (err) {
         T && (T.fatal = err === "not-allowed" || err === "service-not-allowed" ? "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة."
@@ -732,7 +756,7 @@
       if (!rec) { T && (T.fatal = "هذا المتصفح لا يدعم التعرّف الصوتي. استخدم Chrome أو Edge أو Safari."); return finish(false); }
       iv = setInterval(function () {
         var el = Date.now() - start; setBar("ikTm", 100 - el / lim * 100);
-        if (el > lim || (seen && Date.now() - lastT > (n > 40 ? 7000 : 5500))) finish(good());
+        if (el > lim || (seen && Date.now() - lastT > (eng.done ? 3500 : (n > 40 ? 7000 : 5500)))) finish(good());
       }, 250);
     });
   }
