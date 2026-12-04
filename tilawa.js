@@ -50,5 +50,23 @@
       close: function () { closed = true; sink = null; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close().catch(function () {}); }
     };
   }
-  G.MTilawa = { supported: supported, load: load, openMic: openMic };
+  /* تنزيل المحرك تلقائيًا فور فتح التطبيق (مرة واحدة ثم يُحفظ). شريط صغير يبيّن التقدّم ويختفي عند الاكتمال. */
+  function prefetch() {
+    if (inst || loading || !supported() || navigator.onLine === false) return;
+    var bar = null, t0 = Date.now(), AD = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+    function show(pc) {
+      if (!bar) {
+        bar = document.createElement("div"); bar.setAttribute("role", "status");
+        bar.style.cssText = "position:fixed;z-index:99999;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:rgba(11,31,74,.94);color:#f5b83d;border:1px solid rgba(245,184,61,.5);border-radius:999px;padding:7px 16px;font:600 13px Tajawal,system-ui,sans-serif;direction:rtl;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none";
+        document.body.appendChild(bar);
+      }
+      bar.textContent = "\u062C\u0627\u0631\u064D \u062A\u062C\u0647\u064A\u0632 \u0645\u062D\u0631\u0643 \u0627\u0644\u062A\u0633\u0645\u064A\u0639\u2026 " + String(pc).replace(/\d/g, function (d) { return AD[d]; }) + "\u066A";
+    }
+    function hide() { if (bar) { bar.remove(); bar = null; } }
+    load(show).then(hide, hide);
+  }
+  function auto() { setTimeout(prefetch, 1200); }
+  if (document.readyState === "complete") auto(); else G.addEventListener("load", auto);
+  G.addEventListener("online", function () { setTimeout(prefetch, 500); });
+  G.MTilawa = { supported: supported, load: load, openMic: openMic, prefetch: prefetch };
 })(typeof window !== "undefined" ? window : globalThis);

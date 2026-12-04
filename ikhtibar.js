@@ -537,10 +537,10 @@
   }
 
   /* فرصة القارئ لإكمال آية: تُرجع true إن أكملها صحيحة. الإصغاء والمطابقة كلمةً كلمة بمحرّك المسمّع الآلي نفسه */
-  function chance(sid, keys, label, k1) {
-    var P0 = prepMulti(keys);
+  function chance(sid, keys, label, k1, pre) {
+    var P0 = (pre && pre.P) || prepMulti(keys);
     setSt("🎤 " + label);
-    return showView(P0, k1, keys.length).then(function (items) {
+    return (pre && pre.v ? pre.v : showView(P0, k1, keys.length)).then(function (items) {
       if (dead(sid)) return { ok: false, done: 0 };
       return chanceRun(sid, keys, label, P0, items);
     });
@@ -642,17 +642,20 @@
     setBar("ikPg", i / T.prompts.length * 100); setBar("ikTm", 0);
     $("ikAy").className = "ik-ay"; $("ikAy").innerHTML = "";
     setSt("🎧 " + gn("استمع", "استمعي") + " إلى الآية…");
-    fonts(pagesFor(pr.k + 1, pr.len)).catch(function () {});   /* تجهيز خطوط الصفحات أثناء تلاوة الآية */
+    for (d = 1; d <= pr.len; d++) keys.push(keyOf(pr.k + d));
+    /* الكلمات المحجوبة (الخانات الفارغة) تظهر أثناء تلاوة الشيخ، فتكون حاضرة فور انتهائه */
+    var pre = null;
+    try { var PP = prepMulti(keys); pre = { P: PP, v: showView(PP, pr.k + 1, pr.len) }; } catch (e) { pre = null; }
     var heard = await play(pr.k); if (dead(sid)) return;
     if (!heard) {   /* تعذّر الصوت: نعرض نص الآية ليستمر الاختبار */
+      pre = null;
       setSt("تعذّر تشغيل الصوت، هذه هي الآية:");
       var pi = await showView(prepMulti([keyOf(pr.k)]), pr.k, 1); if (dead(sid)) return;
       pi.forEach(function (it) { if (it.el) it.el.classList.add("on"); }); $("ikAy").classList.add("ok");
       await wait(4500); if (dead(sid)) return;
     }
-    for (d = 1; d <= pr.len; d++) keys.push(keyOf(pr.k + d));
     /* الآيات التالية كلها دفعة واحدة، لا آية آية */
-    res = await chance(sid, keys, pr.len > 1 ? gn("أكمل", "أكملي") + " الآيات التي بعدها كلها (" + (pr.len === 2 ? "آيتان" : AR(pr.len) + (pr.len > 10 ? " آية" : " آيات")) + ") دفعة واحدة" : gn("أكمل", "أكملي") + " الآية التي بعدها", pr.k + 1);
+    res = await chance(sid, keys, pr.len > 1 ? gn("أكمل", "أكملي") + " الآيات التي بعدها كلها (" + (pr.len === 2 ? "آيتان" : AR(pr.len) + (pr.len > 10 ? " آية" : " آيات")) + ") دفعة واحدة" : gn("أكمل", "أكملي") + " الآية التي بعدها", pr.k + 1, pre);
     if (dead(sid) || T.fatal) return;
     done = res.done; pass = res.ok;
     T.res.push({ k: pr.k, len: pr.len, done: done, ok: pass });
