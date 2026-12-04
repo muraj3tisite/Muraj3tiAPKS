@@ -39,9 +39,25 @@
   }
   /* يُستدعى داخل نقرة المستخدم (يشترطه آيفون). يبقى الميكروفون مفتوحًا طوال الاختبار، ولا يُمرَّر الصوت إلا حين يُضبط sink */
   function openMic() {
-    var C = G.AudioContext || G.webkitAudioContext, ctx = new C(), sink = null, closed = false, node = null, buf = [], len = 0, stream = null;
+    var C = G.AudioContext || G.webkitAudioContext, ctx = new C(), sink = null, closed = false, node = null, buf = [], len = 0, stream = null, src = null, lastChunk = 0, rq = null,
+      CON = { audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
     ctx.resume().catch(function () {});
-    var ready = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
+    try { ctx.onstatechange = function () { if (!closed && ctx.state !== "running") ctx.resume().catch(function () {}); }; } catch (e) {}
+    /* بعد تشغيل صوت الشيخ قد يتجمّد التقاط الميكروفون أو ينقطع (خصوصًا على الجوال): نعيد فتحه تلقائيًا فتصل كلمات القارئ للمحرك */
+    function healthy() { var t = stream && stream.getAudioTracks && stream.getAudioTracks()[0]; return !!t && t.readyState === "live" && !t.muted && ctx.state === "running"; }
+    function reacquire() {
+      if (closed || rq || !node) return rq;
+      rq = navigator.mediaDevices.getUserMedia(CON).then(function (s2) {
+        rq = null; var old = stream;
+        if (closed) { s2.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s2; try { if (src) src.disconnect(); } catch (e) {}
+        src = ctx.createMediaStreamSource(s2); src.connect(node);
+        if (old && old !== s2) old.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        ctx.resume().catch(function () {});
+      }, function () { rq = null; });
+      return rq;
+    }
+    var ready = navigator.mediaDevices.getUserMedia(CON).then(function (s) {
       stream = s;
       if (closed) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       var url = URL.createObjectURL(new Blob(['registerProcessor("m-tap",class extends AudioWorkletProcessor{process(i){var c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}})'], { type: "text/javascript" }));
@@ -49,6 +65,7 @@
         URL.revokeObjectURL(url);
         node = new AudioWorkletNode(ctx, "m-tap");
         node.port.onmessage = function (e) {
+          lastChunk = Date.now();
           if (!sink) { buf = []; len = 0; return; }
           buf.push(e.data); len += e.data.length;
           if (len < ctx.sampleRate / 10) return;                     /* دفعات من ١٠٠ مللي ثانية */
@@ -56,13 +73,21 @@
           sink(all, ctx.sampleRate);
         };
         var mute = ctx.createGain(); mute.gain.value = 0;
-        ctx.createMediaStreamSource(s).connect(node); node.connect(mute).connect(ctx.destination);
+        src = ctx.createMediaStreamSource(s); src.connect(node); node.connect(mute).connect(ctx.destination);
       });
     });
     ready.catch(function () {});
     return {
       ready: ready,
-      listen: function (fn) { buf = []; len = 0; sink = fn; if (fn && ctx.state !== "running") ctx.resume().catch(function () {}); },
+      listen: function (fn) {
+        buf = []; len = 0; sink = fn;
+        if (!fn) return;
+        if (ctx.state !== "running") ctx.resume().catch(function () {});
+        var t0 = Date.now();
+        if (node && !healthy()) reacquire();
+        setTimeout(function () { if (!closed && sink === fn && lastChunk < t0) { ctx.resume().catch(function () {}); reacquire(); } }, 1200);   /* لم يصل صوت: أعد فتح الميكروفون */
+        setTimeout(function () { if (!closed && sink === fn && lastChunk < t0) reacquire(); }, 3500);
+      },
       close: function () { closed = true; sink = null; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close().catch(function () {}); }
     };
   }
@@ -214,7 +239,7 @@
      cb.pos(ix, first): الكلمة ix نطقها القارئ (موضع مؤكَّد). cb.err(ix): خطأ مؤكَّد في الكلمة ix.
      الصفحة التي تضم سورتين تُفتح لها جلسة لكل سورة حتى يتحدد موضع القارئ، ثم تبقى جلسة سورته وحدها. */
   function track(items, cb) {
-    var segs = [], sess = [], alive = false, tk = 0, mic = null, til = null, flushing = false;
+    var segs = [], sess = [], alive = false, tk = 0, mic = null, til = null, flushing = false, fr = null, fk = "", fn = 0;
     items.forEach(function (it, ix) {
       var sg = segs[segs.length - 1], g;
       if (!sg || sg.s !== it.s) { sg = { s: it.s, lo: ix, hi: ix, from: it.a, to: it.a, by: {}, n: segs.length }; segs.push(sg); }
@@ -230,13 +255,14 @@
     function kill(o) { o.dead = true; try { o.ses.dispose(); } catch (e) {} }
     function open(sg) {
       var o = { sg: sg, dead: false, ses: null };
-      try { o.ses = til.startMemorization({ surah: sg.s, fromAyah: sg.from, toAyah: sg.to }, { confirm: { after: "delay", ms: 1800 } }); } catch (e) { return null; }
+      try { o.ses = til.startMemorization({ surah: sg.s, fromAyah: sg.from, toAyah: sg.to }, { confirm: { after: "delay", ms: 1100 } }); } catch (e) { return null; }
       o.ses.subscribe(function (ev) { onEv(o, ev); });
       sess.push(o); return o;
     }
     function onEv(o, ev) {
       var ix, nx;
       if (o.dead || !alive) return;
+      if (ev.type === "position" && ev.state === "lost") { freeOn(); return; }   /* القارئ ترك هذه الصفحة: نبحث عن موضعه */
       if (ev.type === "position" && ev.state === "locked" && ev.observed && ev.observed[0]) {
         ix = idxOf(o.sg, ev.observed[0].word); if (ix < 0) return;
         if (sess.length > 1 && !flushing) sess.slice().forEach(function (x) { if (x !== o) kill(x); });   /* عرفنا سورة القارئ */
@@ -249,7 +275,25 @@
         if (ev.state === "confirmed") cb.err(ix); else if (cb.fix) cb.fix(ix);   /* resolved: أعاد القارئ الكلمة فصحّحها */
       }
     }
-    function feed(pcm, rate) { sess.forEach(function (o) { if (!o.dead) o.ses.pushAudio(pcm, rate).catch(function () {}); }); }
+    /* القارئ يقرأ من موضع آخر في المصحف: جلسة تلاوة حرة تكشف السورة والآية فننتقل إليها */
+    function freeOn() {
+      if (fr || flushing || !alive || !til || !cb.jump) return;
+      try { fr = til.startFreeRecitation({}); fr.subscribe(onFree); fk = ""; fn = 0; } catch (e) { fr = null; }
+    }
+    function freeOff() { if (fr) { var x = fr; fr = null; try { x.dispose(); } catch (e) {} } }
+    function onPage(w) { return segs.some(function (g) { return g.s === w.surah && w.ayah >= g.from && w.ayah <= g.to; }); }
+    function onFree(ev) {
+      var w, k, j;
+      if (!alive || flushing || !fr || ev.type !== "position" || ev.state !== "locked" || !ev.observed || !ev.observed[0]) return;
+      w = ev.observed[0].word; if (!w || !w.surah) return;
+      if (onPage(w)) { freeOff(); return; }
+      k = w.surah + ":" + w.ayah; if (fk === k) fn++; else { fk = k; fn = 1; }
+      if (fn >= 2 && cb.jump) { j = cb.jump; freeOff(); j(w.surah, w.ayah, w.word); }
+    }
+    function feed(pcm, rate) {
+      sess.forEach(function (o) { if (!o.dead) o.ses.pushAudio(pcm, rate).catch(function () {}); });
+      if (fr) fr.pushAudio(pcm, rate).catch(function () {});
+    }
     var tr = {
       segs: segs,
       /* at: فهرس الكلمة التي يُتوقع البدء منها (صفحة تالية)، أو -1 إن كان الموضع مجهولًا فتُفتح جلسة لكل سورة في الصفحة */
@@ -261,19 +305,20 @@
           til = t; sess = [];
           (at >= 0 && first ? [first] : segs).forEach(open);
           if (!sess.length) throw new Error("no passage");
+          if (at < 0) freeOn();
           mic.listen(feed);
         });
       },
       /* ننهي الجلسات ليحسم المحرك الأخطاء المعلّقة، ثم يكتمل الوعد */
       finish: function () {
-        var my = tk; flushing = true; if (mic) mic.listen(null);
+        var my = tk; flushing = true; freeOff(); if (mic) mic.listen(null);
         return new Promise(function (res) {
-          var d = false, t = setTimeout(go, 4000);
+          var d = false, t = setTimeout(go, 1500);
           function go() { if (d) return; d = true; clearTimeout(t); res(); }
           Promise.all(sess.map(function (o) { return o.dead ? 0 : o.ses.end().catch(function () {}); })).then(go, go);
         }).then(function () { if (my === tk) tr.drop(); });
       },
-      drop: function () { alive = false; tk++; if (mic) mic.listen(null); sess.forEach(kill); sess = []; }
+      drop: function () { freeOff(); alive = false; tk++; if (mic) mic.listen(null); sess.forEach(kill); sess = []; }
     };
     return tr;
   }

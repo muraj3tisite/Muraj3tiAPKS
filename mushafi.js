@@ -879,6 +879,30 @@
     paintAuto();
   }
   /* البحث عن موضع القارئ في الصفحة: كلمتان متتاليتان صحيحتان على الأقل (والتماثل بين موضعين ينتظر كلامًا أكثر) */
+  /* فهرس المصحف كله: كلمات كل الآيات بالتتابع، ومفتاح لكل ثلاث كلمات متتالية (أول ٣ حروف من كل كلمة) */
+  function gramIdx() {
+    if (AU.gi) return AU.gi;
+    var tm = tokMap(), toks = [], at = [], m = {}, i, k;
+    RECS.forEach(function (r) { (tm[r.s + ":" + r.a] || []).forEach(function (t) { toks.push(t); at.push(r); }); });
+    for (i = 0; i + 2 < toks.length; i++) { k = toks[i].slice(0, 3) + " " + toks[i + 1].slice(0, 3) + " " + toks[i + 2].slice(0, 3); (m[k] || (m[k] = [])).push(i); }
+    return (AU.gi = { toks: toks, at: at, m: m });
+  }
+  /* أين يقرأ القارئ في المصحف كله؟ تطابق ٤ كلمات متتالية فأكثر (يتخطى حدود الآيات ويتسامح مع أخطاء التعرّف). التماثل ينتظر كلامًا أكثر */
+  function locateAny(T0, c) {
+    if (!RECS) return null;
+    var g = gramIdx(), best = null, tie = false, j, i, list, p, m, lim = Math.min(T0.length - 2, c + 8);
+    for (j = c; j < lim; j++) {
+      list = g.m[T0[j].slice(0, 3) + " " + T0[j + 1].slice(0, 3) + " " + T0[j + 2].slice(0, 3)]; if (!list) continue;
+      for (i = 0; i < list.length; i++) {
+        p = list[i]; m = 0;
+        while (j + m < T0.length && p + m < g.toks.length && wsim(g.toks[p + m], T0[j + m]) >= .75) m++;
+        if (m < 4) continue;
+        if (!best || m > best.m) { best = { p: p, m: m }; tie = false; } else if (m === best.m && g.at[p] !== g.at[best.p]) tie = true;
+      }
+    }
+    if (!best || (tie && best.m < 8)) return null;
+    return g.at[best.p];
+  }
   function findStart(T0, c, fin) {
     var E = AU.E, tol = AU.eng.tol, lim = Math.min(T0.length, c + 6), j, p, m, e, t, mx, tops, i, one;
     function ok(e2, t2) { return !!e2.n && wsim(e2.n, t2) >= (e2.fz ? tol - .12 : tol); }
@@ -924,7 +948,7 @@
   /* رُسمت الصفحة (من تقليب أو تغيير إعداد): أعد ربط الكلمات بالحالة الحالية */
   function autoOnRender() {
     if (AU.eng && AU.pg === cur && AU.E) { AU.W = [].slice.call(pageEl.querySelectorAll(".qw:not(.mq-n)")); AU.W.length = Math.min(AU.W.length, AU.E.length); paintAuto(); return; }
-    var was = AU.active || AU.resume, seq = !!AU.resume; AU.eng = null; AU.resume = false;
+    var was = AU.active || AU.resume, seq = !!AU.resume && !AU.jumped; AU.eng = null; AU.resume = false; AU.jumped = false;
     if (AU.tr) { tilDrop(); AU.active = false; }
     autoPrepare(function () { if (was && on && isRB()) autoStart(); }, seq);
   }
@@ -965,7 +989,7 @@
     AU.fresh = !(AU.seq && AU.eng.p === 0 && AU.lock);   /* بعد صفحة أتمّها القارئ: البداية من أول كلمة، وإلا فالموضع حر */
     at = (AU.lock && !AU.fresh) ? Math.min(AU.eng.p, AU.E.length - 1) : -1;
     AU.rr = -1;
-    tr = AU.tr = G.MTilawa.track(tilItems(), { pos: function (ix) { tilPos(tr, ix); }, err: function (ix) { tilErr(tr, ix); }, fix: function (ix) { tilFix(tr, ix); } });
+    tr = AU.tr = G.MTilawa.track(tilItems(), { pos: function (ix) { tilPos(tr, ix); }, err: function (ix) { tilErr(tr, ix); }, fix: function (ix) { tilFix(tr, ix); }, jump: function (s, a) { jumpTo(tr, s, a); } });
     if (!G.MTilawa.ready()) setAs(T.prepText); else autoStatus(true);
     renderAct(); paintAuto();
     AU.mic.ready.then(function () { return tr.begin(AU.mic, at); })
@@ -984,12 +1008,35 @@
     autoStatus(true);
     if (AU.eng.p >= AU.E.length) tilEnd(tr);
   }
+  /* القارئ يقرأ من صفحة غير المعروضة: ننتقل إلى صفحة ما يقرؤه ونكمل الإصغاء هناك (إلا في وضع «الحفظ») */
+  /* تسلسل كلمات متتالٍ مما سمعناه لا يرد في المصحف كله إلا في موضع واحد، وهذا الموضع في صفحة غير المعروضة */
+  function findElsewhere(T0, from, minN) {
+    var o, n, r, rec, X;
+    if (!RECS) return null;
+    for (o = from; o <= Math.min(from + 8, T0.length - minN); o++) {
+      for (n = minN; n <= Math.min(12, T0.length - o); n++) {
+        r = search(RECS, T0.slice(o, o + n).join(" "));
+        if (!r || !r.list.length) break;
+        if (r.list.length === 1) { rec = r.list[0].r; X = idx(); return pageOfAyah(X, rec.s, rec.a) !== cur ? rec : null; }
+      }
+    }
+    rec = locateAny(T0, from); X = idx();
+    return rec && pageOfAyah(X, rec.s, rec.a) !== cur ? rec : null;
+  }
+  function jumpTo(tr, s, a) {
+    var pg;
+    if (tr && AU.tr !== tr) return;
+    if (!AU.active || !on || !isRB()) return;
+    pg = pageOfAyah(idx(), s, a); if (!pg || pg === cur) return;
+    autoStop(true, true); AU.resume = true; AU.jumped = true; go(pg, s + ":" + a);
+  }
   function tilFix(tr, ix) {
     if (AU.tr !== tr || AU.mark[ix] !== 2) return;
     AU.mark[ix] = 1; if (AU.eng.err > 0) AU.eng.err--; paintAuto(); autoStatus(true);
   }
   function tilErr(tr, ix) {
     if (AU.tr !== tr || !AU.active || !AU.lock || ix < AU.st || AU.mark[ix] === 2) return;
+    if (AU.turnAt && Date.now() - AU.turnAt < 4000 && ix < 2 && AU.eng.p < 3) return;   /* صدى كلام الصفحة السابقة بعد الانتقال */
     AU.mark[ix] = 2; AU.eng.err++; beep(); rbShake(); paintAuto(); autoStatus(true);
   }
   /* بلغ القارئ آخر الصفحة: مهلة قصيرة لتأكيد خطأ في آخر الكلمات، ثم نحسم الجلسات ونُنهي */
@@ -997,7 +1044,7 @@
     if (AU.ending) return; AU.ending = true;
     AU.te = setTimeout(function () {
       tr.finish().then(function () { if (AU.tr !== tr || !AU.active) return; AU.ending = false; AU.eng.done = true; autoDone(); });
-    }, 1200);
+    }, 450);
   }
   function autoToggle() { if (AU.active) { autoStop(); setAs(T.stopped); renderAct(); } else autoStart(); }
   function autoStart() {
@@ -1052,10 +1099,14 @@
         if (!here) {
           L = (T0.length - c >= 2 || fin) ? findStart(T0, c, fin) : null;
           if (L && (!AU.lock || L.p !== AU.eng.p)) { applyLock(L); c = L.j; AU.cons[i] = c; }
-          else if (!AU.lock) { if (fin) AU.cons[i] = T0.length; continue; }   /* لم يتبيّن الموضع بعد */
+          else if (!AU.lock) {   /* لم يتبيّن الموضع في هذه الصفحة: نبحث في المصحف كله */
+            var er = findElsewhere(T0, c, 4); if (er) { jumpTo(null, er.s, er.a); return; }
+            if (fin) AU.cons[i] = T0.length; continue;
+          }
         }
       }
       out = AU.eng.feed(T0, c, fin); AU.cons[i] = fin ? T0.length : c + out.used;
+      if (AU.lock && T0.length >= 7) { var er2 = findElsewhere(T0, Math.max(0, T0.length - 10), 7); if (er2) { jumpTo(null, er2.s, er2.a); return; } }   /* انتقل القارئ إلى موضع آخر من المصحف */
       if (AU.fresh && out.ev.some(function (v) { return v.ok; })) AU.fresh = false;
       out.ev.forEach(function (v) {
         var w = AU.W[v.i]; AU.mark[v.i] = v.ok ? 1 : 2;
@@ -1073,13 +1124,13 @@
     if (a && M === "tasmee") { a.tas = a.tas || {}; a.tas[cur] = { d: todayKey(), ok: errs ? 0 : 1, a: 1, e: errs }; try { G.save(); } catch (x) {} }
     msg = errs ? T.doneErr.replace("%n", num(errs)) : T.doneOk;
     /* الصفحة التالية: ضمن مهمة اليوم إن وُجدت (وقد لا تكون متتالية)، وإلا الصفحة التي تليها في المصحف. في وضع «الحفظ» لا نقلب، فالحافظ يكرّر الصفحة الواحدة */
-    if (M !== "study" && S.t) {
+    if (S.t) {   /* «القلب التلقائي» من الإعدادات: ينتقل عند آخر كلمة في كل الأوضاع */
       t = section(cur, M === "tasmee" ? "tasmee" : "review"); nx = nextInTask(t, cur);
       if (!nx && cur < 604) nx = cur + 1;
     }
     setAs(nx ? msg + " · " + T.turning : msg, errs ? "warn" : "ok"); renderAct(); renderFin();
     if (!nx) { if (M !== "study") tilClose(); return; }
-    AU.resume = true; AU.tm = setTimeout(function () { if (on && isRB() && AU.resume) go(nx); else tilClose(); }, 1600);
+    AU.resume = true; AU.turnAt = Date.now(); AU.tm = setTimeout(function () { if (on && isRB() && AU.resume) go(nx); else tilClose(); }, 450);
   }
 
   /* ----- ربط المصحف الموحَّد ببقية التطبيق ----- */
