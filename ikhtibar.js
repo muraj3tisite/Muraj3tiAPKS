@@ -21,7 +21,7 @@
   function nz(s) { var c = C(); return c ? c.norm(s) : ""; }
 
   var CFG = { n: 5, c: 3, m: "count", r: "minshawi" };   /* عدد الاختبارات (٥–١٠)، وعدد الآيات المطلوب إكمالها في كل اختبار (١–٥)، ونطاق الإكمال: count = عدد آيات، page = إلى آخر الصفحة */
-  try { var sv = JSON.parse(localStorage.getItem("ikCfg") || "null"); if (sv && sv.n >= 5 && sv.n <= 10 && sv.c >= 1 && sv.c <= 5) CFG = { n: sv.n, c: sv.c, m: sv.m === "page" ? "page" : "count", r: recOf(sv.r).id }; loadScope(sv); } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem("ikCfg") || "null"); if (sv && sv.n >= 5 && sv.n <= 10 && sv.c >= 1 && sv.c <= 5) CFG = { n: sv.n, c: sv.c, m: sv.m === "page" ? "page" : "count", r: recOf(sv.r).id }; loadScope(sv); CFG.e = sv.e === "browser" ? "browser" : "tilawa"; } catch (e) {}
   /* نطاق الاختبار: sc = mine (كل المحفوظ) أو s سور / j أجزاء / h أحزاب / p صفحات. rg: آخر «من–إلى» لكل نوع، ex: نطاقات مضافة [النوع، من، إلى] */
   function maxOf(t) { return { s: 114, j: 30, h: 60, p: 604 }[t] || 0; }
   function okRg(t, a, b) { return a === (a | 0) && b === (b | 0) && a >= 1 && a <= b && b <= maxOf(t); }
@@ -33,6 +33,10 @@
     if (Array.isArray(sv.ex)) CFG.ex = sv.ex.filter(function (x) { return x && okRg(x[0], x[1], x[2]); });
   }
   if (!CFG.rg) loadScope(null);
+  if (!CFG.e) CFG.e = "tilawa";
+  var MIC = null;
+  function useTil() { return CFG.e === "tilawa" && !!G.MTilawa && G.MTilawa.supported(); }
+  function closeMic() { if (MIC) { MIC.close(); MIC = null; } }
   function saveCfg() { try { localStorage.setItem("ikCfg", JSON.stringify(CFG)); } catch (e) {} }
 
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
@@ -357,9 +361,11 @@
       '<label>عدد الاختبارات</label><div class="seg" id="ikN">' + seg1 + "</div>" +
       '<label>نطاق الإكمال بعد الآية</label><div class="seg" id="ikM"><button data-m="count" aria-pressed="' + !pm + '">عدد من الآيات</button><button data-m="page" aria-pressed="' + pm + '">إلى آخر الصفحة</button></div>' +
       '<div id="ikCBox"' + (pm ? ' class="hide"' : "") + '><label>عدد الآيات المطلوب إكمالها دفعة واحدة</label><div class="seg" id="ikC">' + seg2 + "</div></div>" +
+      '<label>محرك التسميع</label><div class="seg" id="ikE"><button data-e="tilawa" aria-pressed="' + (CFG.e === "tilawa") + '">Tilawa (تجريبي)</button><button data-e="browser" aria-pressed="' + (CFG.e === "browser") + '">المتصفح</button></div>' +
       '<div class="row"><button class="p" id="ikGo" disabled>ابدأ الاختبار</button></div>' +
       '<p class="sub" style="margin-top:10px">يحتاج اتصالًا بالإنترنت وإذن الميكروفون.</p>' +
-      '<p class="sub">توقيت تلاوة سلمان المطيري: <span dir="ltr">QUD Technologies - Qur\'anic Universal Audio (https://qud.dev)</span> — <a href="data/timings/LICENSE.txt" target="_blank" rel="noopener">الرخصة</a></p></div>';
+      '<p class="sub">توقيت تلاوة سلمان المطيري: <span dir="ltr">QUD Technologies - Qur\'anic Universal Audio (https://qud.dev)</span> — <a href="data/timings/LICENSE.txt" target="_blank" rel="noopener">الرخصة</a></p>' +
+      '<p class="sub">محرك التسميع: <a href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">Tilawa</a>، النموذج برخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>، والنص المرجعي من <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a>.</p></div>';
     if (D) paintScope();
     [].forEach.call(el.querySelectorAll(".ik-ph img"), function (im) { im.addEventListener("error", function () { im.remove(); }); });   /* بلا صورة: يبقى الحرف الأول */
   }
@@ -539,7 +545,63 @@
       return chanceRun(sid, keys, label, P0, items);
     });
   }
+  /* الإصغاء بمحرك Tilawa: الآيات المطلوبة معروفة مسبقًا، فيتابع موضع القارئ ويؤكد أخطاءه */
+  function tilRun(sid, keys, P, items) {
+    return new Promise(function (resolve) {
+      var n = P.E.length, words = {}, done = false, ending = false, iv = null, endT = null, mark = [], eng = { p: 0, err: 0 }, bad = {},
+        start = Date.now(), lim = Math.min(300000, 15000 + 1500 * n), lastT = start, seen = false, ses = null;
+      keys.forEach(function (key, ix) {
+        var off = ix ? P.ends[ix - 1] : 0;
+        words[+key.split(":")[1]] = P.disp.filter(function (x) { return !x.mark && x.a >= off && x.b <= P.ends[ix]; });
+      });
+      var surah = +keys[0].split(":")[0], ayahs = keys.map(function (k) { return +k.split(":")[1]; });
+      var box = $("ikAy"); paint(items, eng, mark, box);
+      items.onSwap = function () { if (!done) paint(items, eng, mark, $("ikAy")); };
+      function wordAt(r) { var w = r && r.surah === surah && words[r.ayah]; return w && w.length ? w[Math.max(0, Math.min(w.length - 1, r.word - 1))] : null; }
+      function onEvent(e) {
+        if (done) return;
+        var w, j;
+        if (e.type === "position" && e.state === "locked" && e.observed[0]) {
+          w = wordAt(e.observed[0].word); if (!w) return;
+          seen = true;
+          if (w.b > eng.p) { eng.p = w.b; lastT = Date.now(); }
+          if (eng.p >= n && !endT) endT = setTimeout(close, 1200);   /* مهلة قصيرة لتأكيد خطأ في آخر الكلمات */
+        } else if (e.type === "checker" && e.state === "confirmed") {
+          w = wordAt(e.location); if (!w || bad[w.a]) return;
+          bad[w.a] = 1; eng.err++; for (j = w.a; j < w.b; j++) mark[j] = 2; beep();
+        } else return;
+        paint(items, eng, mark, $("ikAy"));
+      }
+      function finish(ok) {
+        if (done) return; done = true; clearInterval(iv); clearTimeout(endT); if (MIC) MIC.listen(null); if (ses) ses.dispose(); CUR = null;
+        if (!dead(sid)) { box = $("ikAy"); box.classList.remove("ok", "bad"); box.classList.add(ok ? "ok" : "bad"); revealRest(items, box, ok); }
+        resolve({ ok: ok, done: ok ? keys.length : P.ends.filter(function (x) { return x <= eng.p; }).length });
+      }
+      function judge() { finish(eng.p >= n && eng.err <= allowed(n)); }
+      /* ننهي الجلسة ليحسم المحرك ما بقي (آخر الكلمات والأخطاء المعلّقة) ثم نحكم */
+      function close() {
+        if (done || ending) return; ending = true; if (MIC) MIC.listen(null);
+        if (!ses) return judge();
+        setTimeout(judge, 4000);
+        ses.end().then(judge, judge);
+      }
+      function fail() { if (T) T.fatal = "تعذّر الإصغاء بمحرك Tilawa. أعد المحاولة، أو اختر «المتصفح» محركًا للتسميع."; finish(false); }
+      CUR = { finish: finish };
+      MIC.ready.then(function () { return G.MTilawa.load(); }).then(function (til) {
+        if (done) return;
+        ses = til.startMemorization({ surah: surah, fromAyah: Math.min.apply(null, ayahs), toAyah: Math.max.apply(null, ayahs) }, { confirm: { after: "delay", ms: 1000 } });
+        ses.subscribe(onEvent);
+        start = lastT = Date.now();
+        MIC.listen(function (pcm, rate) { if (!done && !ending) ses.pushAudio(pcm, rate).catch(function () { if (!done && !ending) fail(); }); });
+        iv = setInterval(function () {
+          var el = Date.now() - start; setBar("ikTm", 100 - el / lim * 100);
+          if (el > lim || (seen && Date.now() - lastT > (n > 40 ? 7000 : 5500))) close();
+        }, 250);
+      }).catch(fail);
+    });
+  }
   function chanceRun(sid, keys, label, P, items) {
+    if (T.til) return tilRun(sid, keys, P, items);
     return new Promise(function (resolve) {
       var n = P.E.length, allow = allowed(n), start = Date.now(), lim = Math.min(300000, 15000 + 1500 * n),
         lastT = Date.now(), seen = false, done = false, rec = null, iv = null, mark = [], core = C(), eng = new core.Engine(P.EO, { start: 0 });
@@ -612,10 +674,10 @@
       if (T.fatal) { var m = T.fatal; endSession(); return renderSetup(m); }
     }
     renderSummary();
-    silence(); T = null;
+    silence(); closeMic(); T = null;
   }
 
-  function endSession() { SID++; silence(); if (CUR) { var c = CUR; CUR = null; c.finish(false); } T = null; }
+  function endSession() { SID++; silence(); if (CUR) { var c = CUR; CUR = null; c.finish(false); } closeMic(); T = null; }
 
   function renderSummary() {
     var r = T.res, n = r.length, sc = T.score, rows = r.map(function (x, i) {
@@ -635,19 +697,28 @@
     if (!AU) AU = new Audio();
     try { AU.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; var pp = AU.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
     ac();   /* تهيئة صافرة الخطأ داخل النقرة */
+    closeMic(); var til = useTil(); if (til) MIC = G.MTilawa.openMic();
     if (!C()) return renderSetup("تعذّر تحميل محرّك الإصغاء. أعد فتح التطبيق ثم حاول مجددًا.");
     loadText(function (ok) {
       if (!ok) return renderSetup("ملف النص غير موجود: ضع data/quran-text.json.");
       var pr = pick(CFG.n, CFG.c, R, CFG.m);
       if (!pr.length) return renderSetup(CFG.sc === "mine" ? "محفوظك قليل لإجراء اختبار. أضف صفحات أكثر ثم أعد المحاولة." : "النطاق المختار قصير جدًا لإجراء اختبار. وسّعه ثم أعد المحاولة.");
-      T = { prompts: pr, res: [], score: 0, fatal: "" };
-      renderRun(); runSession();
+      function begin() { T = { prompts: pr, res: [], score: 0, fatal: "", til: til }; renderRun(); runSession(); }
+      if (!til) return begin();
+      var go = $("ikGo") || $("ikAgain"), mic = MIC; if (go) { go.disabled = true; go.textContent = "جارٍ تجهيز المحرك…"; }
+      mic.ready.then(function () {
+        return G.MTilawa.load(function (pc) { if (go) go.textContent = "تنزيل المحرك (مرة واحدة) " + AR(pc) + "٪"; });
+      }).then(function () { if (MIC !== mic) return; if (root().offsetParent !== null) begin(); else { closeMic(); renderSetup(); } }, function (e) {
+        var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+        closeMic(); renderSetup(denied ? "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة." : "تعذّر تجهيز محرك Tilawa. تأكد من الاتصال، أو اختر «المتصفح» محركًا للتسميع.");
+      });
     });
   }
 
   /* ===== الأحداث ===== */
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#t-test button"); if (!b) return;
+    if (b.dataset.e) { CFG.e = b.dataset.e; saveCfg(); [].forEach.call($("ikE").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
     if (b.dataset.n) { CFG.n = +b.dataset.n; saveCfg(); [].forEach.call($("ikN").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
     if (b.dataset.m) { CFG.m = b.dataset.m === "page" ? "page" : "count"; saveCfg(); [].forEach.call($("ikM").children, function (x) { x.setAttribute("aria-pressed", x === b); }); $("ikCBox").classList.toggle("hide", CFG.m === "page"); return; }
     if (b.dataset.c) { CFG.c = +b.dataset.c; saveCfg(); [].forEach.call($("ikC").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
@@ -673,7 +744,7 @@
 
   G.Ikhtibar = {
     open: function () { if (!D) D = buildMap(); if (!T) renderSetup(D ? "" : "تعذّر تحميل بيانات المصحف."); },
-    leave: function () { if (T) { endSession(); renderSetup(); } },
+    leave: function () { if (!T) closeMic(); if (T) { endSession(); renderSetup(); } },
     _t: { state: function () { return T; }, prep: prep, prepMulti: prepMulti, pick: pick, buildMap: function () { D = buildMap(); return D; }, memRange: memRange, scopeRange: scopeRange, span: span, cfg: CFG, HIZB: HIZB, setText: function (q) { Q = q; }, pageOf: pageOf, keyOf: keyOf }
   };
 })(typeof window !== "undefined" ? window : globalThis);
