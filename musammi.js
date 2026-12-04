@@ -1,4 +1,4 @@
-/* المسمّع الآلي — مطابقة صارمة للتلاوة. محركان: تعرّف المتصفح الصوتي (يحتاج إنترنت)، ومحرك التلاوة (tilawa.js) الذي يعمل على الجهاز دون إنترنت بعد تنزيله من الإعدادات.
+/* المسمّع الآلي — مطابقة صارمة للتلاوة، ويعمل عبر الإنترنت فقط (تعرّف المتصفح الصوتي).
    النص: data/quran-text.json */
 (function (G) {
   "use strict";
@@ -659,6 +659,54 @@
     }, stop: function () { try { r.abort(); } catch (e) {} } };
   }
 
+  /* ===== المحرك الأساسي: Tilawa (يتتبّع الكلمات ويكشف الأخطاء على الجهاز). يرجع المحرك القديم تلقائيًا إن تعذّر ===== */
+  function tOK() { return !st.noT && !!G.MTilawa && !!G.MTilawa.track && G.MTilawa.supported(); }
+  function tClose() { if (st.mic) { try { st.mic.close(); } catch (e) {} st.mic = null; } }
+  function tDrop() { clearTimeout(st.te); st.ending = false; if (st.tr) { var t = st.tr; st.tr = null; t.drop(); } }
+  function tFail(e) {
+    if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) { toast("اسمح للموقع باستخدام الميكروفون.", "", 7000); return stop(true); }
+    st.noT = true; stop(true); start();   /* نكمل بتعرّف المتصفح */
+  }
+  function tBegin() {
+    var tr, cnt = {}, seq = st.pos === 0, items;
+    tDrop(); st.terr = {};
+    if (!W.length || !st.mic) return;
+    items = W.map(function (w) { var q = w.k.split(":"), c = cnt[w.k] || 0; cnt[w.k] = c + 1; return { s: +q[0], a: +q[1], o: w.loose ? c : w.i }; });
+    st.rr0 = -1;
+    tr = st.tr = G.MTilawa.track(items, { pos: function (ix) { tPos(tr, ix); }, err: function (ix) { tErr(tr, ix); }, fix: function (ix) { tFix(tr, ix); } });
+    if (!G.MTilawa.ready()) toast("جارٍ تجهيز محرك التسميع…", "", 20000);
+    st.mic.ready.then(function () { return tr.begin(st.mic, seq ? 0 : -1); })
+      .then(function () { if (st.tr === tr) toast(""); })
+      .catch(function (e) { if (st.tr === tr) tFail(e); });
+  }
+  function tPos(tr, ix) {
+    var i, p = ix + 1;
+    if (st.tr !== tr || !st.on || st.ending) return;
+    if (st.pos < 0) { st.s0 = ix <= 4 ? 0 : ix; for (i = 0; i < p; i++) if (!st.terr[i]) reveal(i); }   /* بداية حرّة: تظهر الكلمات التي قبل موضع القارئ بلا خطأ */
+    else if (p > st.pos) { for (i = st.pos; i < p; i++) if (!st.terr[i]) reveal(i); }
+    else if (ix < st.pos - 1) { st.rr0 = st.rr0 < 0 ? ix : Math.min(st.rr0, ix); }   /* أعاد القارئ من موضع أقدم */
+    else if (st.rr0 < 0) return;
+    if (st.rr0 >= 0) { for (i = st.rr0; i < p; i++) if (st.terr[i]) tFix(tr, i); if (p >= st.pos) st.rr0 = -1; }   /* ما أعاده صحيحًا يزول خطؤه */
+    if (p > st.pos) st.pos = p;
+    adv();
+    if (st.pos >= W.length) tEnd(tr);
+  }
+  function tFix(tr, ix) {
+    if (st.tr !== tr || !st.terr[ix]) return;
+    st.terr[ix] = 0; if (st.errs > 0) st.errs--; reveal(ix);
+  }
+  function tErr(tr, ix) {
+    if (st.tr !== tr || !st.on || st.pos < 0 || st.terr[ix] || ix < Math.max(0, st.s0)) return;
+    st.terr[ix] = 1; st.errs++; markErr(ix, ix + 1); beep();
+  }
+  /* بلغ القارئ آخر الصفحة: مهلة قصيرة لتأكيد خطأ في آخر الكلمات ثم نحسم الجلسات وننتقل */
+  function tEnd(tr) {
+    if (st.ending) return; st.ending = true;
+    st.te = setTimeout(function () {
+      tr.finish().then(function () { if (st.tr !== tr || !st.on) return; st.tr = null; st.ending = false; done(); });
+    }, 1200);
+  }
+
   function resetPage() {
     var carry = st.wait, far = st.far; st.far = false;   /* انتقال تلقائي: لا نمسح الكلام المنطوق، فقد يكون القارئ بدأ الصفحة التالية */
     if (!carry) { st.fin = []; st.fc = []; st.itx = []; st.j = 0; }
@@ -666,11 +714,11 @@
     clearTimeout(st.tm); clearTimeout(st.wt);
     W = buildWords();
     if (st.on) lock();
-    if (st.on && st.eng === "tl") { tlPage(); return; }   /* محرك التلاوة يحدّد الموضع بنفسه */
     /* بعد الانتقال التلقائي: القارئ يكمل من أول الصفحة الجديدة، فلا حاجة لتحديد موضعه من جديد */
     if (carry && st.on && W.length && !far) { st.pos = 0; st.s0 = 0; }   /* بعد القفز لصفحة بعيدة نحدّد الموضع من كلام القارئ */
     if (st.on) prefetchNext();
-    if (carry && st.on) { step(false); st.tm = setTimeout(function () { step(true, true); }, st.tmo || 700); }
+    if (carry && st.on && !st.useT) { step(false); st.tm = setTimeout(function () { step(true, true); }, st.tmo || 700); }
+    if (st.on && st.useT) tBegin();
   }
   /* تحميل خط الصفحة التالية مسبقًا، فيكون الانتقال إليها فوريًّا */
   function prefetchNext() {
@@ -681,135 +729,22 @@
     if (b) { b.classList.toggle("live", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "إيقاف التسميع الآلي" : "بدء التسميع الآلي"); }
     if (r) r.classList.toggle("rb-live", on);
   }
-
-  /* ===== محرك التلاوة (Tilawa): يعمل على الجهاز ويعمل دون إنترنت بعد تنزيله من الإعدادات =====
-     يحدّد موضع القارئ في أي صفحة (تلاوة حرة)، ويكشف الكلمات المبدّلة والمتروكة والزائدة. نربط كل كلمة يحدّدها بكلمة الصفحة المرسومة. */
-  var PX = null, TL = { OM: {}, PO: [], I: 0, first: null, done: false };
-  function buildPX() {
-    if (PX) return PX;
-    var V = G.QV4; if (!V || !V.AY || !V.L || !V.SU) return null;
-    var pst = [0], as = [], sb = [], i, s, a, k = 0, c = 0;
-    for (i = 0; i < V.L.length; i++) pst.push(pst[i] + V.L[i].reduce(function (x, y) { return x + (y > 0 ? y : 0); }, 0));
-    for (s = 1; s <= V.SU.length; s++) { sb[s] = k; for (a = 1; a <= V.SU[s - 1]; a++, k++) { as[k] = c; c += V.AY[k]; } }
-    return (PX = { pst: pst, as: as, sb: sb, V: V });
-  }
-  /* موضع كلمة المحرك {surah, ayah, word} في ترقيم كلمات المصحف: الصفحة، ومجال الكلمات المرسومة (a..b) داخل الآية */
-  function tlInfo(loc) {
-    var X = buildPX(); if (!X || !loc || X.sb[loc.surah] === undefined) return null;
-    var k = X.sb[loc.surah] + loc.ayah - 1, tot = X.V.AY[k] - 1, n = G.MTilawa.words(loc.surah, loc.ayah) || tot, a, b, gw, lo = 1, hi, mid;
-    if (!(tot > 0) || !(loc.word >= 1)) return null;
-    if (n === tot) { a = loc.word - 1; b = a + 1; } else { a = Math.floor((loc.word - 1) * tot / n); b = Math.max(a + 1, Math.floor(loc.word * tot / n)); }
-    a = Math.min(a, tot - 1); b = Math.min(b, tot);
-    gw = X.as[k] + a; hi = X.pst.length - 1;
-    while (lo < hi) { mid = (lo + hi) >> 1; if (X.pst[mid] > gw) hi = mid; else lo = mid + 1; }
-    return { pg: lo, a: a, b: b, as: X.as[k] };
-  }
-  /* بعد رسم أي صفحة: نفهرس كلماتها برقمها المطلق في المصحف (الآية قد تبدأ في صفحة سابقة) */
-  function tlPage() {
-    var X = buildPX(), pg = G.tjState && G.tjState.pg, base = X && pg ? X.pst[pg - 1] : 0, groups = {}, order = [];
-    TL.OM = {}; TL.PO = []; TL.I = 0; TL.first = null; TL.done = false;
-    st.errs = 0; st.tlE = {}; st.tlOff = 0; st.wait = false; st.s0 = -1;
-    prefetchNext();
-    if (!X) return;
-    [].forEach.call(document.querySelectorAll("#mushafText .aya-t"), function (a) {
-      var k = a.dataset.a; if (!groups[k]) { groups[k] = []; order.push(k); }
-      [].forEach.call(a.querySelectorAll(".qw"), function (q) { groups[k].push(q); });
-    });
-    order.forEach(function (k) {
-      var p = k.split(":"), ki = X.sb[+p[0]] + (+p[1]) - 1, off = Math.max(0, base - X.as[ki]);
-      groups[k].forEach(function (e, i) { var o = X.as[ki] + off + i; TL.OM[o] = e; TL.PO.push(o); });
-    });
-    TL.PO.sort(function (a, b) { return a - b; });
-    var q = st.tlQ; st.tlQ = null; if (q) tlAt(q.loc, q.start);   /* الموضع الذي انتقلنا من أجله */
-  }
-  function tlReveal(hi) {
-    var i = TL.I, e;
-    for (; i < TL.PO.length && TL.PO[i] <= hi; i++) { e = TL.OM[TL.PO[i]]; if (e) e.classList.add("wrev"); }   /* لا نمسح علامة الخطأ */
-    if (i > TL.I) TL.I = i;
-  }
-  function tlAt(loc, start) {
-    var inf = tlInfo(loc), cur = G.tjState && G.tjState.pg; if (!inf || !cur) return;
-    if (inf.pg !== cur) {                                  /* القارئ في صفحة أخرى: ننتقل إليها */
-      if (st.wait) { st.tlQ = { loc: loc, start: start }; return; }
-      if (st.tlOff !== inf.pg) { st.tlOff = inf.pg; return; }   /* لا ننتقل حتى يتكرر الموضع في الصفحة الأخرى */
-      st.tlOff = 0; st.wait = true; st.tlQ = { loc: loc, start: start };
-      if (inf.pg !== cur + 1) toast("↪ " + gN("انتقلتُ بك", "انتقلتُ بكِ") + " إلى صفحة " + ARD(inf.pg) + " حيث " + gN("تقرأ", "تقرئين"), "ok", 2200);
-      clearTimeout(st.wt);
-      st.wt = setTimeout(function () { if (st.wait && st.on) { st.wait = false; toast("تعذّر فتح الصفحة. تأكد من الاتصال ثم اضغط الزر للمتابعة.", "", 6000); stop(true); } }, 15000);
-      try { G.tjFetchPage(inf.pg, inf.pg > cur ? 1 : -1); } catch (e) { st.wait = false; stop(true); }
-      return;
-    }
-    st.tlOff = 0;
-    var lo = inf.as + inf.a, hi = inf.as + inf.b - 1;
-    if (TL.first === null) {                               /* أول موضع في هذه الصفحة: هل بدأ القارئ من أولها؟ */
-      var s0 = start ? tlInfo(start) : null, so = s0 ? s0.as + s0.a : lo;
-      TL.first = so; st.s0 = so <= TL.PO[0] ? 0 : 1;
-    }
-    tlReveal(hi);
-    var e = TL.OM[lo]; if (e) flash(e, "wcur");
-    if (TL.PO.length && hi >= TL.PO[TL.PO.length - 1]) tlFinish();
-  }
-  function tlFinish() {
-    if (TL.done) return; TL.done = true;
-    var m = st.errs, full = st.s0 === 0, pg = G.tjState && G.tjState.pg;
-    try { if (full && G.S) { G.S.tas = G.S.tas || {}; G.S.tas[pg] = { d: G.dkey(new Date()), ok: m ? 0 : 1 }; G.save(); } } catch (e) {}
-    var msg = "✓ " + gN("أتممتَ", "أتممتِ") + " الصفحة" + (m ? " — " + gN("تعثّرتَ", "تعثّرتِ") + " " + (m === 1 ? "مرة واحدة" : m + " مرات") : " بلا أي تعثّر");
-    if (pg >= 604) { toast(msg + ". انتهى المصحف.", "ok", 5000); stop(true); return; }
-    toast(msg, "ok", 2500);
-  }
-  function tlChk(e) {
-    var inf = tlInfo(e.location), cur = G.tjState && G.tjState.pg, o, els;
-    if (e.state === "confirmed") {
-      if (st.tlE[e.id] || !inf || inf.pg !== cur) return;
-      els = []; for (o = inf.as + inf.a; o < inf.as + inf.b; o++) if (TL.OM[o]) els.push(TL.OM[o]);
-      if (!els.length) return;
-      st.tlE[e.id] = els; els.forEach(function (x) { x.classList.add("wrev", "werr"); });
-      st.errs++; beep();
-    } else if (e.state === "resolved" && st.tlE[e.id]) {   /* صحّح القارئ نفسه */
-      st.tlE[e.id].forEach(function (x) { x.classList.remove("werr"); }); delete st.tlE[e.id]; st.errs = Math.max(0, st.errs - 1);
-    }
-  }
-  function tlEvent(e) {
-    if (!e) return;
-    if (e.type === "checker") return tlChk(e);
-    if (e.type !== "position" || !st.on || st.eng !== "tl" || e.state !== "locked" || !e.observed || !e.observed[0]) return;
-    tlAt(e.observed[0].word, e.observed[0].span && e.observed[0].span.start);
-  }
-  function tlFail(e) {
-    var r = e && e.reason, m = String((e && (e.message || e)) || "");
-    if (r === "denied") return "اسمح للموقع باستخدام الميكروفون.";
-    if (r === "insecure-context") return "الميكروفون يحتاج رابط https.";
-    if (r === "unavailable") return "تعذّر تشغيل الميكروفون على هذا الجهاز.";
-    if (!navigator.onLine) return "محرك التلاوة غير منزَّل على جهازك. اتصل بالإنترنت أو نزّله من الإعدادات.";
-    return "تعذّر تشغيل محرك التلاوة: " + ((e && e.cause && e.cause.message) || m);
-  }
-  function startTL() {
-    var M = G.MTilawa, prep;
-    try { prep = M.prepareMic(); } catch (e) { return toast(tlFail(e), "", 7000); }   /* داخل نقرة المستخدم، وإلا منع المتصفح الصوت */
-    toast("جارٍ تجهيز المحرك…", "", 60000);
-    st.eng = "tl"; st.on = true; st.wait = false; st.tlQ = null; setLive(true);
-    resetPage(); lock();
-    M.start({
-      prepared: prep, onEvent: tlEvent,
-      onProgress: function (p) { if (!st.on) return; toast(p.stage === "model" && p.fraction < 1 ? "تنزيل النموذج " + ARD(Math.round(p.fraction * 100)) + "٪" : "جارٍ تجهيز المحرك…", "", 60000); },
-      onError: function () { toast("تعذّرت معالجة الصوت. أعد المحاولة.", "", 5000); }
-    }).then(function (h) {
-      if (!st.on || st.eng !== "tl") return h.stop();       /* ألغى المستخدم أثناء التحميل */
-      st.tl = h; toast("🎤 " + gN("اقرأ", "اقرئي") + " من أي موضع في الصفحة", "ok", 2500);
-    }, function (e) {
-      prep.release(); st.on = false; st.eng = ""; setLive(false); unlock(); toast(tlFail(e), "", 8000);
-    });
-  }
   function start() {
     ac();
-    var M = G.MTilawa;
-    if (M && M.shouldUse()) return startTL();
-    if (!navigator.onLine) return toast(NONET + (M && M.supported() ? " أو نزّل محرك التلاوة من الإعدادات ليعمل دون إنترنت." : ""), "", 7000);
+    var useT = tOK();
+    if (useT) { try { st.mic = G.MTilawa.openMic(); } catch (e) { st.mic = null; useT = false; } }   /* داخل النقرة (يشترطه آيفون) */
+    if (!useT && !navigator.onLine) return toast(NONET, "", 6000);
     loadText(function (ok) {
-      if (!ok) return toast("ملف النص غير موجود: ضع data/quran-text.json.", "", 6000);
+      if (!ok) { tClose(); return toast("ملف النص غير موجود: ضع data/quran-text.json.", "", 6000); }
+      if (useT && st.mic) {
+        toast(""); st.useT = true; st.rec = null; st.on = true; setLive(true);
+        resetPage(); lock();
+        return;
+      }
+      st.useT = false;
       var en = engine(); if (!en) return toast(NOSR, "", 6000);
       toast("");
-      st.tmo = 700; st.rec = en; st.on = true; st.eng = "sr"; setLive(true);
+      st.tmo = 700; st.rec = en; st.on = true; setLive(true);
       resetPage(); lock();
       setTimeout(buildIndex, 600);   /* فهرس المصحف للبحث عن الصفحة البعيدة، يُبنى بعد بدء الإصغاء فلا يؤخّره */
       var run = function () {
@@ -826,7 +761,7 @@
   }
   function stop(keep) {
     st.on = false; st.wait = false; clearTimeout(st.tm); clearTimeout(st.wt); if (st.rec) st.rec.stop();
-    if (st.tl) { var h = st.tl; st.tl = null; h.stop(); }   /* تصل آخر الأخطاء بعد الإيقاف فتُعلَّم ثم تنتهي الجلسة */
+    tDrop(); tClose();
     setLive(false); unlock(); if (!keep) toast("");
   }
   function revealAll() { for (var i = 0; i < W.length; i++) if (W[i]) W[i].els.forEach(function (e) { e.classList.add("wrev"); }); }   /* تبقى علامة الأخطاء ظاهرة للمراجعة */

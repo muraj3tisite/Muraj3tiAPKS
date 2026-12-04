@@ -859,7 +859,7 @@
     setAs(T.prepText); renderAct();
     loadTextQ(function (ok) {
       if (!on || !isRB()) return;
-      if (!ok) { setAs(T.textFail, "bad"); renderAct(); return; }
+      if (!ok) { tilClose(); setAs(T.textFail, "bad"); renderAct(); return; }
       if (!pageEl.querySelector(".qw")) return;          /* الصفحة لم تُرسم بعد: يعيد trRender المحاولة */
       autoBuild(seq); autoStatus(true); renderAct(); if (cb) cb();
     });
@@ -872,7 +872,7 @@
     AU.W = [].slice.call(pageEl.querySelectorAll(".qw:not(.mq-n)"));
     n = Math.min(AU.W.length, AU.E.length); AU.E.length = n; AU.W.length = n;
     AU.st = 0; AU.eng = new Engine(AU.E, { start: 0 }); AU.mark = [];
-    AU.lock = !!seq || n === 0; AU.fresh = false;
+    AU.lock = !!seq || n === 0; AU.fresh = false; AU.seq = !!seq;
     paintAuto();
   }
   /* البحث عن موضع القارئ في الصفحة: كلمتان متتاليتان صحيحتان على الأقل (والتماثل بين موضعين ينتظر كلامًا أكثر) */
@@ -922,6 +922,7 @@
   function autoOnRender() {
     if (AU.eng && AU.pg === cur && AU.E) { AU.W = [].slice.call(pageEl.querySelectorAll(".qw:not(.mq-n)")); AU.W.length = Math.min(AU.W.length, AU.E.length); paintAuto(); return; }
     var was = AU.active || AU.resume, seq = !!AU.resume; AU.eng = null; AU.resume = false;
+    if (AU.tr) { tilDrop(); AU.active = false; }
     autoPrepare(function () { if (was && on && isRB()) autoStart(); }, seq);
   }
   function autoStatus(force) {
@@ -941,14 +942,71 @@
       o.connect(gn); gn.connect(a.destination); o.start(t); o.stop(t + .36);
     } catch (e) {}
   }
+  /* ===== التسميع بمحرك Tilawa (الأساسي). إن تعذّر على الجهاز رجع المحرك القديم تلقائيًا ===== */
+  function tilOK() { return !AU.noT && !!G.MTilawa && !!G.MTilawa.track && G.MTilawa.supported(); }
+  function tilItems() {
+    var X = idx();
+    return AU.E.map(function (e) { var k = X.keys[e.key]; return { s: e.s, a: e.a, o: e.i - X.first[k] }; });
+  }
+  function tilClose() { if (AU.mic) { try { AU.mic.close(); } catch (e) {} AU.mic = null; } }
+  function tilDrop() { clearTimeout(AU.te); AU.ending = false; if (AU.tr) { var t = AU.tr; AU.tr = null; t.drop(); } }
+  function tilFail(e) {
+    if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) { autoStop(true); setAs(T.micDenied, "bad"); renderAct(); return; }
+    AU.noT = true; autoStop(true); autoStart();   /* تعذّر Tilawa (تنزيل أو جهاز): نكمل بالمحرك القديم */
+  }
+  function tilStart() {
+    var tr, at;
+    AU.useT = true; AU.active = true; AU.ending = false;
+    AU.fresh = !(AU.seq && AU.eng.p === 0 && AU.lock);   /* بعد صفحة أتمّها القارئ: البداية من أول كلمة، وإلا فالموضع حر */
+    at = (AU.lock && !AU.fresh) ? Math.min(AU.eng.p, AU.E.length - 1) : -1;
+    AU.rr = -1;
+    tr = AU.tr = G.MTilawa.track(tilItems(), { pos: function (ix) { tilPos(tr, ix); }, err: function (ix) { tilErr(tr, ix); }, fix: function (ix) { tilFix(tr, ix); } });
+    if (!G.MTilawa.ready()) setAs(T.prepText); else autoStatus(true);
+    renderAct(); paintAuto();
+    AU.mic.ready.then(function () { return tr.begin(AU.mic, at); })
+      .then(function () { if (AU.tr === tr && AU.active) autoStatus(true); })
+      .catch(function (e) { if (AU.tr === tr) tilFail(e); });
+  }
+  function tilPos(tr, ix) {
+    var i, p = ix + 1, first;
+    if (AU.tr !== tr || !AU.active || AU.ending) return;
+    if (!AU.lock || AU.fresh) { first = !AU.lock; applyLock({ p: p }); if (first) AU.st = ix; AU.fresh = false; }
+    else if (p > AU.eng.p) { for (i = AU.eng.p; i < p; i++) if (!AU.mark[i]) AU.mark[i] = 1; AU.eng.p = p; paintAuto(); }
+    else if (ix < AU.eng.p - 1) {   /* أعاد القارئ من موضع أقدم: ما أعاده صحيحًا يزول خطؤه، ويكمل من حيث بلغ */
+      AU.rr = AU.rr < 0 ? ix : Math.min(AU.rr, ix);
+    } else if (AU.rr < 0) return;
+    if (AU.rr >= 0) { for (i = AU.rr; i < p; i++) if (AU.mark[i] === 2) tilFix(tr, i); if (p >= AU.eng.p) AU.rr = -1; }
+    autoStatus(true);
+    if (AU.eng.p >= AU.E.length) tilEnd(tr);
+  }
+  function tilFix(tr, ix) {
+    if (AU.tr !== tr || AU.mark[ix] !== 2) return;
+    AU.mark[ix] = 1; if (AU.eng.err > 0) AU.eng.err--; paintAuto(); autoStatus(true);
+  }
+  function tilErr(tr, ix) {
+    if (AU.tr !== tr || !AU.active || !AU.lock || ix < AU.st || AU.mark[ix] === 2) return;
+    AU.mark[ix] = 2; AU.eng.err++; beep(); rbShake(); paintAuto(); autoStatus(true);
+  }
+  /* بلغ القارئ آخر الصفحة: مهلة قصيرة لتأكيد خطأ في آخر الكلمات، ثم نحسم الجلسات ونُنهي */
+  function tilEnd(tr) {
+    if (AU.ending) return; AU.ending = true;
+    AU.te = setTimeout(function () {
+      tr.finish().then(function () { if (AU.tr !== tr || !AU.active) return; AU.ending = false; AU.eng.done = true; autoDone(); });
+    }, 1200);
+  }
   function autoToggle() { if (AU.active) { autoStop(); setAs(T.stopped); renderAct(); } else autoStart(); }
   function autoStart() {
     if (AU.active) return;
-    if (!autoSupported()) { setAs(T.noSR, "bad"); renderAct(); return; }
+    var useT = tilOK();
+    if (!useT && !autoSupported()) { setAs(T.noSR, "bad"); renderAct(); return; }
     try { AU.ac = (G.MusammiAC && G.MusammiAC()) || AU.ac || new (G.AudioContext || G.webkitAudioContext)(); if (AU.ac.state === "suspended") AU.ac.resume(); } catch (e) {}
+    /* الميكروفون يُفتح مع أول نقرة (يشترطه آيفون)، ويبقى مفتوحًا عبر انتقال الصفحات حتى الإيقاف */
+    if (useT && !AU.mic) { try { AU.mic = G.MTilawa.openMic(); } catch (e) { AU.mic = null; useT = false; } }
     if (!AU.eng || AU.pg !== cur) { autoPrepare(function () { autoStart(); }); return; }
     if (AU.eng.done) autoBuild(false);
-    AU.fresh = true;   /* بعد كل تشغيل للميكروفون يجوز للقارئ أن يبدأ من موضع آخر */
+    if (useT && AU.mic) return tilStart();
+    if (!autoSupported()) { setAs(T.noSR, "bad"); renderAct(); return; }
+    AU.useT = false; AU.fresh = true;   /* بعد كل تشغيل للميكروفون يجوز للقارئ أن يبدأ من موضع آخر */
     var SR = G.SpeechRecognition || G.webkitSpeechRecognition, r;
     try { r = new SR(); } catch (e) { setAs(T.noSR, "bad"); renderAct(); return; }
     r.lang = "ar-SA"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
@@ -964,8 +1022,9 @@
     try { r.start(); } catch (e) { AU.active = false; AU.rec = null; setAs(T.srErr, "bad"); renderAct(); return; }
     autoStatus(true); renderAct(); paintAuto();
   }
-  function autoStop(silent) {
+  function autoStop(silent, keep) {
     var r = AU.rec; AU.active = false; AU.rec = null;
+    tilDrop(); if (!keep) tilClose();
     if (r) { try { r.onend = null; r.onresult = null; r.onerror = null; r.abort ? r.abort() : r.stop(); } catch (e) {} }
     try { if (AU.W && AU.W.length) paintAuto(); } catch (e) {}
     if (!silent) renderAct();
@@ -997,12 +1056,13 @@
   }
   function autoDone() {
     var a = A(), errs = AU.eng.err, t, nx;
-    autoStop(true);
+    autoStop(true, true);
     if (a && M === "tasmee") { a.tas = a.tas || {}; a.tas[cur] = { d: todayKey(), ok: errs ? 0 : 1, a: 1, e: errs }; try { G.save(); } catch (x) {} }
     setAs(errs ? T.doneErr.replace("%n", num(errs)) : T.doneOk, errs ? "warn" : "ok"); renderAct(); renderFin();
     if (M === "study") return;
     t = section(cur, M === "tasmee" ? "tasmee" : "review"); nx = nextInTask(t, cur);
-    if (nx) { AU.resume = true; AU.tm = setTimeout(function () { if (on && isRB() && AU.resume) go(nx); }, 1600); }
+    if (!nx) tilClose();
+    if (nx) { AU.resume = true; AU.tm = setTimeout(function () { if (on && isRB() && AU.resume) go(nx); else tilClose(); }, 1600); }
   }
 
   /* ----- ربط المصحف الموحَّد ببقية التطبيق ----- */

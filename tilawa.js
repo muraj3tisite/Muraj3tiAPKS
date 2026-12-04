@@ -73,5 +73,74 @@
   function auto() { setTimeout(prefetch, 800); }
   if (document.readyState === "complete") auto(); else G.addEventListener("load", auto);
   G.addEventListener("online", function () { setTimeout(prefetch, 500); });
-  G.MTilawa = { supported: supported, load: load, openMic: openMic, prefetch: prefetch };
+
+  /* ===== متتبّع الصفحة: يربط جلسات Tilawa بكلمات صفحة معروضة =====
+     items: [{s: سورة، a: آية، o: ترتيب الكلمة من أول الآية (من صفر)}] بترتيب الصفحة.
+     cb.pos(ix, first): الكلمة ix نطقها القارئ (موضع مؤكَّد). cb.err(ix): خطأ مؤكَّد في الكلمة ix.
+     الصفحة التي تضم سورتين تُفتح لها جلسة لكل سورة حتى يتحدد موضع القارئ، ثم تبقى جلسة سورته وحدها. */
+  function track(items, cb) {
+    var segs = [], sess = [], alive = false, tk = 0, mic = null, til = null, flushing = false;
+    items.forEach(function (it, ix) {
+      var sg = segs[segs.length - 1], g;
+      if (!sg || sg.s !== it.s) { sg = { s: it.s, lo: ix, hi: ix, from: it.a, to: it.a, by: {}, n: segs.length }; segs.push(sg); }
+      sg.hi = ix; if (it.a < sg.from) sg.from = it.a; if (it.a > sg.to) sg.to = it.a;
+      g = sg.by[it.a] || (sg.by[it.a] = { ix: [], o0: it.o || 0 }); g.ix.push(ix);
+    });
+    function idxOf(sg, ref) {
+      var g = ref && ref.surah === sg.s && sg.by[ref.ayah], p;
+      if (!g) return -1;
+      p = ref.word - 1 - g.o0;
+      return g.ix[Math.max(0, Math.min(g.ix.length - 1, p))];
+    }
+    function kill(o) { o.dead = true; try { o.ses.dispose(); } catch (e) {} }
+    function open(sg) {
+      var o = { sg: sg, dead: false, ses: null };
+      try { o.ses = til.startMemorization({ surah: sg.s, fromAyah: sg.from, toAyah: sg.to }, { confirm: { after: "delay", ms: 1800 } }); } catch (e) { return null; }
+      o.ses.subscribe(function (ev) { onEv(o, ev); });
+      sess.push(o); return o;
+    }
+    function onEv(o, ev) {
+      var ix, nx;
+      if (o.dead || !alive) return;
+      if (ev.type === "position" && ev.state === "locked" && ev.observed && ev.observed[0]) {
+        ix = idxOf(o.sg, ev.observed[0].word); if (ix < 0) return;
+        if (sess.length > 1 && !flushing) sess.slice().forEach(function (x) { if (x !== o) kill(x); });   /* عرفنا سورة القارئ */
+        sess = sess.filter(function (x) { return !x.dead; });
+        cb.pos(ix, o.sg);
+        nx = segs[o.sg.n + 1];
+        if (nx && ix >= o.sg.hi && !flushing && !sess.some(function (x) { return x.sg === nx; })) open(nx);   /* وصل لآخر السورة: نجهّز التالية */
+      } else if (ev.type === "checker" && (ev.state === "confirmed" || ev.state === "resolved")) {
+        ix = idxOf(o.sg, ev.location); if (ix < 0) return;
+        if (ev.state === "confirmed") cb.err(ix); else if (cb.fix) cb.fix(ix);   /* resolved: أعاد القارئ الكلمة فصحّحها */
+      }
+    }
+    function feed(pcm, rate) { sess.forEach(function (o) { if (!o.dead) o.ses.pushAudio(pcm, rate).catch(function () {}); }); }
+    var tr = {
+      segs: segs,
+      /* at: فهرس الكلمة التي يُتوقع البدء منها (صفحة تالية)، أو -1 إن كان الموضع مجهولًا فتُفتح جلسة لكل سورة في الصفحة */
+      begin: function (m, at) {
+        var my = ++tk, first = segs.filter(function (g) { return at >= g.lo && at <= g.hi; })[0];
+        mic = m; alive = true; flushing = false;
+        return load().then(function (t) {
+          if (!alive || my !== tk) return;
+          til = t; sess = [];
+          (at >= 0 && first ? [first] : segs).forEach(open);
+          if (!sess.length) throw new Error("no passage");
+          mic.listen(feed);
+        });
+      },
+      /* ننهي الجلسات ليحسم المحرك الأخطاء المعلّقة، ثم يكتمل الوعد */
+      finish: function () {
+        var my = tk; flushing = true; if (mic) mic.listen(null);
+        return new Promise(function (res) {
+          var d = false, t = setTimeout(go, 4000);
+          function go() { if (d) return; d = true; clearTimeout(t); res(); }
+          Promise.all(sess.map(function (o) { return o.dead ? 0 : o.ses.end().catch(function () {}); })).then(go, go);
+        }).then(function () { if (my === tk) tr.drop(); });
+      },
+      drop: function () { alive = false; tk++; if (mic) mic.listen(null); sess.forEach(kill); sess = []; }
+    };
+    return tr;
+  }
+  G.MTilawa = { supported: supported, load: load, openMic: openMic, prefetch: prefetch, track: track, ready: function () { return !!inst; } };
 })(typeof window !== "undefined" ? window : globalThis);
