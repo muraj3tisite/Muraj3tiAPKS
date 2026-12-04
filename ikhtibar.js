@@ -501,7 +501,7 @@
     var box = $("ikAy"); if (!box) return Promise.resolve([]);
     var pgs = pagesFor(k1, cnt), items = [], ready = fonts(pgs);
     function put(arr) { items.length = 0; Array.prototype.push.apply(items, arr); }
-    return Promise.race([ready, wait(1200).then(function () { return "late"; })]).then(function (r) {
+    return Promise.race([ready, wait(250).then(function () { return "late"; })]).then(function (r) {   /* لا ننتظر الخط: تظهر الخانات فورًا نصًّا ثم تتحول لشكل المصحف */
       box = $("ikAy"); if (!box) return items;
       if (r === true && D) { try { put(mushView(P, k1, cnt, box, pgs)); return items; } catch (e) {} }
       put(textView(P, box));
@@ -641,6 +641,7 @@
     $("ikAy").className = "ik-ay"; $("ikAy").innerHTML = "";
     setSt("🎧 " + gn("استمع", "استمعي") + " إلى الآية…");
     for (d = 1; d <= pr.len; d++) keys.push(keyOf(pr.k + d));
+    fonts(pagesFor(pr.k + 1, pr.len)).catch(function () {});   /* تجهيز خطوط الصفحات أثناء تلاوة الآية، فتظهر الخانات المخفية فور انتهاء الشيخ */
     var heard = await play(pr.k); if (dead(sid)) return;
     if (!heard) {   /* تعذّر الصوت: نعرض نص الآية ليستمر الاختبار */
       setSt("تعذّر تشغيل الصوت، هذه هي الآية:");
