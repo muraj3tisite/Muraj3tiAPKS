@@ -35,7 +35,9 @@
   if (!CFG.rg) loadScope(null);
   if (!CFG.e) CFG.e = "tilawa";
   var MIC = null;
-  function useTil() { return CFG.e === "tilawa" && !!G.MTilawa && G.MTilawa.supported(); }
+  function useTil() { return CFG.e === "tilawa" && !!G.MTilawa && (G.MTilawa.usable ? G.MTilawa.usable() : G.MTilawa.supported()); }
+  /* اختار Tilawa وهو مدعوم لكنه لم يُنزَّل بعد ولم يرفضه المستخدم: نسأله أولًا بدل تنزيله خفية */
+  function needTil() { return CFG.e === "tilawa" && !!G.MTilawa && !!G.MTilawa.needs && G.MTilawa.needs(); }
   function closeMic() { if (MIC) { MIC.close(); MIC = null; } }
   function saveCfg() { try { localStorage.setItem("ikCfg", JSON.stringify(CFG)); } catch (e) {} }
 
@@ -200,16 +202,25 @@
 
   /* ===== الصوت: عبارة الطلب (تسجيل أو نطق المتصفح) وتلاوة الشيخ المنشاوي ===== */
   var AU = null, ACX = null;
+  var CUT = null;
   function playSrc(src, maxMs) {
     return new Promise(function (res) {
-      var d = false, f = function (v) { if (!d) { d = true; res(v); } };
+      var d = false, iv = null, last = -1, still = 0, tk = null;
+      var f = function (v) { if (d) return; d = true; clearInterval(iv); clearTimeout(tk); if (CUT === f) CUT = null; if (!v) { try { AU.pause(); } catch (e) {} } res(v); };
+      CUT = f;
       AU.onended = function () { f(true); }; AU.onerror = function () { f(false); };
       AU.src = src;
       var p = AU.play(); if (p && p.catch) p.catch(function () { f(false); });
-      setTimeout(function () { f(false); }, maxMs || 120000);
+      /* صوت لا يبدأ أو توقف في منتصفه (ضعف الشبكة): بعد ١٢ ثانية بلا تقدّم نكمل، فتظهر الآية بدل أن يعلق الاختبار */
+      iv = setInterval(function () {
+        var t = AU.currentTime || 0;
+        if (t > last + .01) { last = t; still = 0; } else if (!AU.ended) still++;
+        if (still >= 48) f(false);
+      }, 250);
+      tk = setTimeout(function () { f(false); }, maxMs || 120000);
     });
   }
-  var TMC = {}, CUT = null;
+  var TMC = {};
   function loadTimings(R) {
     if (TMC[R.id]) return Promise.resolve(TMC[R.id]);
     return fetch(R.tm).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || typeof j !== "object") throw 0; return (TMC[R.id] = j); });
@@ -232,6 +243,12 @@
         if (AU.getAttribute("src") === src && AU.readyState >= 1) go();
         else { AU.onloadedmetadata = function () { AU.onloadedmetadata = null; go(); }; AU.src = src; }
         tk = setTimeout(function () { f(false); }, (en - st) * 1000 + 30000);
+        var lastT = -1, still = 0, wd = setInterval(function () {   /* توقف الصوت أو تعذّر تحميله: لا ننتظر أكثر من ١٢ ثانية بلا تقدّم */
+          if (d) return clearInterval(wd);
+          var t = AU.currentTime || 0;
+          if (t > lastT + .01) { lastT = t; still = 0; } else still++;
+          if (still >= 48) f(false);
+        }, 250);
       });
     }).catch(function () { return false; });
   }
@@ -309,6 +326,30 @@
   function css() { if ($("ikCss")) return; var s = document.createElement("style"); s.id = "ikCss"; s.textContent = CSS; document.head.appendChild(s); }
 
   var root = function () { return $("t-test"); };
+  /* تشخيص مؤقت: يُفعَّل بخمس نقرات على عنوان «اختباري»، ولا يظهر لغير من فعّله */
+  var DBG = [], DT = Date.now(), taps = 0, tapT = 0;
+  function dbgOn() { try { return localStorage.getItem("ikDbg") === "1"; } catch (e) { return false; } }
+  function dbg(m) {
+    if (!dbgOn()) return;
+    DBG.push(((Date.now() - DT) / 1000).toFixed(1) + " " + m); if (DBG.length > 30) DBG.shift();
+    var e = $("ikDbg");
+    if (!e) { e = document.createElement("pre"); e.id = "ikDbg"; e.dir = "ltr"; e.style.cssText = "position:fixed;left:4px;right:4px;top:4px;max-height:45vh;overflow:auto;z-index:9999;margin:0;padding:6px;font:11px/1.35 monospace;white-space:pre-wrap;background:rgba(0,0,0,.85);color:#7f7;pointer-events:none"; document.body.appendChild(e); }
+    e.textContent = DBG.join("\n"); e.scrollTop = e.scrollHeight;
+  }
+  function dbgBox(tag) {
+    var b = $("ikAy"); if (!dbgOn() || !b) return;
+    var q = b.querySelectorAll(".ikg:not(.off), .ikw"), r = b.getBoundingClientRect(), f = q[0] && q[0].getBoundingClientRect(), c = q[0] && getComputedStyle(q[0]);
+    dbg(tag + " boxes=" + q.length + " area=" + Math.round(r.width) + "x" + Math.round(r.height) + "@" + Math.round(r.top) + (f ? " first=" + Math.round(f.width) + "x" + Math.round(f.height) + "@" + Math.round(f.top) + " " + c.display + "/" + c.visibility + " bg=" + c.backgroundColor : "") + " cls=" + b.className);
+  }
+  G.addEventListener && G.addEventListener("error", function (e) { dbg("ERROR " + e.message + " " + String(e.filename || "").split("/").pop() + ":" + e.lineno); });
+  G.addEventListener && G.addEventListener("unhandledrejection", function (e) { dbg("REJECT " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
+  document.addEventListener("click", function (e) {
+    var h = e.target.closest && e.target.closest("#t-test h2"); if (!h) return;
+    var n = Date.now(); taps = n - tapT < 1500 ? taps + 1 : 1; tapT = n;
+    if (taps < 5) return;
+    taps = 0; var on = !dbgOn(); try { localStorage.setItem("ikDbg", on ? "1" : "0"); } catch (x) {}
+    if (on) { DBG = []; dbg("diag on | " + navigator.userAgent); } else if ($("ikDbg")) $("ikDbg").remove();
+  });
   function setSt(t) { var e = $("ikSt"); if (e) e.textContent = t; }
   function setBar(id, pct) { var e = $(id); if (e) e.style.width = Math.max(0, Math.min(100, pct)) + "%"; }
 
@@ -362,11 +403,20 @@
       '<label>نطاق الإكمال بعد الآية</label><div class="seg" id="ikM"><button data-m="count" aria-pressed="' + !pm + '">عدد من الآيات</button><button data-m="page" aria-pressed="' + pm + '">إلى آخر الصفحة</button></div>' +
       '<div id="ikCBox"' + (pm ? ' class="hide"' : "") + '><label>عدد الآيات المطلوب إكمالها دفعة واحدة</label><div class="seg" id="ikC">' + seg2 + "</div></div>" +
       '<label>محرك التسميع</label><div class="seg" id="ikE"><button data-e="tilawa" aria-pressed="' + (CFG.e === "tilawa") + '">Tilawa</button><button data-e="browser" aria-pressed="' + (CFG.e === "browser") + '">المتصفح</button></div>' +
+      '<p class="sub" id="ikEH"></p>' +
       '<div class="row"><button class="p" id="ikGo" disabled>ابدأ الاختبار</button></div>' +
       '</div>';
     if (D) paintScope();
+    engHint();
     [].forEach.call(el.querySelectorAll(".ik-ph img"), function (im) { im.addEventListener("error", function () { im.remove(); }); });   /* بلا صورة: يبقى الحرف الأول */
   }
+
+  function engHint() {
+    var h = $("ikEH"); if (!h) return;
+    var T0 = G.MTilawa;
+    h.textContent = CFG.e === "tilawa" && T0 && T0.supported() && !T0.installed() ? "محرك Tilawa غير مُنزَّل بعد: ستظهر لك رسالة لتنزيله عند بدء الاختبار، أو نزّله من «الإعدادات»." : "";
+  }
+  document.addEventListener("mtilawa", function () { engHint(); });
 
   function renderRun() {
     css();
@@ -534,12 +584,26 @@
     });
   }
 
+  /* حارس العرض: بعد أن يُنهي الشيخ تلاوته يجب أن تظهر خانات الآيات المطلوبة. إن بقي المربع فارغًا لأي سبب (تعذّر الخط أو العرض المصحفي) نرسم النص العادي فورًا،
+     ونعيد الفحص بعد لحظات لأن إعادة رسم الصفحة أو الخطوط قد تمسح المربع. */
+  function ensureShown(P, k1, cnt, items) {
+    var box = $("ikAy");
+    function ok() { var b = $("ikAy"); return !!(b && b.querySelector(".ikw,.ikg:not(.off)")); }
+    if (box && !ok()) { var arr = textView(P, box); items.length = 0; Array.prototype.push.apply(items, arr); }
+    setTimeout(function () {
+      var b = $("ikAy"); if (!b || ok() || !T || b.classList.contains("ok") || b.classList.contains("bad")) return;
+      var arr2 = textView(P, b); items.length = 0; Array.prototype.push.apply(items, arr2);
+    }, 800);
+    return items;
+  }
+
   /* فرصة القارئ لإكمال آية: تُرجع true إن أكملها صحيحة. الإصغاء والمطابقة كلمةً كلمة بمحرّك المسمّع الآلي نفسه */
   function chance(sid, keys, label, k1, pre) {
     var P0 = (pre && pre.P) || prepMulti(keys);
     setSt("🎤 " + label);
     return (pre && pre.v ? pre.v : showView(P0, k1, keys.length)).then(function (items) {
       if (dead(sid)) return { ok: false, done: 0 };
+      items = ensureShown(P0, k1, keys.length, items);
       return chanceRun(sid, keys, label, P0, items);
     });
   }
@@ -599,6 +663,7 @@
     });
   }
   function chanceRun(sid, keys, label, P, items) {
+    dbg("view ready items=" + items.length); dbgBox("now"); setTimeout(function () { dbgBox("after2s"); }, 2000);
     if (T.til) return tilRun(sid, keys, P, items);
     return new Promise(function (resolve) {
       var n = P.E.length, allow = allowed(n), start = Date.now(), lim = Math.min(300000, 15000 + 1500 * n),
@@ -642,7 +707,9 @@
     setSt("🎧 " + gn("استمع", "استمعي") + " إلى الآية…");
     for (d = 1; d <= pr.len; d++) keys.push(keyOf(pr.k + d));
     fonts(pagesFor(pr.k + 1, pr.len)).catch(function () {});   /* تجهيز خطوط الصفحات أثناء تلاوة الآية، فتظهر الخانات المخفية فور انتهاء الشيخ */
-    var heard = await play(pr.k); if (dead(sid)) return;
+    dbg("play start " + keyOf(pr.k) + " reciter=" + CFG.r + " engine=" + CFG.e);
+    var dw = setInterval(function () { if (dead(sid)) return clearInterval(dw); if (AU) dbg("audio t=" + AU.currentTime.toFixed(1) + "/" + (+AU.duration || 0).toFixed(1) + " paused=" + AU.paused + " ready=" + AU.readyState + " err=" + (AU.error && AU.error.code)); }, 3000);
+    var heard = await play(pr.k); clearInterval(dw); dbg("play done heard=" + heard + " dead=" + dead(sid)); if (dead(sid)) return;
     if (!heard) {   /* تعذّر الصوت: نعرض نص الآية ليستمر الاختبار */
       setSt("تعذّر تشغيل الصوت، هذه هي الآية:");
       var pi = await showView(prepMulti([keyOf(pr.k)]), pr.k, 1); if (dead(sid)) return;
@@ -691,6 +758,12 @@
   function start() {
     if (!navigator.onLine) return renderSetup("يحتاج الاختبار اتصالًا بالإنترنت. اتصل ثم أعد المحاولة.");
     var R = scopeRange(); if (!R) return renderSetup(CFG.sc === "mine" ? "حدّد حفظك أولًا من «اليوم ← تعديل موضع حفظي»." : "لا توجد آيات كاملة في هذا النطاق.");
+    if (needTil()) {   /* لم يُنزَّل المحرك بعد: نسأل المستخدم. إن اختار المتصفح بدأنا به، وإن نزّله ضغط «ابدأ» مجددًا (الميكروفون يشترط نقرة جديدة) */
+      return G.MTilawa.ensure().then(function (r) {
+        if (r === "browser" || r === "ready") start();
+        else if (r === "downloaded") renderSetup("تم تنزيل المحرك ✓ اضغط «ابدأ الاختبار» للبدء.");
+      });
+    }
     /* تهيئة الصوت داخل نقرة المستخدم (تشترطه بعض المتصفحات) */
     if (!AU) AU = new Audio();
     try { AU.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; var pp = AU.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
@@ -709,7 +782,7 @@
   /* ===== الأحداث ===== */
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#t-test button"); if (!b) return;
-    if (b.dataset.e) { CFG.e = b.dataset.e; saveCfg(); [].forEach.call($("ikE").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
+    if (b.dataset.e) { CFG.e = b.dataset.e; saveCfg(); [].forEach.call($("ikE").children, function (x) { x.setAttribute("aria-pressed", x === b); }); engHint(); return; }
     if (b.dataset.n) { CFG.n = +b.dataset.n; saveCfg(); [].forEach.call($("ikN").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
     if (b.dataset.m) { CFG.m = b.dataset.m === "page" ? "page" : "count"; saveCfg(); [].forEach.call($("ikM").children, function (x) { x.setAttribute("aria-pressed", x === b); }); $("ikCBox").classList.toggle("hide", CFG.m === "page"); return; }
     if (b.dataset.c) { CFG.c = +b.dataset.c; saveCfg(); [].forEach.call($("ikC").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
