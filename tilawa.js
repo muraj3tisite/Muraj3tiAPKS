@@ -12,12 +12,27 @@
     });
   }
   /* onP(نسبة من ٠ إلى ١٠٠) أثناء تنزيل النموذج */
+  function make(onP, proxy) {
+    try { G.ort.env.wasm.proxy = !!proxy; } catch (e) {}
+    return G.TilawaWeb.createTilawa({ onProgress: function (p) { if (onP && p.stage === "model") onP(Math.round(p.fraction * 100)); } });
+  }
+  /* الحساب في خيط خلفي (worker) فلا تعلق الواجهة؛ وإن تعذّر ذلك رجعنا للوضع العادي تلقائيًا */
+  function create(onP) {
+    return new Promise(function (res, rej) {
+      var settled = false, tk = null;
+      function fallback() { if (settled) return; settled = true; clearTimeout(tk); make(onP, false).then(res, rej); }
+      function touch() { clearTimeout(tk); tk = setTimeout(fallback, 45000); }   /* لا يبدأ الرجوع للوضع العادي ما دام التنزيل يتقدّم */
+      touch();
+      make(function (pc) { touch(); if (onP) onP(pc); }, true).then(function (x) { if (settled) return; settled = true; clearTimeout(tk); res(x); }, fallback);
+    });
+  }
+  /* onP(نسبة من ٠ إلى ١٠٠) أثناء تنزيل النموذج */
   function load(onP) {
     if (inst) return Promise.resolve(inst);
     if (loading) return loading;
     loading = (G.ort ? Promise.resolve() : script(ORT))
       .then(function () { return G.TilawaWeb ? 0 : script(ENGINE); })
-      .then(function () { return G.TilawaWeb.createTilawa({ onProgress: function (p) { if (onP && p.stage === "model") onP(Math.round(p.fraction * 100)); } }); })
+      .then(function () { return create(onP); })
       .then(function (x) { inst = x; loading = null; return x; }, function (e) { loading = null; throw e; });
     return loading;
   }
@@ -50,22 +65,12 @@
       close: function () { closed = true; sink = null; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close().catch(function () {}); }
     };
   }
-  /* تنزيل المحرك تلقائيًا فور فتح التطبيق (مرة واحدة ثم يُحفظ). شريط صغير يبيّن التقدّم ويختفي عند الاكتمال. */
+  /* تنزيل المحرك وتجهيزه تلقائيًا في الخلفية فور فتح التطبيق، دون أي ظهور للمستخدم. */
   function prefetch() {
     if (inst || loading || !supported() || navigator.onLine === false) return;
-    var bar = null, t0 = Date.now(), AD = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
-    function show(pc) {
-      if (!bar) {
-        bar = document.createElement("div"); bar.setAttribute("role", "status");
-        bar.style.cssText = "position:fixed;z-index:99999;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:rgba(11,31,74,.94);color:#f5b83d;border:1px solid rgba(245,184,61,.5);border-radius:999px;padding:7px 16px;font:600 13px Tajawal,system-ui,sans-serif;direction:rtl;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none";
-        document.body.appendChild(bar);
-      }
-      bar.textContent = "\u062C\u0627\u0631\u064D \u062A\u062C\u0647\u064A\u0632 \u0645\u062D\u0631\u0643 \u0627\u0644\u062A\u0633\u0645\u064A\u0639\u2026 " + String(pc).replace(/\d/g, function (d) { return AD[d]; }) + "\u066A";
-    }
-    function hide() { if (bar) { bar.remove(); bar = null; } }
-    load(show).then(hide, hide);
+    load().catch(function () {});
   }
-  function auto() { setTimeout(prefetch, 1200); }
+  function auto() { setTimeout(prefetch, 800); }
   if (document.readyState === "complete") auto(); else G.addEventListener("load", auto);
   G.addEventListener("online", function () { setTimeout(prefetch, 500); });
   G.MTilawa = { supported: supported, load: load, openMic: openMic, prefetch: prefetch };

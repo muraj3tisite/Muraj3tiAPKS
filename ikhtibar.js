@@ -361,11 +361,9 @@
       '<label>عدد الاختبارات</label><div class="seg" id="ikN">' + seg1 + "</div>" +
       '<label>نطاق الإكمال بعد الآية</label><div class="seg" id="ikM"><button data-m="count" aria-pressed="' + !pm + '">عدد من الآيات</button><button data-m="page" aria-pressed="' + pm + '">إلى آخر الصفحة</button></div>' +
       '<div id="ikCBox"' + (pm ? ' class="hide"' : "") + '><label>عدد الآيات المطلوب إكمالها دفعة واحدة</label><div class="seg" id="ikC">' + seg2 + "</div></div>" +
-      '<label>محرك التسميع</label><div class="seg" id="ikE"><button data-e="tilawa" aria-pressed="' + (CFG.e === "tilawa") + '">Tilawa (تجريبي)</button><button data-e="browser" aria-pressed="' + (CFG.e === "browser") + '">المتصفح</button></div>' +
+      '<label>محرك التسميع</label><div class="seg" id="ikE"><button data-e="tilawa" aria-pressed="' + (CFG.e === "tilawa") + '">Tilawa</button><button data-e="browser" aria-pressed="' + (CFG.e === "browser") + '">المتصفح</button></div>' +
       '<div class="row"><button class="p" id="ikGo" disabled>ابدأ الاختبار</button></div>' +
-      '<p class="sub" style="margin-top:10px">يحتاج اتصالًا بالإنترنت وإذن الميكروفون.</p>' +
-      '<p class="sub">توقيت تلاوة سلمان المطيري: <span dir="ltr">QUD Technologies - Qur\'anic Universal Audio (https://qud.dev)</span> — <a href="data/timings/LICENSE.txt" target="_blank" rel="noopener">الرخصة</a></p>' +
-      '<p class="sub">محرك التسميع: <a href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">Tilawa</a>، النموذج برخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>، والنص المرجعي من <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a>.</p></div>';
+      '</div>';
     if (D) paintScope();
     [].forEach.call(el.querySelectorAll(".ik-ph img"), function (im) { im.addEventListener("error", function () { im.remove(); }); });   /* بلا صورة: يبقى الحرف الأول */
   }
@@ -585,7 +583,7 @@
         setTimeout(judge, 4000);
         ses.end().then(judge, judge);
       }
-      function fail() { if (T) T.fatal = "تعذّر الإصغاء بمحرك Tilawa. أعد المحاولة، أو اختر «المتصفح» محركًا للتسميع."; finish(false); }
+      function fail(e) { if (T) T.fatal = e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة." : "تعذّر الإصغاء بمحرك Tilawa. أعد المحاولة، أو اختر «المتصفح» محركًا للتسميع."; finish(false); }
       CUR = { finish: finish };
       MIC.ready.then(function () { return G.MTilawa.load(); }).then(function (til) {
         if (done) return;
@@ -597,7 +595,7 @@
           var el = Date.now() - start; setBar("ikTm", 100 - el / lim * 100);
           if (el > lim || (seen && Date.now() - lastT > (n > 40 ? 7000 : 5500))) close();
         }, 250);
-      }).catch(fail);
+      }).catch(function (e) { fail(e); });
     });
   }
   function chanceRun(sid, keys, label, P, items) {
@@ -643,19 +641,15 @@
     $("ikAy").className = "ik-ay"; $("ikAy").innerHTML = "";
     setSt("🎧 " + gn("استمع", "استمعي") + " إلى الآية…");
     for (d = 1; d <= pr.len; d++) keys.push(keyOf(pr.k + d));
-    /* الكلمات المحجوبة (الخانات الفارغة) تظهر أثناء تلاوة الشيخ، فتكون حاضرة فور انتهائه */
-    var pre = null;
-    try { var PP = prepMulti(keys); pre = { P: PP, v: showView(PP, pr.k + 1, pr.len) }; } catch (e) { pre = null; }
     var heard = await play(pr.k); if (dead(sid)) return;
     if (!heard) {   /* تعذّر الصوت: نعرض نص الآية ليستمر الاختبار */
-      pre = null;
       setSt("تعذّر تشغيل الصوت، هذه هي الآية:");
       var pi = await showView(prepMulti([keyOf(pr.k)]), pr.k, 1); if (dead(sid)) return;
       pi.forEach(function (it) { if (it.el) it.el.classList.add("on"); }); $("ikAy").classList.add("ok");
       await wait(4500); if (dead(sid)) return;
     }
     /* الآيات التالية كلها دفعة واحدة، لا آية آية */
-    res = await chance(sid, keys, pr.len > 1 ? gn("أكمل", "أكملي") + " الآيات التي بعدها كلها (" + (pr.len === 2 ? "آيتان" : AR(pr.len) + (pr.len > 10 ? " آية" : " آيات")) + ") دفعة واحدة" : gn("أكمل", "أكملي") + " الآية التي بعدها", pr.k + 1, pre);
+    res = await chance(sid, keys, pr.len > 1 ? gn("أكمل", "أكملي") + " الآيات التي بعدها كلها (" + (pr.len === 2 ? "آيتان" : AR(pr.len) + (pr.len > 10 ? " آية" : " آيات")) + ") دفعة واحدة" : gn("أكمل", "أكملي") + " الآية التي بعدها", pr.k + 1);
     if (dead(sid) || T.fatal) return;
     done = res.done; pass = res.ok;
     T.res.push({ k: pr.k, len: pr.len, done: done, ok: pass });
@@ -707,14 +701,7 @@
       var pr = pick(CFG.n, CFG.c, R, CFG.m);
       if (!pr.length) return renderSetup(CFG.sc === "mine" ? "محفوظك قليل لإجراء اختبار. أضف صفحات أكثر ثم أعد المحاولة." : "النطاق المختار قصير جدًا لإجراء اختبار. وسّعه ثم أعد المحاولة.");
       function begin() { T = { prompts: pr, res: [], score: 0, fatal: "", til: til }; renderRun(); runSession(); }
-      if (!til) return begin();
-      var go = $("ikGo") || $("ikAgain"), mic = MIC; if (go) { go.disabled = true; go.textContent = "جارٍ تجهيز المحرك…"; }
-      mic.ready.then(function () {
-        return G.MTilawa.load(function (pc) { if (go) go.textContent = "تنزيل المحرك (مرة واحدة) " + AR(pc) + "٪"; });
-      }).then(function () { if (MIC !== mic) return; if (root().offsetParent !== null) begin(); else { closeMic(); renderSetup(); } }, function (e) {
-        var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
-        closeMic(); renderSetup(denied ? "اسمح للموقع باستخدام الميكروفون ثم أعد المحاولة." : "تعذّر تجهيز محرك Tilawa. تأكد من الاتصال، أو اختر «المتصفح» محركًا للتسميع.");
-      });
+      begin();   /* لا انتظار: المحرك يُنزَّل ويُجهَّز في الخلفية منذ فتح التطبيق، ويلتقطه الاختبار حين يحتاجه */
     });
   }
 
