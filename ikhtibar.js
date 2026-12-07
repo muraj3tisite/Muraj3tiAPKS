@@ -483,6 +483,7 @@
       '<label>محرك التسميع</label><div class="seg" id="ikE"><button data-e="tilawa" aria-pressed="' + (CFG.e === "tilawa") + '">Tilawa</button><button data-e="browser" aria-pressed="' + (CFG.e === "browser") + '">المتصفح</button></div>' +
       '<p class="sub" id="ikEH"></p>' +
       '<div class="row"><button class="p" id="ikGo" disabled>ابدأ الاختبار</button></div>' +
+      (G.IkOnline ? '<div class="row"><button id="ikOnl">🤝 اختبار مع صديق (أونلاين)</button></div><p class="sub">يختبر كل منكما الآخر: لكل واحد ٥ آيات، تسمع الآية وتُكمل والآخر يسمعك ويرى التصحيح مباشرة.</p>' : "") +
       '</div>';
     if (D) paintScope();
     engHint();
@@ -646,6 +647,7 @@
       return items;
     });
   }
+  var ONH = null;   /* وضع الأصدقاء: يُرسل تقدّم القارئ إلى صديقه */
   function paint(items, eng, mark, box) {
     var i, j, it, first = -1, bad, hi = eng.hi != null ? eng.hi : eng.p;   /* hi: أبعد كلمة بلغها القارئ، وp: موضعه الآن (يتراجع عند إعادة القراءة) */
     for (i = 0; i < items.length; i++) {
@@ -655,6 +657,7 @@
       if (!it.mark && it.el.classList.contains("on")) { bad = false; for (j = it.a; j < it.b; j++) if (mark[j] === 2) bad = true; it.el.classList.toggle("x", bad); }   /* الكلمة المصحَّحة تزول علامة خطئها وحدها */
     }
     [].forEach.call(box.querySelectorAll(".nx"), function (e) { e.classList.remove("nx"); });
+    if (ONH) { try { ONH(eng, mark); } catch (e) {} }
     if (first >= 0) { items[first].el.classList.add("nx"); try { var rc = items[first].el.getBoundingClientRect(); if (rc.top < 110 || rc.bottom > (window.innerHeight || 700) - 150) items[first].el.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) {} }
   }
   /* عند الانتهاء: تُكشف الكلمات الباقية تباعًا (بالأحمر إن أخطأ) */
@@ -889,7 +892,7 @@
     silence(); closeMic(); T = null;
   }
 
-  function endSession() { SID++; silence(); if (CUR) { var c = CUR; CUR = null; c.finish(false); } closeMic(); T = null; }
+  function endSession() { try { G.IkOnline && G.IkOnline.close(); } catch (e) {} SID++; silence(); if (CUR) { var c = CUR; CUR = null; c.finish(false); } closeMic(); T = null; }
 
   function renderSummary() {
     var r = T.res, n = r.length, sc = T.score, rows = r.map(function (x, i) {
@@ -956,7 +959,25 @@
 
   G.Ikhtibar = {
     open: function () { if (!D) D = buildMap(); if (!T) renderSetup(D ? "" : "تعذّر تحميل بيانات المصحف."); },
-    leave: function () { if (!T) closeMic(); if (T) { endSession(); renderSetup(); } },
+    leave: function () { try { G.IkOnline && G.IkOnline.close(); } catch (e) {} if (!T) closeMic(); if (T) { endSession(); renderSetup(); } },
+    _int: {   /* واجهة داخلية لوضع الأصدقاء (ikhtibar-online.js) */
+      $: $, esc: esc, AR: AR, gn: gn, wait: wait, css: css, root: root, setSt: setSt, setBar: setBar, renderSetup: renderSetup,
+      D: function () { if (!D) D = buildMap(); return D; }, loadText: loadText, scopeRange: scopeRange, pick: pick,
+      keyOf: keyOf, ayIx: ayIx, pageOf: pageOf, sName: sName, fonts: fonts, pagesFor: pagesFor,
+      prepMulti: prepMulti, showView: showView, ensureShown: ensureShown, chance: chance, paint: paint, revealRest: revealRest,
+      play: play, silence: silence, ac: ac, loadTimings: loadTimings,
+      cfg: CFG, recs: RECS, recOf: recOf, rec: rec,
+      T: function () { return T; }, setT: function (v) { T = v; }, newSid: function () { return ++SID; }, dead: dead,
+      endSession: function () { SID++; silence(); if (CUR) { var c = CUR; CUR = null; c.finish(false); } closeMic(); T = null; },
+      cur: function () { return CUR; }, setHook: function (f) { ONH = f; },
+      mic: function () { return MIC; }, openMic: function () { closeMic(); if (useTil()) MIC = G.MTilawa.openMic(); return MIC; },
+      needTil: needTil, useTil: useTil, hasC: function () { return !!C(); },
+      prime: function () {   /* تهيئة الصوت داخل نقرة المستخدم (تشترطه بعض المتصفحات) */
+        if (!AU) AU = new Audio();
+        try { AU.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; var pp = AU.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
+        ac();
+      }
+    },
     _t: { state: function () { return T; }, prep: prep, prepMulti: prepMulti, pick: pick, buildMap: function () { D = buildMap(); return D; }, memRange: memRange, scopeRange: scopeRange, span: span, cfg: CFG, HIZB: HIZB, setText: function (q) { Q = q; }, pageOf: pageOf, keyOf: keyOf }
   };
 })(typeof window !== "undefined" ? window : globalThis);

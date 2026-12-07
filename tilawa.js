@@ -88,6 +88,7 @@
         setTimeout(function () { if (!closed && sink === fn && lastChunk < t0) { ctx.resume().catch(function () {}); reacquire(); } }, 1200);   /* لم يصل صوت: أعد فتح الميكروفون */
         setTimeout(function () { if (!closed && sink === fn && lastChunk < t0) reacquire(); }, 3500);
       },
+      stream: function () { return stream; },   /* يستعمله وضع الأصدقاء ليسمع الصديق صوت القارئ */
       close: function () { closed = true; sink = null; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close().catch(function () {}); }
     };
   }

@@ -18,15 +18,7 @@
       auto: "تلقائي", frame: "لون الإطار", size: "حجم الخط", lsp: "تباعد الأسطر", big: "كبير", mid: "متوسط", sml: "صغير", tight: "متقارب", norm: "عادي", loose: "متباعد", none: "بدون",
       green: "أخضر", gold: "ذهبي", blue: "أزرق", brown: "بني", cream: "ورقي", sand: "بيج", mint: "أخضر فاتح", gray: "رمادي",
       noteQ: "قرآني: للمراجعة والحفظ والتسميع، بألوان التجويد ومهامك اليومية.", noteM: "مصحفي: للقراءة فقط، صفحة كاملة على الشاشة مع بحث وإعدادات.",
-      autoTurn: "قلب الصفحة تلقائيًا عند إنهاء القراءة", turning: "ننتقل إلى الصفحة التالية…", tilReady: "المحرك جاهز. اضغط الميكروفون للبدء.", mRead: "قراءة", mStudy: "حفظ", mReview: "مراجعة", mTasmee: "تسميع", today: "مهام اليوم", guide: "دليل التجويد", goto: "الانتقال إلى", hifzPos: "موضع حفظي", rvPos: "موضع مراجعتي", lastRead: "آخر قراءة", go: "اذهب", pageNo: "رقم الصفحة", rep: "التكرار", repAdd: "+١ تكرار", repHint: "كرّر الصفحة ٩ مرات للحفظ", repDone: "اكتملت ٩ تكرارات", ayah: "آية", robotDef: "المسمّع الآلي", micHintF: "اضغطي الميكروفون وسمّعي من حفظك",  showAll: "أظهر الكل", hideAll: "أخفِ الكل", nextAya: "الآية التالية", revealPage: "اكشف", okBtn: "بلا خطأ", badBtn: "أخطأت", lastTas: "آخر تسميع", tasOk: "بلا خطأ", tasBad: "بأخطاء", mic: "ابدأ", micStop: "إيقاف", from: "ابدأ من", anyPos: "اقرأ من أي موضع في الصفحة وسأتابعك من حيث تبدأ…", micHint: "اضغط الميكروفون وسمّع من حفظك", listening: "أسمعك… ", words: "كلمة", errs: "أخطاء", stopped: "تم الإيقاف", doneOk: "أحسنت! أتممت الصفحة بلا أخطاء ✓", doneErr: "أتممت الصفحة، وعدد الأخطاء: %n", noSR: "متصفحك لا يدعم التعرّف على الصوت. جرّب Chrome، أو استخدم التسميع اليدوي.", micDenied: "لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.", srErr: "تعذّر التعرّف على الصوت. تحقق من الإنترنت.", prepText: "جارٍ تجهيز النص…", textFail: "تعذّر تحميل نص القرآن اللازم للتسميع الآلي.", finStudy: "أنهيت حفظي", finReview: "أنهيت مراجعتي", finTasmee: "أنهيت تسميعي", finUndo: "إلغاء", yourSec: "هذا قسمك الحالي", optional: "اختياري", recorded: "سُجّل", dayDone: "وأنهيت يومك كاملًا 🎉", noPlan: "لم تضبط موضع حفظك بعد، فلا توجد مهام لليوم.", taskRead: "اقرأ", taskReview: "راجع", taskTasmee: "سمّع", taskAuto: "آلي", kahfSet: "تذكير سورة الكهف كل جمعة", kahfT: "جمعة مباركة", kahfH: "قال ﷺ: «مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»", kahfSrc: "رواه الحاكم والبيهقي وصححه الألباني", kahfGo: "اقرأها الآن", kahfLater: "لاحقًا",
-      navT: "الانتقال السريع", hizb: "الحزب", slide: "اسحب للقفز إلى صفحة", pgHint: "اكتب رقمًا من ١ إلى ٦٠٤", qRev: "مراجعة اليوم", qNew: "الحفظ الجديد", qNav: "انتقال وتصفية", qFoc: "وضع القراءة", focOff: "إنهاء وضع القراءة", focSet: "وضع القراءة (إخفاء المشتتات)",
-      fAll: "الكل", fMem: "المحفوظ فقط", fRev: "مراجعة اليوم", fLate: "يحتاج مراجعة", fT: "تصفية", fClr: "إلغاء التصفية", fNote: "حدّد موضع حفظك أولًا لتعمل التصفية وألوان الحالات.", noMore: "لا توجد صفحات أخرى في هذه التصفية", lgT: "مفتاح الحالات", mapT: "خريطة المصحف (اضغط صفحة للانتقال)",
-      stOk: "محفوظ متقن", stRev: "مراجعة اليوم", stNew: "حفظ جديد اليوم", stLate: "يحتاج مراجعة", stLateL: "يحتاج مراجعة / متأخر", stNone: "غير محفوظ بعد", stLateD: "متأخر %d", stFr: "مراجعة مركّزة", pgSt: "حالة الصفحة",
-      dOk: "صفحة محفوظة ومتقنة، ولا مراجعة مستحقة عليها اليوم.", dLast: "آخر مراجعة مسجّلة قبل %d.", dRevT: "ضمن مراجعة اليوم ولم تُنجز بعد.", dRevD: "ضمن مراجعة اليوم وقد أنجزتها ✓", dNewT: "هي صفحة الحفظ الجديد لليوم.", dNewD: "حفظتها اليوم وسُجّلت ✓", dLateG: "مضى على آخر مراجعة لها أكثر من دورة المراجعة: متأخرة %d.", dLateT: "كان آخر تسميع لها بأخطاء.", dLateF: "أضفتها إلى المراجعة المركّزة.", dNone: "لم تُحفظ بعد في خطتك.", dFr: "وهي في المراجعة المركّزة.",
-      aMark: "تحديد كمحفوظ", aFinNew: "أنهيت حفظها", aEdit: "تعديل موضع الحفظ", aStart: "ابدأ الحفظ الجديد من هنا", aFrAdd: "إضافة إلى مراجعة مركّزة", aFrDel: "إزالة من المراجعة المركّزة", aCnt: "عدّاد التكرار", aLog: "راجعتُها اليوم", aUnmark: "إلغاء تحديد الحفظ", aUnmarkQ: "إلغاء تحديد هذه الصفحة كمحفوظة؟", aNoPlan: "حدّد موضع حفظك أولًا من «اليوم ← تعديل موضع حفظي».",
-      tMarked: "حُدّدت صفحة %p محفوظة", tUndo: "تراجع", tStart: "سيبدأ حفظك الجديد من صفحة %p", tFrAdd: "أُضيفت إلى المراجعة المركّزة", tFrDel: "أُزيلت من المراجعة المركّزة", tFrAuto: "أُزيلت من المراجعة المركّزة لنجاح تسميعها", tLog: "سُجّلت مراجعة صفحة %p اليوم", tUnm: "أُلغي تحديد صفحة %p", tSetup: "هذه الصفحة جاءت من تقدّم الحفظ، عدّلها من «تعديل موضع الحفظ».",
-      cT: "عدّاد التكرار", cOf: "من ٣٠", cLeft: "باقٍ %n للوصول إلى ٩ (الحفظ)", cMem: "اكتمل حدّ الحفظ (٩)، تابع إلى ٣٠ للإتقان", cMast: "أتقنت الصفحة (٣٠) ✓", cPlus: "+١ تكرار", cMinus: "−١", cReset: "تصفير",
-      kNew: "حفظ جديد", kRev: "مراجعة", kFree: "قراءة حرّة", planBtn: "خطة اليوم", pgW: "صفحة" },
+      autoTurn: "قلب الصفحة تلقائيًا عند إنهاء القراءة", turning: "ننتقل إلى الصفحة التالية…", tilReady: "المحرك جاهز. اضغط الميكروفون للبدء.", mRead: "قراءة", mStudy: "حفظ", mReview: "مراجعة", mTasmee: "تسميع", today: "مهام اليوم", guide: "دليل التجويد", goto: "الانتقال إلى", hifzPos: "موضع حفظي", rvPos: "موضع مراجعتي", lastRead: "آخر قراءة", go: "اذهب", pageNo: "رقم الصفحة", rep: "التكرار", repAdd: "+١ تكرار", repHint: "كرّر الصفحة ٩ مرات للحفظ", repDone: "اكتملت ٩ تكرارات", ayah: "آية", robotDef: "المسمّع الآلي", micHintF: "اضغطي الميكروفون وسمّعي من حفظك",  showAll: "أظهر الكل", hideAll: "أخفِ الكل", nextAya: "الآية التالية", revealPage: "اكشف", okBtn: "بلا خطأ", badBtn: "أخطأت", lastTas: "آخر تسميع", tasOk: "بلا خطأ", tasBad: "بأخطاء", mic: "ابدأ", micStop: "إيقاف", from: "ابدأ من", anyPos: "اقرأ من أي موضع في الصفحة وسأتابعك من حيث تبدأ…", micHint: "اضغط الميكروفون وسمّع من حفظك", listening: "أسمعك… ", words: "كلمة", errs: "أخطاء", stopped: "تم الإيقاف", doneOk: "أحسنت! أتممت الصفحة بلا أخطاء ✓", doneErr: "أتممت الصفحة، وعدد الأخطاء: %n", noSR: "متصفحك لا يدعم التعرّف على الصوت. جرّب Chrome، أو استخدم التسميع اليدوي.", micDenied: "لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.", srErr: "تعذّر التعرّف على الصوت. تحقق من الإنترنت.", prepText: "جارٍ تجهيز النص…", textFail: "تعذّر تحميل نص القرآن اللازم للتسميع الآلي.", finStudy: "أنهيت حفظي", finReview: "أنهيت مراجعتي", finTasmee: "أنهيت تسميعي", finUndo: "إلغاء", yourSec: "هذا قسمك الحالي", optional: "اختياري", recorded: "سُجّل", dayDone: "وأنهيت يومك كاملًا 🎉", noPlan: "لم تضبط موضع حفظك بعد، فلا توجد مهام لليوم.", taskRead: "اقرأ", taskReview: "راجع", taskTasmee: "سمّع", taskAuto: "آلي", kahfSet: "تذكير سورة الكهف كل جمعة", kahfT: "جمعة مباركة", kahfH: "قال ﷺ: «مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»", kahfSrc: "رواه الحاكم والبيهقي وصححه الألباني", kahfGo: "اقرأها الآن", kahfLater: "لاحقًا" },
     en: { seg1: "Quran", seg2: "My Mushaf", back: "Back", search: "Search", settings: "Settings", juz: "Juz", page: "Page", ayah: "Verse",
       title: "Mushaf", sTitle: "Mushaf settings", colors: "Tajweed colours", bg: "Page background", paper: "Paper", white: "White", night: "Night", black: "Black",
       view: "Page view", full: "Whole page", scroll: "Full width", info: "Show page header and footer", awake: "Keep screen on", reset: "Reset", done: "Done",
@@ -36,15 +28,7 @@
       auto: "Auto", frame: "Frame colour", size: "Text size", lsp: "Line spacing", big: "Large", mid: "Medium", sml: "Small", tight: "Tight", norm: "Normal", loose: "Loose", none: "None",
       green: "Green", gold: "Gold", blue: "Blue", brown: "Brown", cream: "Cream", sand: "Sand", mint: "Mint", gray: "Gray",
       noteQ: "Qurani: for review, memorisation and recitation, with tajweed colours and your daily tasks.", noteM: "My Mushaf: for reading only, a full page on screen with search and settings.",
-      autoTurn: "Turn the page automatically when I finish reading", turning: "Moving to the next page…", tilReady: "Engine ready. Tap the mic to start.", mRead: "Read", mStudy: "Memorize", mReview: "Review", mTasmee: "Recite", today: "Today's tasks", guide: "Tajweed guide", goto: "Go to", hifzPos: "My memorization spot", rvPos: "My review spot", lastRead: "Last read", go: "Go", pageNo: "Page number", rep: "Repetitions", repAdd: "+1 rep", repHint: "Repeat the page 9 times to memorize", repDone: "9 repetitions done", ayah: "Verse", robotDef: "Auto Reciter", micHintF: "Tap the mic and recite from memory",  showAll: "Show all", hideAll: "Hide all", nextAya: "Next verse", revealPage: "Reveal", okBtn: "No mistakes", badBtn: "Mistakes", lastTas: "Last recital", tasOk: "No mistakes", tasBad: "With mistakes", mic: "Start", micStop: "Stop", from: "Start from", anyPos: "Read from anywhere on the page and I will follow you from where you start…", micHint: "Tap the mic and recite from memory", listening: "Listening… ", words: "words", errs: "Mistakes", stopped: "Stopped", doneOk: "Well done! Page completed with no mistakes ✓", doneErr: "Page completed. Mistakes: %n", noSR: "Your browser does not support speech recognition. Try Chrome, or use manual recital.", micDenied: "Microphone access was denied. Enable it in browser settings.", srErr: "Speech recognition failed. Check your connection.", prepText: "Preparing text…", textFail: "Could not load the Quran text needed for auto recital.", finStudy: "I finished memorizing", finReview: "I finished reviewing", finTasmee: "I finished reciting", finUndo: "Undo", yourSec: "your current section", optional: "optional", recorded: "Recorded", dayDone: "and you finished your whole day 🎉", noPlan: "You have not set your memorization spot yet, so there are no tasks today.", taskRead: "Read", taskReview: "Review", taskTasmee: "Recite", taskAuto: "Auto", kahfSet: "Friday reminder for Surat Al-Kahf", kahfT: "Blessed Friday", kahfH: "The Prophet ﷺ said: whoever reads Surat Al-Kahf on Friday, a light will shine for him between the two Fridays.", kahfSrc: "Narrated by Al-Hakim and Al-Bayhaqi", kahfGo: "Read it now", kahfLater: "Later",
-      navT: "Quick jump", hizb: "Hizb", slide: "Drag to jump to a page", pgHint: "Enter a number from 1 to 604", qRev: "Today's review", qNew: "New memorization", qNav: "Jump & filter", qFoc: "Reading mode", focOff: "Exit reading mode", focSet: "Reading mode (hide distractions)",
-      fAll: "All", fMem: "Memorized only", fRev: "Today's review", fLate: "Needs review", fT: "Filter", fClr: "Clear filter", fNote: "Set your memorization first so filters and status colours work.", noMore: "No more pages in this filter", lgT: "Status key", mapT: "Mushaf map (tap a page to jump)",
-      stOk: "Memorized & solid", stRev: "Review today", stNew: "New today", stLate: "Needs review", stLateL: "Needs review / overdue", stNone: "Not memorized yet", stLateD: "Overdue %d", stFr: "Focused review", pgSt: "Page status",
-      dOk: "Memorized and solid; nothing due today.", dLast: "Last recorded review %d ago.", dRevT: "In today's review, not done yet.", dRevD: "In today's review, done ✓", dNewT: "This is today's new memorization page.", dNewD: "Memorized today and recorded ✓", dLateG: "More than a full review cycle has passed: overdue %d.", dLateT: "Your last recital had mistakes.", dLateF: "You added it to focused review.", dNone: "Not yet memorized in your plan.", dFr: "It is in focused review.",
-      aMark: "Mark as memorized", aFinNew: "I finished memorizing it", aEdit: "Edit memorization spot", aStart: "Start new memorization here", aFrAdd: "Add to focused review", aFrDel: "Remove from focused review", aCnt: "Repetition counter", aLog: "I reviewed it today", aUnmark: "Unmark as memorized", aUnmarkQ: "Unmark this page as memorized?", aNoPlan: "Set your memorization first from Today → Edit my spot.",
-      tMarked: "Page %p marked as memorized", tUndo: "Undo", tStart: "New memorization will start at page %p", tFrAdd: "Added to focused review", tFrDel: "Removed from focused review", tFrAuto: "Removed from focused review after a clean recital", tLog: "Review of page %p recorded", tUnm: "Page %p unmarked", tSetup: "This page came from your progress; change it via Edit memorization spot.",
-      cT: "Repetition counter", cOf: "of 30", cLeft: "%n left to reach 9 (memorized)", cMem: "Memorization target (9) reached, continue to 30 for mastery", cMast: "Page mastered (30) ✓", cPlus: "+1 rep", cMinus: "−1", cReset: "Reset",
-      kNew: "New memorization", kRev: "Review", kFree: "Free reading", planBtn: "Today's plan", pgW: "Page" }
+      autoTurn: "Turn the page automatically when I finish reading", turning: "Moving to the next page…", tilReady: "Engine ready. Tap the mic to start.", mRead: "Read", mStudy: "Memorize", mReview: "Review", mTasmee: "Recite", today: "Today's tasks", guide: "Tajweed guide", goto: "Go to", hifzPos: "My memorization spot", rvPos: "My review spot", lastRead: "Last read", go: "Go", pageNo: "Page number", rep: "Repetitions", repAdd: "+1 rep", repHint: "Repeat the page 9 times to memorize", repDone: "9 repetitions done", ayah: "Verse", robotDef: "Auto Reciter", micHintF: "Tap the mic and recite from memory",  showAll: "Show all", hideAll: "Hide all", nextAya: "Next verse", revealPage: "Reveal", okBtn: "No mistakes", badBtn: "Mistakes", lastTas: "Last recital", tasOk: "No mistakes", tasBad: "With mistakes", mic: "Start", micStop: "Stop", from: "Start from", anyPos: "Read from anywhere on the page and I will follow you from where you start…", micHint: "Tap the mic and recite from memory", listening: "Listening… ", words: "words", errs: "Mistakes", stopped: "Stopped", doneOk: "Well done! Page completed with no mistakes ✓", doneErr: "Page completed. Mistakes: %n", noSR: "Your browser does not support speech recognition. Try Chrome, or use manual recital.", micDenied: "Microphone access was denied. Enable it in browser settings.", srErr: "Speech recognition failed. Check your connection.", prepText: "Preparing text…", textFail: "Could not load the Quran text needed for auto recital.", finStudy: "I finished memorizing", finReview: "I finished reviewing", finTasmee: "I finished reciting", finUndo: "Undo", yourSec: "your current section", optional: "optional", recorded: "Recorded", dayDone: "and you finished your whole day 🎉", noPlan: "You have not set your memorization spot yet, so there are no tasks today.", taskRead: "Read", taskReview: "Review", taskTasmee: "Recite", taskAuto: "Auto", kahfSet: "Friday reminder for Surat Al-Kahf", kahfT: "Blessed Friday", kahfH: "The Prophet ﷺ said: whoever reads Surat Al-Kahf on Friday, a light will shine for him between the two Fridays.", kahfSrc: "Narrated by Al-Hakim and Al-Bayhaqi", kahfGo: "Read it now", kahfLater: "Later" }
   };
   var T = EN ? TX.en : TX.ar;
 
@@ -233,39 +217,8 @@
     return { used: j - from, ev: ev };
   };
 
-  /* ===== حالات الصفحات في خطة المستخدم (منطق نقيّ يُختبر خارج المتصفح) ===== */
-  function hizbStart(h) { return h <= 1 ? 1 : 10 * (h - 1) + 2; }   /* نفس تقريب التطبيق: الحزب نحو ١٠ صفحات */
-  function hizbOf(p) { return Math.min(60, Math.max(1, p < 2 ? 1 : Math.floor((p - 2) / 10) + 1)); }
-  function dayNum(k) { var m = /^(\d+)-(\d+)-(\d+)$/.exec(String(k || "")); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : NaN; }
-  /* e: { mem:[صفحات محفوظة], todayNew:[], rev:[], revDone:{}, fr:{}, lr:{}, tas:{}, today:"y-m-d", cyc, q0 }
-     الحالة: new حفظ جديد اليوم > rev مراجعة اليوم > late يحتاج مراجعة/متأخر > ok محفوظ متقن > none غير محفوظ */
-  function pageStates(e) {
-    var mem = {}, nw = {}, rv = {}, out = [], p, o, t, lr, last, gap, failed, tn = dayNum(e.today), cyc = Math.max(1, +e.cyc || 1), lim = cyc + 2, q0 = dayNum(e.q0);
-    (e.mem || []).forEach(function (x) { mem[x] = 1; });
-    (e.todayNew || []).forEach(function (x) { if (x > 0) nw[x] = 1; });
-    (e.rev || []).forEach(function (x) { rv[x] = 1; });
-    for (p = 1; p <= 604; p++) {
-      o = { p: p, s: "none", m: !!mem[p], done: false, why: "", days: 0, gap: -1, known: false, fr: !!(e.fr && e.fr[p]) };
-      t = e.tas && e.tas[p]; lr = e.lr && e.lr[p]; last = NaN;
-      [dayNum(lr), (t && t.ok === 1) ? dayNum(t.d) : NaN, q0].forEach(function (d) { if (!isNaN(d) && (isNaN(last) || d > last)) last = d; });
-      o.known = !isNaN(dayNum(lr)) || !!(t && t.ok === 1);
-      gap = (isNaN(last) || isNaN(tn)) ? -1 : Math.max(0, tn - last); o.gap = gap;
-      if (nw[p]) { o.s = "new"; o.done = !!mem[p]; }
-      else if (rv[p] && mem[p]) { o.s = "rev"; o.done = !!(e.revDone && e.revDone[p]); }
-      else if (mem[p]) {
-        failed = t && t.ok === 0 && !t.c && !(lr && dayNum(lr) > dayNum(t.d));
-        if (failed) { o.s = "late"; o.why = "tas"; }
-        else if (gap > lim) { o.s = "late"; o.why = "gap"; o.days = gap - cyc; }
-        else if (o.fr) { o.s = "late"; o.why = "focus"; }
-        else o.s = "ok";
-      }
-      out[p] = o;
-    }
-    return out;
-  }
-
   if (!NODE) G.MushafiCore = { Engine: Engine, wsim: wsim, tokenize: tokenize, norm: norm };   /* المحرّك نفسه يستعمله «اختباري» فيتساوى الإصغاء في الاثنين */
-  if (NODE) { module.exports = { Engine: Engine, buildE: buildE, wsim: wsim, tokenize: tokenize, norm: norm, makeIndex: makeIndex, pageOfAyah: pageOfAyah, surahOfPage: surahOfPage, surahName: surahName, pageHTML: pageHTML, rowsOf: rowsOf, buildSearch: buildSearch, search: search, hitTokens: hitTokens, juzOf: juzOf, juzStart: juzStart, pageStates: pageStates, hizbStart: hizbStart, hizbOf: hizbOf, dayNum: dayNum }; return; }
+  if (NODE) { module.exports = { Engine: Engine, buildE: buildE, wsim: wsim, tokenize: tokenize, norm: norm, makeIndex: makeIndex, pageOfAyah: pageOfAyah, surahOfPage: surahOfPage, surahName: surahName, pageHTML: pageHTML, rowsOf: rowsOf, buildSearch: buildSearch, search: search, hitTokens: hitTokens, juzOf: juzOf, juzStart: juzStart }; return; }
 
   /* ===== 2) الواجهة ===== */
   var D = document, QV = G.QV4;
@@ -295,9 +248,9 @@
   var TJD = { lazim: "#ff6b81", wajib: "#ff5a5f", jawaz: "#ff9a3c", madd2: "#e0b04a", ghunna: "#4fd47a", gray: "#a3a3a3", tafkhim: "#7da2ff", qalqala: "#5db5ff" };
   var PALIDX = { lazim: [3], wajib: [9], jawaz: [4], madd2: [5], ghunna: [6], gray: [1, 2, 15], tafkhim: [7], qalqala: [8] };
 
-  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, f: "all", r: 0 };
+  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1 };
   function loadSet() {
-    try { var r = JSON.parse(localStorage.getItem("mshf_set") || "null"); if (r) { if (r.c === 0 || r.c === 1) S.c = r.c; if (r.m === "full" || r.m === "scroll") S.m = r.m; if (r.i === 0 || r.i === 1) S.i = r.i; if (r.w === 0 || r.w === 1) S.w = r.w; if (r.k === 0 || r.k === 1) S.k = r.k; if (r.t === 0 || r.t === 1) S.t = r.t; if (r.f === "all" || r.f === "mem" || r.f === "rev" || r.f === "late") S.f = r.f; if (r.r === 0 || r.r === 1) S.r = r.r; } } catch (e) {}
+    try { var r = JSON.parse(localStorage.getItem("mshf_set") || "null"); if (r) { if (r.c === 0 || r.c === 1) S.c = r.c; if (r.m === "full" || r.m === "scroll") S.m = r.m; if (r.i === 0 || r.i === 1) S.i = r.i; if (r.w === 0 || r.w === 1) S.w = r.w; if (r.k === 0 || r.k === 1) S.k = r.k; if (r.t === 0 || r.t === 1) S.t = r.t; } } catch (e) {}
   }
   function saveSet() { try { localStorage.setItem("mshf_set", JSON.stringify(S)); } catch (e) {} }
   function lastPage() { try { var p = +localStorage.getItem("mshf_pg"); if (p >= 1 && p <= 604) return p; } catch (e) {} var tp = G.tjState && G.tjState.pg; return tp >= 1 && tp <= 604 ? tp : 1; }
@@ -409,68 +362,7 @@
     ".mq-tk{border:1px solid var(--mq-line);border-radius:14px;padding:10px 12px;margin:0 0 10px}.mq-tk.done{opacity:.7}.mq-tkh small{display:block;opacity:.75;font-size:12.5px;line-height:1.6}.mq-tkb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mq-tkb .mq-b{flex:1;justify-content:center}",
     "body.mq-open .tjg{z-index:130}",
     "@media(prefers-reduced-motion:reduce){.mq-mic.rec,.mq.hid .mq-pg .qw,.mq.ast .mq-pg .qw.on,.mq.hid .mq-pg .qw.nx::before{animation:none!important}}",
-    "@media(prefers-reduced-motion:reduce){.mq-kh{transition:none}}",
-    ".mq-meta{height:30px;opacity:1;gap:6px}",
-    ".mq-meta>span{opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}",
-    ".mq .s-ok{--stc:var(--st-ok);--stb:var(--st-ok-b)}.mq .s-rev{--stc:var(--st-rev);--stb:var(--st-rev-b)}.mq .s-new{--stc:var(--st-new);--stb:var(--st-new-b)}.mq .s-late{--stc:var(--st-late);--stb:var(--st-late-b)}.mq .s-none{--stc:var(--st-none);--stb:var(--st-none-b)}",
-    ".mq .mq-chip{flex:0 1 auto;min-width:0;max-width:52%;display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border:1px solid var(--stc,var(--mq-line));border-radius:99px;background:var(--stb,transparent);color:var(--stc,var(--mq-ink));font-size:12.5px;font-weight:700;line-height:1.55;white-space:nowrap}",
-    ".mq .mq-chip svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}",
-    ".mq .mq-chip span{overflow:hidden;text-overflow:ellipsis}",
-    ".mq-st::before{content:'';position:absolute;top:0;bottom:0;inset-inline-start:0;width:5px;background:var(--mq-stc,transparent);z-index:2;pointer-events:none;transition:background .2s}",
-    ".mq-top{display:block}.mq-tr1{display:flex;align-items:center;gap:4px}",
-    ".mq-tr2{display:flex;gap:6px;overflow-x:auto;padding:4px 4px;margin-top:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.mq-tr2::-webkit-scrollbar{display:none}",
-    ".mq .mq-qc{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;min-height:36px;border:1px solid var(--mq-line);border-radius:99px;font-size:13px;font-weight:600;background:var(--mq-bg);white-space:nowrap}",
-    ".mq .mq-qc svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
-    ".mq .mq-qc:disabled{opacity:.4;cursor:not-allowed}",
-    ".mq .mq-qc[aria-pressed=true]{background:var(--mq-acc);border-color:var(--mq-acc);color:var(--mq-on,#fff)}",
-    ".mq .mq-qc.flt{border-color:var(--mq-acc);color:var(--mq-acc);font-weight:800}",
-    "@media(max-height:700px){.mq.tr .mq-tr2{display:none}}",
-    ".mq-sh.tp{top:var(--mq-th2,56px);bottom:auto;border-top:0;border-bottom:1px solid var(--mq-line);border-radius:0 0 18px 18px;box-shadow:0 14px 32px rgba(0,0,0,.28);max-height:calc(100% - var(--mq-th2,56px) - 10px);padding-top:10px}",
-    ".mq-in{max-width:760px;margin:0 auto}",
-    ".mq-ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}",
-    ".mq-ng label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;opacity:.92}",
-    ".mq-ng select{width:100%;font-size:14px;padding:8px 6px}",
-    ".mq-pgr{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.mq-pgr label{font-size:13px;font-weight:600;flex:none}",
-    ".mq-pgr input[type=number]{width:84px;font-size:16px;padding:8px;text-align:center;font-family:inherit;color:var(--mq-ink);background:var(--mq-bar);border:1px solid var(--mq-line);border-radius:12px}",
-    ".mq-pgr input[aria-invalid=true]{border-color:#d93025}",
-    ".mq-sl{width:100%;margin:10px 0 0;accent-color:var(--mq-acc);height:28px}.mq-sll{font-size:12.5px;text-align:center;opacity:.88;min-height:1.6em}",
-    ".mq-fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}",
-    "@media(max-width:480px){.mq-fl{grid-template-columns:repeat(2,minmax(0,1fr))}}",
-    ".mq .mq-fb{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;min-height:40px;border:1px solid var(--mq-line);border-radius:12px;font-size:13px;font-weight:600;text-align:start}",
-    ".mq .mq-fb b{font-size:12px;opacity:.85}.mq .mq-fb:disabled{opacity:.4}",
-    ".mq .mq-fb[aria-pressed=true]{background:var(--mq-acc);border-color:var(--mq-acc);color:var(--mq-on,#fff)}",
-    ".mq-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px}.mq-lg span{display:inline-flex;align-items:center;gap:5px}",
-    ".mq-sd,.mq .mq-pc{box-sizing:border-box}.mq-sd{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}",
-    ".mq-sd.s-ok,.mq .mq-pc.s-ok{background:var(--st-ok)}.mq-sd.s-rev,.mq .mq-pc.s-rev{background:var(--st-rev)}",
-    ".mq-sd.s-new,.mq .mq-pc.s-new{background:var(--st-new);box-shadow:0 0 0 1.5px var(--mq-bg),0 0 0 2.5px var(--st-new)}",
-    ".mq-sd.s-late,.mq .mq-pc.s-late{background:repeating-linear-gradient(135deg,var(--st-late) 0 3px,transparent 3px 5px);border:1.5px solid var(--st-late)}",
-    ".mq-sd.s-none,.mq .mq-pc.s-none{background:transparent;border:1.5px solid var(--st-none);opacity:.75}",
-    ".mq-map{margin-top:12px;display:grid;gap:2px}.mq-mt{font-size:12px;opacity:.8;margin-top:12px}",
-    ".mq-mr{display:grid;grid-template-columns:22px repeat(23,minmax(0,1fr));gap:2px;align-items:center}.mq-mj{font-size:10.5px;opacity:.7;text-align:center}",
-    ".mq .mq-pc{height:13px;border-radius:3px;padding:0;border:0}",
-    "@media(min-width:600px){.mq .mq-pc{height:18px}}",
-    ".mq .mq-pc.cur{outline:2px solid var(--mq-ink);outline-offset:1px;position:relative;z-index:1}.mq .mq-pc.dim{opacity:.18}",
-    ".mq-ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}",
-    ".mq .mq-ab .mq-b{justify-content:center;text-align:center;padding:10px 8px;min-height:46px}",
-    ".mq-sdet{font-size:13.5px;line-height:1.8;margin:8px 0 0;opacity:.95}",
-    ".mq-cn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}",
-    ".mq-cr{position:relative;width:150px;height:150px}.mq-cr svg{width:100%;height:100%}",
-    ".mq-cr .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.mq-cr .t b{font-size:44px;line-height:1.1}.mq-cr .t small{opacity:.8}",
-    ".mq-cm{font-size:13.5px;text-align:center;min-height:1.6em}",
-    ".mq-cb{display:flex;gap:10px;width:100%}.mq .mq-cb button{flex:1;min-height:56px;font-size:17px;font-weight:800;border:1px solid var(--mq-line)}",
-    ".mq .mq-cb button.p{flex:2;background:var(--mq-acc);border-color:var(--mq-acc);color:var(--mq-on,#fff)}",
-    ".mq-to{position:absolute;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(var(--mq-tb,0px) + env(safe-area-inset-bottom,0px) + 16px);z-index:9;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;background:var(--mq-ink);color:var(--mq-bg);padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}",
-    ".mq-to.on{opacity:1;transform:translateX(-50%);pointer-events:auto}.mq .mq-to button{color:inherit;text-decoration:underline;font-weight:700;padding:2px 6px}",
-    ".mq-fs{display:none;flex:none;align-items:center;gap:8px;min-height:36px;padding:3px 10px;background:var(--mq-bar);border-bottom:1px solid var(--mq-line);font-size:13px}",
-    ".mq.rf .mq-fs{display:flex}.mq.rf .mq-meta,.mq.rf .mq-top,.mq.rf .mq-modes,.mq.rf .mq-r1{display:none}.mq.rf:not(.tr) .mq-bot{display:none}.mq.rf .mq-st::before{display:none}",
-    ".mq-fs .fk{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}.mq-fs .fk i{width:9px;height:9px;border-radius:50%;background:var(--stc,var(--mq-acc));flex:none}.mq-fs .fk b{font-weight:800}.mq-fs .fk small{opacity:.85;overflow:hidden;text-overflow:ellipsis}",
-    ".mq .mq-fs button{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--mq-line);border-radius:99px;font-size:12.5px;font-weight:600}.mq .mq-fs button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
-    "@media(prefers-reduced-motion:reduce){.mq-to,.mq-st::before{transition:none}}",
-    ".mq .mq-chip,.mq .mq-pc,.mq .mq-fs button,.mq .mq-to button{min-height:0}",
-    ".mq .mq-fs button{padding:4px 10px}",
-    ".mq .mq-ng label,.mq .mq-pgr label{color:var(--mq-ink);margin:0}",
-    ".mq-tr2{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}",
-    "html[dir=ltr] .mq-tr2{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 22px);mask-image:linear-gradient(to left,transparent 0,#000 22px)}"
+    "@media(prefers-reduced-motion:reduce){.mq-kh{transition:none}}"
   ].join("\n");
 
   var ICON = {
@@ -489,15 +381,6 @@
     guide: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1-2-2 0-2 3-1.5 3-3.5 0-1-1-1.5-1-1.5"/></svg>'
   };
 
-  ICON.st_ok = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  ICON.st_rev = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>';
-  ICON.st_new = '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.4 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.1 2.8 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
-  ICON.st_late = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.3v.2"/></svg>';
-  ICON.st_none = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
-  ICON.focus = '<svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.5"/></svg>';
-  ICON.nav = '<svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg>';
-  ICON.counter = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>';
-
   var ov, stage, bodyEl, pageEl, tTitle, tSub, mJuz, mSur, mNum, selS, selJ, shEl, seaEl, seaIn, seaCnt, seaLst, palEl;
   var on = false, cur = 1, req = 0, hlKey = null, wl = null, built = false, closing = false;
 
@@ -507,15 +390,15 @@
     if (built) return; built = true; css();
     ov = el("div", "mq nt"); ov.id = "mq"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", T.title); ov.dir = EN ? "ltr" : "rtl";
     var h = '';
-    h += '<div class="mq-st" id="mqSt"><div class="mq-fs" id="mqFs"></div><div class="mq-meta" id="mqMt"><span id="mqJuz"></span><button type="button" class="mq-chip" id="mqCh" aria-haspopup="dialog"></button><span id="mqSurH"></span></div>' +
+    h += '<div class="mq-st" id="mqSt"><div class="mq-meta" id="mqMt"><span id="mqJuz"></span><span id="mqSurH"></span></div>' +
       '<div class="mq-bd" id="mqBd"><div class="mq-pg" id="mqPg" dir="rtl"></div></div>' +
       '<div class="mq-meta ft" id="mqMb"><span id="mqNum"></span></div></div>';
-    h += '<div class="mq-bar mq-top" id="mqTop"><div class="mq-tr1"><button type="button" class="mq-ic" id="mqX" aria-label="' + T.back + '">' + ICON.x + '</button>' +
+    h += '<div class="mq-bar mq-top" id="mqTop"><button type="button" class="mq-ic" id="mqX" aria-label="' + T.back + '">' + ICON.x + '</button>' +
       '<div class="mq-tt" id="mqTtl" role="button" tabindex="0" aria-label="' + T.goto + '"><b id="mqTt"></b><small id="mqTs"></small></div>' +
       '<button type="button" class="mq-ic" id="mqTk" aria-label="' + T.today + '">' + ICON.list + '</button>' +
       '<button type="button" class="mq-ic" id="mqGd" aria-label="' + T.guide + '">' + ICON.guide + '</button>' +
       '<button type="button" class="mq-ic" id="mqSb" aria-label="' + T.search + '">' + ICON.search + '</button>' +
-      '<button type="button" class="mq-ic" id="mqGb" aria-label="' + T.settings + '">' + ICON.set + '</button></div>' + qnHTML() + '</div>';
+      '<button type="button" class="mq-ic" id="mqGb" aria-label="' + T.settings + '">' + ICON.set + '</button></div>';
     h += '<div class="mq-bar mq-bot" id="mqBot"><div class="mq-modes" id="mqMd" role="group">' +
       [["read", T.mRead, ICON.read], ["study", T.mStudy, ICON.study], ["review", T.mReview, ICON.review], ["tasmee", T.mTasmee, ICON.tasmee] ].map(function (o) {
         return '<button type="button" class="mq-md" data-m="' + o[0] + '" aria-pressed="' + (o[0] === "read") + '">' + o[2] + '<span>' + o[1] + '</span></button>'; }).join("") + '</div>' +
@@ -523,7 +406,7 @@
       '<div class="mq-r1"><button type="button" class="mq-ic" id="mqPv" aria-label="' + T.prev + '">' + ICON.prev + '</button>' +
       '<select id="mqSs" aria-label="' + T.surah + '"></select><select id="mqSj" aria-label="' + T.juzSel + '"></select>' +
       '<button type="button" class="mq-ic" id="mqNx" aria-label="' + T.next + '">' + ICON.next + '</button></div></div>';
-    h += '<div class="mq-sh" id="mqSh" role="dialog" aria-label="' + T.sTitle + '"></div><div class="mq-sh" id="mqSh2" role="dialog" aria-label="' + T.today + '"></div><div class="mq-sh" id="mqSh3" role="dialog" aria-label="' + T.goto + '"></div><div class="mq-sh" id="mqSh4" role="dialog" aria-label="' + T.pgSt + '"></div><div class="mq-sh" id="mqSh5" role="dialog" aria-label="' + T.cT + '"></div><div class="mq-to" id="mqTo" role="status" aria-live="polite"></div>';
+    h += '<div class="mq-sh" id="mqSh" role="dialog" aria-label="' + T.sTitle + '"></div><div class="mq-sh" id="mqSh2" role="dialog" aria-label="' + T.today + '"></div><div class="mq-sh" id="mqSh3" role="dialog" aria-label="' + T.goto + '"></div>';
     h += '<div class="mq-sea" id="mqSea"><div class="mq-sh0"><button type="button" class="mq-ic" id="mqSx" aria-label="' + T.close + '">' + ICON.x + '</button>' +
       '<input type="search" id="mqSi" dir="rtl" placeholder="' + T.ph + '" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
       '<div class="mq-cnt" id="mqCn"></div><div class="mq-lst" id="mqLs"></div></div>';
@@ -532,13 +415,13 @@
     stage = g("mqSt"); bodyEl = g("mqBd"); pageEl = g("mqPg"); tTitle = g("mqTt"); tSub = g("mqTs"); mJuz = g("mqJuz"); mSur = g("mqSurH"); mNum = g("mqNum");
     selS = g("mqSs"); selJ = g("mqSj"); shEl = g("mqSh"); seaEl = g("mqSea"); seaIn = g("mqSi"); seaCnt = g("mqCn"); seaLst = g("mqLs");
     palEl = el("style"); palEl.id = "mqPal"; D.head.appendChild(palEl);
-    topEl = g("mqTop"); botEl = g("mqBot"); modeEl = g("mqMd"); actEl = g("mqAc"); finEl = g("mqFn"); rbEl = g("mqRb"); try { G.MRobot && G.MRobot.css && G.MRobot.css(); } catch (e) {} sh2 = g("mqSh2"); sh3 = g("mqSh3"); sh4 = g("mqSh4"); sh5 = g("mqSh5"); toastEl = g("mqTo");
+    topEl = g("mqTop"); botEl = g("mqBot"); modeEl = g("mqMd"); actEl = g("mqAc"); finEl = g("mqFn"); rbEl = g("mqRb"); try { G.MRobot && G.MRobot.css && G.MRobot.css(); } catch (e) {} sh2 = g("mqSh2"); sh3 = g("mqSh3");
 
     var i, o;
     for (i = 1; i <= 114; i++) { o = el("option", "", num(i) + ". " + surahName(QV, i)); o.value = i; selS.appendChild(o); }
     for (i = 1; i <= 30; i++) { o = el("option", "", T.juz + " " + num(i)); o.value = i; selJ.appendChild(o); }
 
-    wire(); buildSettings(); wire2(); wire3();
+    wire(); buildSettings(); wire2();
     try { new ResizeObserver(function () { clearTimeout(build.rt); build.rt = setTimeout(fit, 60); }).observe(bodyEl); } catch (e) {}
   }
 
@@ -555,7 +438,6 @@
       '<div class="mq-row"><span class="mq-lb">' + T.awake + '</span><button type="button" class="mq-sw" id="mqW" role="switch" aria-checked="false"></button></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.autoTurn + '</span><button type="button" class="mq-sw" id="mqT" role="switch" aria-checked="true"></button></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.kahfSet + '</span><button type="button" class="mq-sw" id="mqK" role="switch" aria-checked="true"></button></div>' +
-      '<div class="mq-row"><span class="mq-lb">' + T.focSet + '</span><button type="button" class="mq-sw" id="mqR" role="switch" aria-checked="false"></button></div>' +
       '<div class="mq-ft"><button type="button" id="mqRs">' + T.reset + '</button><button type="button" class="p" id="mqDn">' + T.done + '</button></div>';
     shEl.innerHTML = h;
     var ths = g("mqTh"), frs = g("mqFr");
@@ -577,7 +459,7 @@
     g("mqSz").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setPref("s", b.dataset.v); });
     g("mqLs2").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setPref("l", b.dataset.v); });
     g("mqVw").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.m = b.dataset.m; applySet(); saveSet(); fit(); });
-    g("mqRs").addEventListener("click", function () { S.c = 1; S.m = "full"; S.i = 1; S.w = 0; S.k = 1; S.t = 1; S.f = "all"; S.r = 0; if (G.MPREF) G.MPREF.reset(); applySet(); saveSet(); wake(false); render(cur, true); });
+    g("mqRs").addEventListener("click", function () { S.c = 1; S.m = "full"; S.i = 1; S.w = 0; S.k = 1; S.t = 1; if (G.MPREF) G.MPREF.reset(); applySet(); saveSet(); wake(false); render(cur, true); });
     g("mqDn").addEventListener("click", function () { closePanels(); });
   }
   function applySet() {
@@ -586,10 +468,6 @@
     ov.style.setProperty("--mq-line", th.line); ov.style.setProperty("--mq-acc", th.acc); ov.style.setProperty("--mq-hl", th.hl);
     ov.style.setProperty("--mq-fr", FRAMES[pf.f] || th.acc);
     ov.style.colorScheme = th.dark ? "dark" : "light";
-    var sc = th.dark ? { ok: [111, 224, 154], rev: [139, 184, 255], "new": [242, 200, 102], late: [255, 154, 133], none: [169, 178, 195] } : { ok: [31, 107, 63], rev: [31, 85, 160], "new": [122, 78, 0], late: [166, 58, 38], none: [91, 98, 112] };
-    Object.keys(sc).forEach(function (k) { var c = sc[k].join(","); ov.style.setProperty("--st-" + k, "rgb(" + c + ")"); ov.style.setProperty("--st-" + k + "-b", "rgba(" + c + "," + (th.dark ? ".18" : ".14") + ")"); });
-    ov.style.setProperty("--mq-on", th.dark ? th.bg : "#fff");
-    ov.classList.toggle("rf", !!S.r); g("mqR").setAttribute("aria-checked", S.r ? "true" : "false");
     g("mqC").setAttribute("aria-checked", S.c ? "true" : "false");
     g("mqI").setAttribute("aria-checked", S.i ? "true" : "false");
     g("mqW").setAttribute("aria-checked", S.w ? "true" : "false");
@@ -645,9 +523,8 @@
     var s = surahOfPage(idx(), pg), nm = surahName(QV, s);
     tTitle.textContent = (EN ? T.surah + " " : "سورة ") + nm;
     tSub.textContent = T.juz + " " + num(juzOf(pg)) + " · " + T.page + " " + num(pg);
-    mJuz.textContent = T.juz + " " + num(juzOf(pg)) + " · " + T.page + " " + num(pg); mSur.textContent = (EN ? T.surah + " " : "سورة ") + nm; mNum.textContent = num(pg);
+    mJuz.textContent = T.juz + " " + num(juzOf(pg)); mSur.textContent = (EN ? T.surah + " " : "سورة ") + nm; mNum.textContent = num(pg);
     selS.value = s; selJ.value = juzOf(pg);
-    paintState(); syncNav();
   }
   function render(pg, keep) {
     palette(pg);
@@ -698,6 +575,7 @@
   }
   function panelOpen() { return !!ov.querySelector(".mq-sh.on") || seaEl.classList.contains("on"); }
   function closePanels() { [].forEach.call(ov.querySelectorAll(".mq-sh"), function (x) { x.classList.remove("on"); }); seaEl.classList.remove("on"); try { seaIn.blur(); } catch (e) {} }
+  function flip(d) { var n = cur + d; if (n < 1 || n > 604) return; go(n); }
 
   function wire() {
     var down = null;
@@ -708,7 +586,6 @@
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
         var nn = e.target.closest && e.target.closest(".mq-n");
         if (nn && (M === "review" || M === "tasmee")) { toggleRev(nn.dataset.a); return; }
-        if (e.target.closest && e.target.closest("button,select,input")) return;
         if (panelOpen()) closePanels(); else bars(!ov.classList.contains("bars"));
       }
     });
@@ -806,7 +683,7 @@
   }
 
   /* ===== المصحف الموحَّد: قراءة | حفظ | مراجعة | تسميع | آلي — في شريط واحد داخل شاشة المصحف ===== */
-  var M = "read", TASK = null, revSet = {}, topEl, botEl, modeEl, actEl, finEl, rbEl, sh2, sh3, sh4, sh5, toastEl, textQ = [], textBusy = false;
+  var M = "read", TASK = null, revSet = {}, topEl, botEl, modeEl, actEl, finEl, rbEl, sh2, sh3, textQ = [], textBusy = false;
   function isRB() { return M !== "read"; }   /* المسمّع الآلي يظهر في الحفظ والمراجعة والتسميع */
   function isF() { try { return G.MRobot && G.MRobot.who().g === "f"; } catch (e) { return false; } }
   var AU = { rec: null, active: false, E: null, W: null, eng: null, st: 0, pg: 0, mark: [], cons: {}, ac: null, bt: 0, tokOf: null, msg: "", cls: "", resume: false, tm: 0 };
@@ -852,7 +729,7 @@
     trMeta();
     if (isRB()) autoPrepare();
   }
-  function trMeta() { if (!built) return; renderAct(); renderFin(); paintStrip(); measure(); }
+  function trMeta() { if (!built) return; renderAct(); renderFin(); measure(); }
   function measure() {
     if (!on || !ov) return;
     var tr = ov.classList.contains("tr");
@@ -888,7 +765,7 @@
       nx = '<button type="button" class="mq-ic" data-a="nx" aria-label="' + T.next + '">' + ICON.next + "</button>", mid = "", foot = "", q;
     if (M === "study") {
       var r = (a && a.rep && a.rep[cur]) || 0;
-      mid = '<span class="mq-rp" title="' + T.repHint + '">' + (r >= 9 ? "✓ " + T.repDone : T.rep + " <b>" + num(r) + "</b> / " + num(9)) + '</span><button type="button" class="mq-b p" data-a="rep">' + T.repAdd + '</button><button type="button" class="mq-ic" data-a="counter" aria-label="' + T.aCnt + '" title="' + T.aCnt + '">' + ICON.counter + "</button>";
+      mid = '<span class="mq-rp" title="' + T.repHint + '">' + (r >= 9 ? "✓ " + T.repDone : T.rep + " <b>" + num(r) + "</b> / " + num(9)) + '</span><button type="button" class="mq-b p" data-a="rep">' + T.repAdd + "</button>";
     } else if (M === "review") {
       mid = '<button type="button" class="mq-b p" data-a="nextaya">' + T.nextAya + '</button><button type="button" class="mq-b" data-a="toggleall">' + (allShown() ? T.hideAll : T.showAll) + "</button>";
     } else if (M === "tasmee") {
@@ -940,11 +817,10 @@
     var b = e.target.closest("button"); if (!b || !b.dataset.a) return; var a = A(), k = b.dataset.a;
     if (k === "pv") flip(-1); else if (k === "nx") flip(1);
     else if (k === "rep") { if (!a) return; a.rep = a.rep || {}; a.rep[cur] = (a.rep[cur] || 0) + 1; try { G.save(); } catch (x) {} renderAct(); }
-    else if (k === "counter") openCounter();
     else if (k === "nextaya") revealNext();
     else if (k === "toggleall") revealAll(!allShown());
     else if (k === "reveal") revealAll(true);
-    else if (k === "ok" || k === "bad") { if (a) { a.tas = a.tas || {}; a.tas[cur] = { d: todayKey(), ok: k === "ok" ? 1 : 0 }; try { G.save(); } catch (x) {} afterTas(cur, k === "ok"); } revealAll(true); }
+    else if (k === "ok" || k === "bad") { if (a) { a.tas = a.tas || {}; a.tas[cur] = { d: todayKey(), ok: k === "ok" ? 1 : 0 }; try { G.save(); } catch (x) {} } revealAll(true); }
     else if (k === "mic") autoToggle();
     else if (k === "hifz") { var hp = hifzPage(); if (hp) { TASK = null; go(hp); } }
     else if (k === "rvpos") { var rp = reviewPage(); if (rp) { TASK = null; go(rp); } }
@@ -954,8 +830,7 @@
 
   /* ----- نافذتا «مهام اليوم» و«الانتقال» ----- */
   function showSheet(s) {
-    ov.style.setProperty("--mq-th2", topEl.offsetHeight + "px");
-    [shEl, sh2, sh3, sh4, sh5].forEach(function (x) { if (x !== s) x.classList.remove("on"); });
+    [shEl, sh2, sh3].forEach(function (x) { if (x !== s) x.classList.remove("on"); });
     seaEl.classList.remove("on"); s.classList.toggle("on"); if (s.classList.contains("on")) bars(true);
   }
   function fillTasks() {
@@ -967,7 +842,14 @@
     });
     sh2.innerHTML = h + '<div class="mq-ft"><button type="button" class="p" data-x="1">' + T.done + "</button></div>";
   }
-  function fillGoto() { fillNav(); }
+  function fillGoto() {
+    var hp = hifzPage(), h = "<h3>" + T.goto + '</h3><div class="mq-row"><span class="mq-lb">' + T.surah + '</span><select id="mqGs">' + selS.innerHTML + '</select></div>' +
+      '<div class="mq-row"><span class="mq-lb">' + T.juzSel + '</span><select id="mqGj">' + selJ.innerHTML + '</select></div>' +
+      '<div class="mq-row"><span class="mq-lb">' + T.pageNo + '</span><span style="display:flex;gap:6px"><input type="number" id="mqGp" min="1" max="604" inputmode="numeric" style="width:84px"><button type="button" class="mq-b p" data-g="p">' + T.go + "</button></span></div>" +
+      '<div class="mq-ft">' + (hp ? '<button type="button" data-g="h">' + T.hifzPos + "</button>" : "") + '<button type="button" data-g="l">' + T.lastRead + "</button></div>" +
+      '<div class="mq-ft"><button type="button" class="p" data-x="1">' + T.done + "</button></div>";
+    sh3.innerHTML = h; g("mqGs").value = selS.value; g("mqGj").value = selJ.value; g("mqGp").value = cur;
+  }
 
   function wire2() {
     actEl.addEventListener("click", onAct); finEl.addEventListener("click", onAct); rbEl.addEventListener("click", onAct);
@@ -985,7 +867,6 @@
     sh3.addEventListener("change", function (e) {
       if (e.target.id === "mqGs") { closePanels(); go(idx().spage[+e.target.value]); }
       else if (e.target.id === "mqGj") { closePanels(); go(juzStart(+e.target.value)); }
-      else if (e.target.id === "mqGh") { closePanels(); go(hizbStart(+e.target.value)); }
     });
     try { new ResizeObserver(function () { measure(); }).observe(botEl); } catch (e) {}
   }
@@ -1274,7 +1155,7 @@
   function autoDone() {
     var a = A(), errs = AU.eng.err, t, nx = 0, msg;
     autoStop(true, true);
-    if (a && M === "tasmee") { a.tas = a.tas || {}; a.tas[cur] = { d: todayKey(), ok: errs ? 0 : 1, a: 1, e: errs }; try { G.save(); } catch (x) {} afterTas(cur, !errs); }
+    if (a && M === "tasmee") { a.tas = a.tas || {}; a.tas[cur] = { d: todayKey(), ok: errs ? 0 : 1, a: 1, e: errs }; try { G.save(); } catch (x) {} }
     msg = errs ? T.doneErr.replace("%n", num(errs)) : T.doneOk;
     /* الصفحة التالية: ضمن مهمة اليوم إن وُجدت (وقد لا تكون متتالية)، وإلا الصفحة التي تليها في المصحف. في وضع «الحفظ» لا نقلب، فالحافظ يكرّر الصفحة الواحدة */
     if (S.t) {   /* «القلب التلقائي» من الإعدادات: ينتقل عند آخر كلمة في كل الأوضاع */
@@ -1284,295 +1165,6 @@
     setAs(nx ? msg + " · " + T.turning : msg, errs ? "warn" : "ok"); renderAct(); renderFin();
     if (!nx) { if (M !== "study") tilClose(); return; }
     AU.resume = true; AU.turnAt = Date.now(); AU.tm = setTimeout(function () { if (on && isRB() && AU.resume) go(nx); else tilClose(); }, 450);
-  }
-
-  /* ===== حالات الصفحات، شريط التنقل السريع، الإجراءات السريعة، وضع القراءة ===== */
-  var STV = null, qnEl = null, slTm = 0, slDrag = false, toTm = 0, toFn = null;
-  function gSave() { try { G.save(); } catch (e) {} }
-  function rangeList(lo, hi) { var r = [], i; for (i = lo; i <= hi; i++) r.push(i); return r; }
-  function planEnv() {
-    var a = A(); if (!a || !G.MPlan || !G.ORD) return null;
-    var tk = G.TK || [], k = todayKey(), dn = (a.log && a.log[k]) || {}, rev = [], rd = {}, nw = [], np = a.np | 0, N = a.N | 0, ord, cyc = 1;
-    try { ord = G.ORD(); } catch (e) { return null; }
-    tk.forEach(function (t) {
-      if (t.id !== "old" && t.id !== "rec") return;
-      (t.pgs || rangeList(t.lo, t.hi)).forEach(function (p) { rev.push(p); if (dn[t.id]) rd[p] = 1; });
-    });
-    if (np > 0) { if (dn.added) nw = ord.slice(Math.max(0, N - np), N); else if (taskOf("new")) nw = ord.slice(N, N + np); }
-    try { if (G.plan && G.dayIdx) cyc = G.plan(G.dayIdx()).cyc || 1; } catch (e) {}
-    return { mem: G.MPlan.pages(), todayNew: nw, rev: rev, revDone: rd, fr: a.fr, lr: a.lr, tas: a.tas, today: k, cyc: cyc, q0: a.q0 };
-  }
-  function stateArr() { var e = planEnv(); STV = e ? pageStates(e) : null; return STV; }
-  function stOf(p) { return STV && STV[p] ? STV[p] : null; }
-  function daysTxt(n) { return EN ? n + (n === 1 ? " day" : " days") : (n === 1 ? "يوم واحد" : n === 2 ? "يومان" : n <= 10 ? num(n) + " أيام" : num(n) + " يومًا"); }
-  function stLabel(o) {
-    if (!o) return "";
-    if (o.s === "ok") return T.stOk;
-    if (o.s === "rev") return T.stRev + (o.done ? " ✓" : "");
-    if (o.s === "new") return T.stNew + (o.done ? " ✓" : "");
-    if (o.s === "late") return o.why === "gap" ? T.stLateD.replace("%d", daysTxt(o.days)) : (o.why === "focus" ? T.stFr : T.stLate);
-    return T.stNone;
-  }
-  function stDetail(o) {
-    var t = "";
-    if (o.s === "ok") t = T.dOk + (o.known && o.gap >= 0 ? " " + T.dLast.replace("%d", daysTxt(o.gap)) : "");
-    else if (o.s === "rev") t = o.done ? T.dRevD : T.dRevT;
-    else if (o.s === "new") t = o.done ? T.dNewD : T.dNewT;
-    else if (o.s === "late") t = o.why === "gap" ? T.dLateG.replace("%d", daysTxt(o.days)) : (o.why === "tas" ? T.dLateT : T.dLateF);
-    else t = T.dNone;
-    if (o.fr && o.why !== "focus" && o.m) t += " " + T.dFr;
-    return t;
-  }
-  function filterLabel(f) { return f === "mem" ? T.fMem : f === "rev" ? T.fRev : f === "late" ? T.fLate : T.fAll; }
-  function matchF(f, o) { return f === "all" || (!!o && (f === "mem" ? o.m : f === "rev" ? o.s === "rev" : o.s === "late")); }
-  function qnHTML() {
-    function c(k, ic, t) { return '<button type="button" class="mq-qc" data-q="' + k + '">' + ic + "<span>" + t + "</span></button>"; }
-    return '<div class="mq-tr2" id="mqQn">' + c("pos", ICON.pin, T.hifzPos) + c("rev", ICON.st_rev, T.qRev) + c("new", ICON.st_new, T.qNew) + c("nav", ICON.nav, T.qNav) +
-      '<button type="button" class="mq-qc flt" data-q="flt" style="display:none"></button>' + '<button type="button" class="mq-qc" data-q="focus" aria-pressed="false">' + ICON.focus + "<span>" + T.qFoc + "</span></button></div>";
-  }
-  function paintState() {
-    if (!built) return;
-    var st = stateArr(), o = st ? st[cur] : null, ch = g("mqCh");
-    if (!o) { ch.style.display = "none"; ov.style.setProperty("--mq-stc", "transparent"); }
-    else {
-      ch.style.display = ""; ch.className = "mq-chip s-" + o.s; ch.innerHTML = ICON["st_" + o.s] + "<span>" + esc(stLabel(o)) + "</span>";
-      ch.setAttribute("aria-label", T.pgSt + ": " + stLabel(o));
-      ov.style.setProperty("--mq-stc", o.s === "none" ? "transparent" : "var(--st-" + o.s + ")");
-      tSub.textContent += " · " + stLabel(o);
-    }
-    qnPaint(st); paintStrip();
-  }
-  function qnPaint(st) {
-    if (!qnEl) return;
-    var a = A(), has = !!st, en = {
-      pos: has && (a.N | 0) > 0, rev: has && !!reviewPage(), "new": has && (a.N | 0) < 604 && !!hifzPage()
-    }, k, b, f = qnEl.querySelector('[data-q="flt"]'), fo = qnEl.querySelector('[data-q="focus"]');
-    for (k in en) { b = qnEl.querySelector('[data-q="' + k + '"]'); if (b) { b.disabled = !en[k]; b.title = en[k] ? "" : T.aNoPlan; } }
-    if (has && S.f !== "all") { f.style.display = ""; f.textContent = T.fT + ": " + filterLabel(S.f) + " ✕"; f.setAttribute("aria-label", T.fClr); } else f.style.display = "none";
-    fo.setAttribute("aria-pressed", S.r ? "true" : "false");
-  }
-  /* ----- الانتقال بالتصفية ----- */
-  function flip(d) {
-    var n = cur + d;
-    if (S.f !== "all" && stateArr()) { while (n >= 1 && n <= 604 && !matchF(S.f, STV[n])) n += d; if (n < 1 || n > 604) { toast(T.noMore); return; } }
-    if (n < 1 || n > 604) return; go(n);
-  }
-  function setFilter(f) {
-    S.f = (S.f === f && f !== "all") ? "all" : f; saveSet(); qnPaint(STV);
-    if (sh3.classList.contains("on")) { renderFl(); paintMap(); }
-  }
-  /* ----- رسالة قصيرة مع تراجع ----- */
-  function toast(msg, lab, fn) {
-    if (!toastEl) return; clearTimeout(toTm); toFn = fn || null;
-    ov.style.setProperty("--mq-tb", (botEl.offsetHeight > 0 && ov.classList.contains("bars")) ? botEl.offsetHeight + "px" : "0px");
-    toastEl.innerHTML = "<span>" + esc(msg) + "</span>" + (lab ? '<button type="button" data-t="1">' + esc(lab) + "</button>" : "");
-    toastEl.classList.add("on"); toTm = setTimeout(function () { toastEl.classList.remove("on"); toFn = null; }, lab ? 7000 : 3200);
-  }
-  /* ----- الأزرار السريعة أعلى الشاشة ----- */
-  function quick(k) {
-    var t, p;
-    if (k === "nav") { fillNav(); showSheet(sh3); return; }
-    if (k === "flt") { setFilter("all"); return; }
-    if (k === "focus") { setFocus(!S.r); return; }
-    closePanels();
-    if (k === "pos") { p = G.MPlan && G.MPlan.last ? G.MPlan.last() : 0; if (p) { TASK = null; go(p); bars(true, 2200); } }
-    else if (k === "rev") { t = taskOf("old") || taskOf("rec"); p = reviewPage(); if (p) { TASK = { lo: t.lo, hi: t.hi }; go(p); if (M === "read") setMode("review"); else bars(true, 2200); } }
-    else if (k === "new") { p = hifzPage(); if (p) { TASK = { lo: p, hi: p }; go(p); if (M === "read") setMode("study"); else bars(true, 2200); } }
-  }
-  /* ----- نافذة الانتقال: السورة والجزء والحزب ورقم الصفحة ومنزلق، مع التصفية والمفتاح وخريطة المصحف ----- */
-  function navLabel(p) { var s = surahOfPage(idx(), p); return T.pgW + " " + num(p) + " · " + (EN ? "" : "سورة ") + surahName(QV, s) + " · " + T.juz + " " + num(juzOf(p)) + " · " + T.hizb + " " + num(hizbOf(p)); }
-  function fillNav() {
-    var st = stateArr(), has = !!st, i, ho = "", h;
-    for (i = 1; i <= 60; i++) ho += '<option value="' + i + '">' + T.hizb + " " + num(i) + "</option>";
-    h = '<div class="mq-in"><h3>' + T.navT + '</h3><div class="mq-ng"><label><span>' + T.surah + '</span><select id="mqGs">' + selS.innerHTML + '</select></label><label><span>' + T.juzSel + '</span><select id="mqGj">' + selJ.innerHTML + '</select></label><label><span>' + T.hizb + '</span><select id="mqGh">' + ho + "</select></label></div>" +
-      '<div class="mq-pgr"><label for="mqGp">' + T.pageNo + ' (' + num(1) + "–" + num(604) + ')</label><input type="number" id="mqGp" min="1" max="604" inputmode="numeric"><button type="button" class="mq-b p" data-g="p">' + T.go + '</button><button type="button" class="mq-b" data-g="l">' + T.lastRead + "</button></div>" +
-      '<input type="range" class="mq-sl" id="mqGr" min="1" max="604" step="1" aria-label="' + T.slide + '"><div class="mq-sll" id="mqGl" aria-live="polite"></div>' +
-      (has ? '<div class="mq-fl" id="mqFl" role="group" aria-label="' + T.fT + '"></div><div class="mq-lg" id="mqLg" aria-label="' + T.lgT + '"></div><div class="mq-mt">' + T.mapT + '</div><div class="mq-map" id="mqMap"></div>' : '<p class="mq-note">' + T.fNote + "</p>") +
-      '<div class="mq-ft"><button type="button" class="p" data-x="1">' + T.done + "</button></div></div>";
-    sh3.innerHTML = h; g("mqGr").dir = EN ? "ltr" : "rtl";
-    if (has) { renderFl(); renderLg(); buildMap(); paintMap(); }
-    syncNav(true);
-  }
-  function renderFl() {
-    var cnt = { all: 604, mem: 0, rev: 0, late: 0 }, p, o, el = g("mqFl"); if (!el || !STV) return;
-    for (p = 1; p <= 604; p++) { o = STV[p]; if (o.m) cnt.mem++; if (o.s === "rev") cnt.rev++; if (o.s === "late") cnt.late++; }
-    el.innerHTML = ["all", "mem", "rev", "late"].map(function (f) { return '<button type="button" class="mq-fb" data-f="' + f + '" aria-pressed="' + (S.f === f) + '"><span>' + filterLabel(f) + "</span><b>" + num(cnt[f]) + "</b></button>"; }).join("");
-  }
-  function renderLg() {
-    var el = g("mqLg"); if (!el) return;
-    el.innerHTML = [["ok", T.stOk], ["rev", T.stRev], ["new", T.stNew], ["late", T.stLateL], ["none", T.stNone]].map(function (x) { return '<span><i class="mq-sd s-' + x[0] + '"></i>' + x[1] + "</span>"; }).join("");
-  }
-  function buildMap() {
-    var h = "", j, p, a, b, o; if (!STV) return;
-    for (j = 1; j <= 30; j++) {
-      a = juzStart(j); b = j >= 30 ? 604 : juzStart(j + 1) - 1; h += '<div class="mq-mr"><span class="mq-mj">' + num(j) + "</span>";
-      for (p = a; p <= b; p++) { o = STV[p]; h += '<button type="button" class="mq-pc s-' + o.s + '" data-p="' + p + '" aria-label="' + T.pgW + " " + num(p) + " — " + esc(stLabel(o)) + '" title="' + T.pgW + " " + num(p) + " — " + esc(stLabel(o)) + '"></button>'; }
-      h += "</div>";
-    }
-    g("mqMap").innerHTML = h;
-  }
-  function paintMap() {
-    var m = g("mqMap"); if (!m || !STV) return;
-    [].forEach.call(m.querySelectorAll(".mq-pc"), function (c) { var p = +c.dataset.p; c.classList.toggle("dim", S.f !== "all" && !matchF(S.f, STV[p])); c.classList.toggle("cur", p === cur); });
-  }
-  function syncNav(force) {
-    if (!sh3 || (!force && !sh3.classList.contains("on"))) return;
-    var gs = g("mqGs"), gp = g("mqGp"), gr = g("mqGr"); if (!gs) return;
-    gs.value = selS.value; g("mqGj").value = selJ.value; g("mqGh").value = hizbOf(cur);
-    if (D.activeElement !== gp) gp.value = cur; gp.removeAttribute("aria-invalid");
-    if (!slDrag) { gr.value = cur; g("mqGl").textContent = navLabel(cur); }
-    paintMap();
-  }
-  function navClick(e) {
-    var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.f) { setFilter(b.dataset.f); return; }
-    if (b.dataset.p) { closePanels(); go(+b.dataset.p); bars(true, 2200); return; }
-    if (b.dataset.g === "p") { var v = Math.round(+g("mqGp").value); if (!(v >= 1 && v <= 604)) { g("mqGp").setAttribute("aria-invalid", "true"); toast(T.pgHint); } }
-  }
-  /* ----- إجراءات الصفحة المرتبطة بالخطة ----- */
-  function memList(a) { var f = G.memFlags(a.mem), o = [], p; for (p = 1; p <= 604; p++) if (f[p]) o.push(p); return o; }
-  function refreshAll() {
-    try { G.render(); } catch (e) {}
-    stateArr(); paintState(); renderAct(); renderFin();
-    if (sh4.classList.contains("on")) fillPage();
-    if (sh3.classList.contains("on")) { renderFl(); buildMap(); paintMap(); }
-  }
-  function markMem(p) {
-    var a = A(); if (!a || !G.memFlags || !G.runsOf) return;
-    if (G.ensureMem) G.ensureMem();
-    if (G.MPlan.pages().indexOf(p) >= 0) return;
-    var ps = memList(a); ps.push(p); a.mem = G.runsOf(ps); a.N = (a.N | 0) + 1; a.lr = a.lr || {}; a.lr[p] = todayKey();
-    gSave(); refreshAll(); toast(T.tMarked.replace("%p", num(p)), T.tUndo, function () { unmarkMem(p, true); });
-  }
-  function unmarkMem(p, quiet) {
-    var a = A(); if (!a || !G.memFlags || !G.runsOf) return;
-    if (G.ensureMem) G.ensureMem();
-    if (!G.memFlags(a.mem)[p]) { toast(T.tSetup); return; }
-    a.mem = G.runsOf(memList(a).filter(function (x) { return x !== p; })); a.N = Math.max(0, (a.N | 0) - 1);
-    if (a.lr) delete a.lr[p]; if (a.fr) delete a.fr[p];
-    gSave(); refreshAll(); toast(T.tUnm.replace("%p", num(p)));
-  }
-  function startHere(p) {
-    var a = A(); if (!a || !G.MPlan) return;
-    var ps = G.MPlan.pages().slice(); a.mem = G.runsOf(ps); a.N = ps.length; a.ns = p;   /* يُثبَّت المحفوظ الحالي ثم يتغيّر موضع بدء الحفظ الجديد فقط */
-    gSave(); refreshAll(); toast(T.tStart.replace("%p", num(p)));
-  }
-  function finishNew() {
-    var a = A(), t = taskOf("new"); if (!a || !t) return;
-    try { G.setTask("new", true); var dn = a.log[todayKey()]; dn.pr = dn.pr || {}; dn.pr["new"] = [t.lo, t.hi, t.t]; G.save(); } catch (e) {}
-    refreshAll();
-  }
-  function frToggle(p) {
-    var a = A(); if (!a) return; a.fr = a.fr || {};
-    if (a.fr[p]) { delete a.fr[p]; toast(T.tFrDel); } else { a.fr[p] = 1; toast(T.tFrAdd); }
-    gSave(); refreshAll();
-  }
-  function logRev(p) {
-    var a = A(); if (!a) return; a.lr = a.lr || {}; a.lr[p] = todayKey(); if (a.fr) delete a.fr[p];
-    if (a.tas && a.tas[p] && a.tas[p].ok === 0) a.tas[p].c = 1;
-    gSave(); refreshAll(); toast(T.tLog.replace("%p", num(p)));
-  }
-  function afterTas(p, ok) {
-    var a = A(); if (!a) return;
-    if (ok && a.fr && a.fr[p]) { delete a.fr[p]; gSave(); toast(T.tFrAuto); }
-    try { G.render(); } catch (e) {} stateArr(); paintState();
-  }
-  function editSetup() { close(); var eb = g("editBtn"); if (eb) eb.click(); try { G.scrollTo(0, 0); } catch (e) {} }
-  function fillPage() {
-    var st = stateArr(), o = st && st[cur], a = A(), h, b = [], inMem = false, s = surahOfPage(idx(), cur);
-    h = '<div class="mq-in"><h3>' + T.pgW + " " + num(cur) + " · " + (EN ? "" : "سورة ") + surahName(QV, s) + " · " + T.juz + " " + num(juzOf(cur)) + "</h3>";
-    if (!o) h += '<p class="mq-note">' + T.aNoPlan + "</p>";
-    else {
-      try { if (G.ensureMem) G.ensureMem(); inMem = !!G.memFlags(a.mem)[cur]; } catch (e) {}
-      h += '<span class="mq-chip s-' + o.s + '">' + ICON["st_" + o.s] + "<span>" + esc(stLabel(o)) + '</span></span><p class="mq-sdet">' + esc(stDetail(o)) + "</p>";
-      if (o.s === "none") { b.push(["mark", T.aMark, 1]); b.push(["start", T.aStart]); }
-      if (o.s === "new" && !o.done) b.push(["finnew", T.aFinNew, 1]);
-      if (o.m) b.push(["fr", o.fr ? T.aFrDel : T.aFrAdd]);
-      if (o.m && (o.s === "late" || o.fr)) b.push(["log", T.aLog]);
-    }
-    b.push(["cnt", T.aCnt]);
-    if (o) { b.push(["edit", T.aEdit]); if (inMem) b.push(["unmark", T.aUnmark]); }
-    h += '<div class="mq-ab">' + b.map(function (x) { return '<button type="button" class="mq-b' + (x[2] ? " p" : "") + '" data-pa="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="mq-ft"><button type="button" class="p" data-x="1">' + T.done + "</button></div></div>";
-    sh4.innerHTML = h;
-  }
-  function paClick(e) {
-    var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.x) { closePanels(); return; }
-    var k = b.dataset.pa; if (!k) return;
-    if (k === "mark") markMem(cur); else if (k === "start") startHere(cur); else if (k === "finnew") finishNew();
-    else if (k === "fr") frToggle(cur); else if (k === "log") logRev(cur); else if (k === "edit") editSetup();
-    else if (k === "cnt") { fillCounter(); showSheet(sh5); }
-    else if (k === "unmark") { if (G.confirm ? G.confirm(T.aUnmarkQ) : true) unmarkMem(cur); }
-  }
-  /* ----- عدّاد التكرار لهذه الصفحة ----- */
-  function openCounter() { fillCounter(); showSheet(sh5); }
-  function fillCounter() {
-    var a = A(), r = (a && a.rep && a.rep[cur]) || 0, C = 326.73, d = C * Math.min(r, 30) / 30, ang = (-90 + 360 * 9 / 30) * Math.PI / 180, h, msg;
-    h = '<div class="mq-in"><h3>' + T.cT + " — " + T.pgW + " " + num(cur) + "</h3>";
-    if (!a) h += '<p class="mq-note">' + T.aNoPlan + "</p>";
-    else {
-      msg = r >= 30 ? T.cMast : (r >= 9 ? T.cMem : T.cLeft.replace("%n", num(9 - r)));
-      h += '<div class="mq-cn"><div class="mq-cr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--mq-line)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--st-ok)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + d.toFixed(1) + " " + C + '" transform="rotate(-90 60 60)"/><line x1="' + (60 + 45 * Math.cos(ang)).toFixed(1) + '" y1="' + (60 + 45 * Math.sin(ang)).toFixed(1) + '" x2="' + (60 + 59 * Math.cos(ang)).toFixed(1) + '" y2="' + (60 + 59 * Math.sin(ang)).toFixed(1) + '" stroke="var(--mq-ink)" stroke-width="2.5"/></svg><div class="t"><b>' + num(r) + "</b><small>" + T.cOf + '</small></div></div><div class="mq-cm" role="status">' + msg + '</div><div class="mq-cb"><button type="button" data-c="-" aria-label="' + T.cMinus + '">' + T.cMinus + '</button><button type="button" class="p" data-c="+">' + T.cPlus + '</button><button type="button" data-c="0">' + T.cReset + "</button></div></div>";
-    }
-    sh5.innerHTML = h + '<div class="mq-ft"><button type="button" class="p" data-x="1">' + T.done + "</button></div></div>";
-  }
-  function cnClick(e) {
-    var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.x) { closePanels(); return; }
-    var a = A(), c = b.dataset.c; if (!a || !c) return;
-    a.rep = a.rep || {}; var r = a.rep[cur] || 0;
-    if (c === "+") { r++; try { navigator.vibrate && navigator.vibrate(8); } catch (x) {} } else if (c === "-") r = Math.max(0, r - 1); else r = 0;
-    a.rep[cur] = Math.min(999, r); gSave(); fillCounter(); renderAct();
-  }
-  /* ----- وضع القراءة: يخفي كل شيء عدا شريط رفيع بالمهمة الحالية وزر خطة اليوم ----- */
-  function taskInfo() {
-    var a = A(), t = a ? section(cur, M === "study" ? "study" : (M === "tasmee" ? "tasmee" : "review")) : null, dn, i, q, n, d = T.pgW + " " + num(cur), r = { k: "free", l: M === "study" ? T.mStudy : M === "review" ? T.mReview : M === "tasmee" ? T.mTasmee : T.kFree, d: d };
-    if (!t) return r;
-    dn = (a.log && a.log[todayKey()]) || {};
-    r.k = t.id === "new" ? "new" : "rev"; r.l = r.k === "new" ? T.kNew : T.kRev;
-    if (t.pgs && t.pgs.length > 1) { q = t.pgs.slice().sort(function (x, y) { return x - y; }); i = q.indexOf(cur) + 1; n = q.length; }
-    else if (t.hi > t.lo) { i = cur - t.lo + 1; n = t.hi - t.lo + 1; }
-    if (n > 1 && i > 0) r.d += " · " + num(i) + "/" + num(n);
-    if (dn[t.id]) r.d += " ✓";
-    return r;
-  }
-  function paintStrip() {
-    if (!built || !S.r) return;
-    var f = g("mqFs"), ti = taskInfo(), o = stOf(cur);
-    f.innerHTML = '<span class="fk s-' + (ti.k === "free" ? (o ? o.s : "none") : ti.k) + '"><i></i><b>' + esc(ti.l) + "</b><small>" + esc(ti.d) + '</small></span><button type="button" data-f="plan">' + ICON.list + "<span>" + T.planBtn + '</span></button><button type="button" data-f="exit" aria-label="' + T.focOff + '" title="' + T.focOff + '">' + ICON.x + "</button>";
-  }
-  function setFocus(v) {
-    S.r = v ? 1 : 0; saveSet(); applySet(); closePanels();
-    if (v && !ov.classList.contains("tr")) bars(false);
-    paintStrip(); qnPaint(STV); measure(); setTimeout(fit, 60);
-  }
-  function goPlan() {
-    close();
-    var nb = D.querySelector('nav button[data-t="today"]'); if (nb) nb.click();
-    setTimeout(function () { var t = g("dayTitle") || g("tasks"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "start", behavior: "smooth" }); }, 90);
-  }
-  function openFocus() {
-    build(); loadSet();
-    var a = A(), fr = a && a.fr ? Object.keys(a.fr).map(Number).filter(function (p) { return a.fr[p]; }).sort(function (x, y) { return x - y; }) : [];
-    if (!fr.length) return;
-    S.f = "late"; saveSet(); TASK = null; open(fr[0], { mode: "review" });
-  }
-  function wire3() {
-    qnEl = g("mqQn");
-    qnEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; quick(b.dataset.q); });
-    g("mqCh").addEventListener("click", function () { fillPage(); showSheet(sh4); });
-    g("mqFs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.f === "plan") goPlan(); else if (b.dataset.f === "exit") setFocus(false); });
-    g("mqR").addEventListener("click", function () { setFocus(!S.r); });
-    sh3.classList.add("tp");
-    sh3.addEventListener("click", navClick); sh4.addEventListener("click", paClick); sh5.addEventListener("click", cnClick);
-    sh3.addEventListener("input", function (e) {
-      if (e.target.id !== "mqGr") return; var v = +e.target.value; slDrag = true; g("mqGp").value = v; g("mqGl").textContent = navLabel(v);
-      clearTimeout(slTm); slTm = setTimeout(function () { go(v); }, 380);
-    });
-    sh3.addEventListener("change", function (e) { if (e.target.id === "mqGr") { clearTimeout(slTm); slDrag = false; go(+e.target.value); } });
-    sh3.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "mqGp") { var b = sh3.querySelector('[data-g="p"]'); if (b) b.click(); } });
-    toastEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && toFn) { var f = toFn; toFn = null; toastEl.classList.remove("on"); f(); } });
   }
 
   /* ----- ربط المصحف الموحَّد ببقية التطبيق ----- */
@@ -1684,5 +1276,5 @@
   hookNav(); kahfInit();
   /* عند تغيير «شكل صفحات المصحف» (من الإعدادات أو من هنا) يُعاد رسم الصفحة فورًا */
   D.addEventListener("mpref", function () { if (!built) return; applySet(); if (on) render(cur, true); });
-  G.Mushafi = { openFocus: openFocus, open: open, close: close, goto: function (p) { build(); go(p); }, openTask: openTask, mode: function (m) { if (on) setMode(m); } };
+  G.Mushafi = { open: open, close: close, goto: function (p) { build(); go(p); }, openTask: openTask, mode: function (m) { if (on) setMode(m); } };
 })(typeof window !== "undefined" ? window : this);
