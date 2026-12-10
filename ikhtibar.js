@@ -391,14 +391,17 @@
     "#t-test .ik-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#t-test .ik-ex button{font-size:14px}" +
     "#t-test .ik-big{font-size:44px;font-weight:800;text-align:center;line-height:1.3;margin:6px 0}" +
     "#t-test .ik-rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:6px 0 4px}" +
-    /* ===== الآيفون فقط: بطاقات القرّاء تظهر واحدة واحدة ويُقلَّب بينها بالسحب ===== */
+    /* ===== كل الأجهزة: بطاقات القرّاء تظهر واحدة واحدة ويُقلَّب بينها بالسحب أو بالأسهم ===== */
     "#t-test .ik-rcs.ik-car{--cw:min(64vw,250px);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:16px 0 18px;margin:2px -4px 0;touch-action:pan-x pan-y}" +
     "#t-test .ik-car::-webkit-scrollbar{display:none}" +
     "#t-test .ik-car::before,#t-test .ik-car::after{content:'';flex:0 0 calc((100% - var(--cw)) / 2 - 14px)}" +
     "#t-test .ik-car .ik-rc{flex:0 0 var(--cw);width:var(--cw);scroll-snap-align:center;scroll-snap-stop:always;transition:transform .3s,opacity .3s,box-shadow .2s,border-color .2s}" +
     "#t-test .ik-car .ik-rc:not(.ik-ctr){transform:scale(.9);opacity:.55}" +
     "#t-test .ik-car .ik-rc.ik-ctr{opacity:1}" +
-    "#t-test .ik-dots{display:flex;justify-content:center;gap:8px;margin:0 0 10px}" +
+    "#t-test .ik-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}" +
+    "#t-test .ik-dots{display:flex;justify-content:center;gap:8px}" +
+    "#t-test .ik-ar{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(245,184,61,.65);background:rgba(245,184,61,.08);color:#f5b83d;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;padding-bottom:3px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s,opacity .2s}" +
+    "#t-test .ik-ar:hover{background:rgba(245,184,61,.22)}#t-test .ik-ar:focus-visible{outline:2px solid #f5b83d;outline-offset:2px}#t-test .ik-ar.off{opacity:.3;pointer-events:none}" +
     "#t-test .ik-dots i{width:8px;height:8px;border-radius:99px;background:rgba(245,184,61,.32);transition:width .25s,background .25s;cursor:pointer}" +
     "#t-test .ik-dots i.on{width:22px;background:#f5b83d}" +
     "#t-test .ik-rc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px 9px 12px;margin:0;border:2px solid #b98a2e;border-radius:70px 70px 18px 18px;background:radial-gradient(circle at 50% 0,#12306b,#041029 78%);color:#f5b83d;cursor:pointer;font:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}" +
@@ -525,8 +528,7 @@
     $("ikA").value = r[0]; $("ikB").value = r[1]; saveCfg(); paintScope();
   }
 
-  /* ===== الآيفون فقط: عرض القرّاء كشريط يُقلَّب بالسحب، بطاقة واحدة في المنتصف ===== */
-  var IPH = /iPhone|iPod/.test(navigator.userAgent || "");
+  /* ===== كل الأجهزة: عرض القرّاء كشريط يُقلَّب بالسحب أو بالأسهم، بطاقة واحدة في المنتصف ===== */
   function carCenter(box, c, smooth) {
     var bc = box.getBoundingClientRect(), r = c.getBoundingClientRect(), dx = (r.left + r.width / 2) - (bc.left + bc.width / 2);
     if (smooth) {   /* التمرير البرمجي يقف عند كل بطاقة بسبب scroll-snap-stop، فنعطّل الالتصاق حتى ينتهي ثم نعيده */
@@ -536,16 +538,30 @@
     box.scrollLeft += dx;
   }
   function carSetup(el) {
-    var box = el.querySelector("#ikR"); if (!IPH || !box) return;
-    var cards = [].slice.call(box.querySelectorAll(".ik-rc")), dots = document.createElement("div"), tk = 0, i;
+    var box = el.querySelector("#ikR"); if (!box) return;
+    var cards = [].slice.call(box.querySelectorAll(".ik-rc")), dots = document.createElement("div"), nav = document.createElement("div"), tk = 0, cur = 0, i,
+        pv = document.createElement("span"), nx = document.createElement("span");
     box.classList.add("ik-car");
     dots.className = "ik-dots"; dots.setAttribute("aria-hidden", "true");
     for (i = 0; i < cards.length; i++) dots.appendChild(document.createElement("i"));
-    box.parentNode.insertBefore(dots, box.nextSibling);
+    nav.className = "ik-nav";
+    pv.className = "ik-ar"; pv.textContent = "›"; pv.setAttribute("role", "button"); pv.setAttribute("tabindex", "0"); pv.setAttribute("aria-label", "القارئ السابق");
+    nx.className = "ik-ar"; nx.textContent = "‹"; nx.setAttribute("role", "button"); nx.setAttribute("tabindex", "0"); nx.setAttribute("aria-label", "القارئ التالي");
+    nav.appendChild(pv); nav.appendChild(dots); nav.appendChild(nx);
+    box.parentNode.insertBefore(nav, box.nextSibling);
+    function go(d) { var k = Math.max(0, Math.min(cards.length - 1, cur + d)); if (k !== cur) carCenter(box, cards[k], true); }
+    [[pv, -1], [nx, 1]].forEach(function (a) {
+      a[0].addEventListener("click", function () { go(a[1]); });
+      a[0].addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(a[1]); } });
+    });
+    box.addEventListener("keydown", function (e) {   /* الواجهة من اليمين لليسار: السهم الأيسر يذهب للتالي */
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(1); } else if (e.key === "ArrowRight") { e.preventDefault(); go(-1); }
+    });
     function mark() {
       var bc = box.getBoundingClientRect(), mid = bc.left + bc.width / 2, best = 0, bd = 1e9;
       cards.forEach(function (c, k) { var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = k; } });
       cards.forEach(function (c, k) { c.classList.toggle("ik-ctr", k === best); dots.children[k].className = k === best ? "on" : ""; });
+      cur = best; pv.classList.toggle("off", best === 0); nx.classList.toggle("off", best === cards.length - 1);
     }
     box.addEventListener("scroll", function () {
       clearTimeout(tk); tk = setTimeout(mark, 30);
