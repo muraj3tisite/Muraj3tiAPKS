@@ -391,6 +391,16 @@
     "#t-test .ik-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#t-test .ik-ex button{font-size:14px}" +
     "#t-test .ik-big{font-size:44px;font-weight:800;text-align:center;line-height:1.3;margin:6px 0}" +
     "#t-test .ik-rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:6px 0 4px}" +
+    /* ===== الآيفون فقط: بطاقات القرّاء تظهر واحدة واحدة ويُقلَّب بينها بالسحب ===== */
+    "#t-test .ik-rcs.ik-car{--cw:min(64vw,250px);display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:16px 0 18px;margin:2px -4px 0;touch-action:pan-x pan-y}" +
+    "#t-test .ik-car::-webkit-scrollbar{display:none}" +
+    "#t-test .ik-car::before,#t-test .ik-car::after{content:'';flex:0 0 calc((100% - var(--cw)) / 2 - 14px)}" +
+    "#t-test .ik-car .ik-rc{flex:0 0 var(--cw);width:var(--cw);scroll-snap-align:center;scroll-snap-stop:always;transition:transform .3s,opacity .3s,box-shadow .2s,border-color .2s}" +
+    "#t-test .ik-car .ik-rc:not(.ik-ctr){transform:scale(.9);opacity:.55}" +
+    "#t-test .ik-car .ik-rc.ik-ctr{opacity:1}" +
+    "#t-test .ik-dots{display:flex;justify-content:center;gap:8px;margin:0 0 10px}" +
+    "#t-test .ik-dots i{width:8px;height:8px;border-radius:99px;background:rgba(245,184,61,.32);transition:width .25s,background .25s;cursor:pointer}" +
+    "#t-test .ik-dots i.on{width:22px;background:#f5b83d}" +
     "#t-test .ik-rc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px 9px 12px;margin:0;border:2px solid #b98a2e;border-radius:70px 70px 18px 18px;background:radial-gradient(circle at 50% 0,#12306b,#041029 78%);color:#f5b83d;cursor:pointer;font:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}" +
     "#t-test .ik-rc[aria-pressed=true]{border-color:#f5b83d;box-shadow:0 0 0 2px rgba(245,184,61,.55),0 8px 22px rgba(245,184,61,.25);transform:translateY(-2px)}" +
     "#t-test .ik-rc:not([aria-pressed=true]){opacity:.82}" +
@@ -515,6 +525,36 @@
     $("ikA").value = r[0]; $("ikB").value = r[1]; saveCfg(); paintScope();
   }
 
+  /* ===== الآيفون فقط: عرض القرّاء كشريط يُقلَّب بالسحب، بطاقة واحدة في المنتصف ===== */
+  var IPH = /iPhone|iPod/.test(navigator.userAgent || "");
+  function carCenter(box, c, smooth) {
+    var bc = box.getBoundingClientRect(), r = c.getBoundingClientRect(), dx = (r.left + r.width / 2) - (bc.left + bc.width / 2);
+    if (smooth) {   /* التمرير البرمجي يقف عند كل بطاقة بسبب scroll-snap-stop، فنعطّل الالتصاق حتى ينتهي ثم نعيده */
+      var done = function () { box._prog = 0; box.style.scrollSnapType = ""; };
+      try { box._prog = 1; box.style.scrollSnapType = "none"; clearTimeout(box._pt); box._pt = setTimeout(done, 300); box.scrollBy({ left: dx, behavior: "smooth" }); return; } catch (e) { done(); }
+    }
+    box.scrollLeft += dx;
+  }
+  function carSetup(el) {
+    var box = el.querySelector("#ikR"); if (!IPH || !box) return;
+    var cards = [].slice.call(box.querySelectorAll(".ik-rc")), dots = document.createElement("div"), tk = 0, i;
+    box.classList.add("ik-car");
+    dots.className = "ik-dots"; dots.setAttribute("aria-hidden", "true");
+    for (i = 0; i < cards.length; i++) dots.appendChild(document.createElement("i"));
+    box.parentNode.insertBefore(dots, box.nextSibling);
+    function mark() {
+      var bc = box.getBoundingClientRect(), mid = bc.left + bc.width / 2, best = 0, bd = 1e9;
+      cards.forEach(function (c, k) { var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = k; } });
+      cards.forEach(function (c, k) { c.classList.toggle("ik-ctr", k === best); dots.children[k].className = k === best ? "on" : ""; });
+    }
+    box.addEventListener("scroll", function () {
+      clearTimeout(tk); tk = setTimeout(mark, 30);
+      if (box._prog) { clearTimeout(box._pt); box._pt = setTimeout(function () { box._prog = 0; box.style.scrollSnapType = ""; }, 160); }   /* انتهى التمرير البرمجي */
+    }, { passive: true });
+    [].forEach.call(dots.children, function (d, k) { d.addEventListener("click", function () { carCenter(box, cards[k], true); }); });
+    var sel = box.querySelector('[aria-pressed="true"]') || cards[0];
+    [0, 80, 300, 800].forEach(function (ms) { setTimeout(function () { if (box.offsetWidth) { carCenter(box, sel, false); mark(); } }, ms); });   /* قد يكون التبويب مخفيًا لحظة الرسم */
+  }
   function renderSetup(msg) {
     css(); var el = root(); if (!el) return;
     var seg1 = "", seg2 = "", i, cl = ["آية", "آيتان", "٣ آيات", "٤ آيات", "٥ آيات"], pm = CFG.m === "page";
@@ -537,6 +577,7 @@
       '</div>';
     if (D) paintScope();
     engHint();
+    carSetup(el);
     [].forEach.call(el.querySelectorAll(".ik-ph img"), function (im) { im.addEventListener("error", function () { im.remove(); }); });   /* بلا صورة: يبقى الحرف الأول */
   }
 
@@ -985,6 +1026,7 @@
     if (b.dataset.m) { CFG.m = b.dataset.m === "page" ? "page" : "count"; saveCfg(); [].forEach.call($("ikM").children, function (x) { x.setAttribute("aria-pressed", x === b); }); $("ikCBox").classList.toggle("hide", CFG.m === "page"); return; }
     if (b.dataset.c) { CFG.c = +b.dataset.c; saveCfg(); [].forEach.call($("ikC").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
     if (b.dataset.r) {
+      if (b.parentNode.classList.contains("ik-car") && !b.classList.contains("ik-ctr")) return carCenter(b.parentNode, b, true);   /* على الآيفون: الضغط على بطاقة جانبية يُحضرها للمنتصف أولًا */
       if (b.classList.contains("ik-gifted")) return giftTap(b, e);   /* ما دامت مغلّفة: لا تُختار حتى تُفتح بضغطتين */
       var R = recOf(b.dataset.r);
       if (R.kind !== "sura") { CFG.r = R.id; saveCfg(); return renderSetup(); }
