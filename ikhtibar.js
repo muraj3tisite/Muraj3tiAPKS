@@ -11,10 +11,11 @@
   var $ = function (i) { return document.getElementById(i); };
   /* القرّاء: kind=ea ملفات آية آية SSSAAA.mp3 (everyayah.com). kind=sura ملف لكل سورة، وتُقصّ الآية منه بجدول توقيت tm = {"السورة":[بداية آية١، بداية آية٢، …، نهاية الأخيرة]} بالثواني */
   var RECS = [
-    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.webp" },
-    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp" },
-    { id: "luhaidan", name: "محمد اللحيدان", sub: "حفص عن عاصم", ini: "م", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/luhaidan.json", img: "img/reciters/luhaidan.webp" },
-    { id: "haitham", name: "هيثم الدخين", sub: "حفص عن عاصم", ini: "ه", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/haitham-dukhain/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/haitham.json", img: "img/reciters/haitham.webp" }
+    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.webp?v=2" },
+    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp?v=2" },
+    { id: "luhaidan", name: "محمد اللحيدان", sub: "حفص عن عاصم", ini: "م", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/luhaidan.json", img: "img/reciters/luhaidan.webp?v=2" },
+    { id: "haitham", name: "هيثم الدخين", sub: "حفص عن عاصم", ini: "ه", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/haitham-dukhain/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/haitham.json", img: "img/reciters/haitham.webp?v=2" },
+    { id: "husary", name: "محمود خليل الحصري", sub: "مرتّل · حفص عن عاصم", ini: "ح", kind: "sura", url: function (s) { return "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree_iza3a/" + pad3(s) + ".mp3"; }, tm: "data/timings/husary.json", img: "img/reciters/husary.webp?v=2" }
   ];
   function recOf(id) { for (var i = 0; i < RECS.length; i++) if (RECS[i].id === id) return RECS[i]; return RECS[0]; }
   function rec() { return recOf(CFG.r); }
@@ -400,7 +401,7 @@
     "#t-test .ik-car .ik-rc.ik-ctr{opacity:1}" +
     "#t-test .ik-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}" +
     "#t-test .ik-dots{display:flex;justify-content:center;gap:8px}" +
-    "#t-test .ik-ar{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(245,184,61,.65);background:rgba(245,184,61,.08);color:#f5b83d;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;padding-bottom:3px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s,opacity .2s}" +
+    "#t-test .ik-ar{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(245,184,61,.65);background:rgba(245,184,61,.08);color:#f5b83d;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;padding:0;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .2s,opacity .2s}#t-test .ik-ar svg{width:18px;height:18px;display:block;pointer-events:none}" +
     "#t-test .ik-ar:hover{background:rgba(245,184,61,.22)}#t-test .ik-ar:focus-visible{outline:2px solid #f5b83d;outline-offset:2px}#t-test .ik-ar.off{opacity:.3;pointer-events:none}" +
     "#t-test .ik-dots i{width:8px;height:8px;border-radius:99px;background:rgba(245,184,61,.32);transition:width .25s,background .25s;cursor:pointer}" +
     "#t-test .ik-dots i.on{width:22px;background:#f5b83d}" +
@@ -409,7 +410,8 @@
     "#t-test .ik-rc:not([aria-pressed=true]){opacity:.82}" +
     "#t-test .ik-ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1.08;border-radius:60px 60px 10px 10px;overflow:hidden;background:linear-gradient(#1a3d82,#0b1f4a);border:1px solid rgba(245,184,61,.5)}" +
     "#t-test .ik-ph b{font-size:46px;font-weight:800;color:#f5b83d}" +
-    "#t-test .ik-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    "#t-test .ik-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;image-rendering:auto;-webkit-user-drag:none;user-select:none;pointer-events:none}" +
+    "#t-test .ik-car{cursor:grab}#t-test .ik-car.ik-dragging{cursor:grabbing;scroll-snap-type:none!important;user-select:none;-webkit-user-select:none}#t-test .ik-car.ik-dragging .ik-rc{cursor:grabbing}" +
     "#t-test .ik-rn{font-size:15px;font-weight:800;line-height:1.5;text-align:center;color:#f5b83d}" +
     "#t-test .ik-rn i{display:block;font-style:normal;font-size:12px;font-weight:500;color:#c5d0e6}" +
     "#t-test .ik-rc[aria-pressed=true] .ik-rn::before{content:'✦ ';font-size:12px}";
@@ -537,6 +539,23 @@
     }
     box.scrollLeft += dx;
   }
+  /* أسهم SVG بدل الحرفين ‹ ›: هذان الحرفان ينعكسان تلقائيًا في الصفحات العربية فكانت الأسهم تُظهر عكس اتجاهها */
+  var ARW = {
+    r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+  };
+  /* اعتماد القارئ فورًا دون إعادة رسم الشريط (يبقى موضع التمرير كما هو) */
+  function pickR(box, R) {
+    var tk = box._pk = (box._pk || 0) + 1;
+    var apply = function () {
+      if (box._pk !== tk || !document.body.contains(box)) return;
+      CFG.r = R.id; saveCfg();
+      [].forEach.call(box.querySelectorAll(".ik-rc"), function (c) { c.setAttribute("aria-pressed", c.dataset.r === R.id); });
+      var n = $("ikRN"); if (n) n.textContent = R.name;
+    };
+    if (R.kind !== "sura") return apply();
+    loadTimings(R).then(apply, function () { if (box._pk === tk) renderSetup("جدول توقيت آيات «" + R.name + "» غير موجود بعد (" + R.tm + ")، فبقي القارئ السابق."); });
+  }
   function carSetup(el) {
     var box = el.querySelector("#ikR"); if (!box) return;
     var cards = [].slice.call(box.querySelectorAll(".ik-rc")), dots = document.createElement("div"), nav = document.createElement("div"), tk = 0, cur = 0, i,
@@ -545,15 +564,17 @@
     dots.className = "ik-dots"; dots.setAttribute("aria-hidden", "true");
     for (i = 0; i < cards.length; i++) dots.appendChild(document.createElement("i"));
     nav.className = "ik-nav";
-    pv.className = "ik-ar"; pv.textContent = "›"; pv.setAttribute("role", "button"); pv.setAttribute("tabindex", "0"); pv.setAttribute("aria-label", "القارئ السابق");
-    nx.className = "ik-ar"; nx.textContent = "‹"; nx.setAttribute("role", "button"); nx.setAttribute("tabindex", "0"); nx.setAttribute("aria-label", "القارئ التالي");
+    pv.className = "ik-ar"; pv.innerHTML = ARW.r; pv.setAttribute("role", "button"); pv.setAttribute("tabindex", "0"); pv.setAttribute("aria-label", "القارئ السابق");
+    nx.className = "ik-ar"; nx.innerHTML = ARW.l; nx.setAttribute("role", "button"); nx.setAttribute("tabindex", "0"); nx.setAttribute("aria-label", "القارئ التالي");
     nav.appendChild(pv); nav.appendChild(dots); nav.appendChild(nx);
     box.parentNode.insertBefore(nav, box.nextSibling);
-    function go(d) { var k = Math.max(0, Math.min(cards.length - 1, cur + d)); if (k !== cur) carCenter(box, cards[k], true); }
+    function usr() { box._usr = 1; clearTimeout(box._ut); box._ut = setTimeout(function () { box._usr = 0; }, 1500); }   /* حركة صادرة من المستخدم (لا إعادة التموضع التلقائية) */
+    function go(d) { var k = Math.max(0, Math.min(cards.length - 1, cur + d)); if (k !== cur) { usr(); carCenter(box, cards[k], true); } }
     [[pv, -1], [nx, 1]].forEach(function (a) {
       a[0].addEventListener("click", function () { go(a[1]); });
       a[0].addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(a[1]); } });
     });
+    ["pointerdown", "wheel", "touchstart"].forEach(function (t) { box.addEventListener(t, usr, { passive: true }); });
     box.addEventListener("keydown", function (e) {   /* الواجهة من اليمين لليسار: السهم الأيسر يذهب للتالي */
       if (e.key === "ArrowLeft") { e.preventDefault(); go(1); } else if (e.key === "ArrowRight") { e.preventDefault(); go(-1); }
     });
@@ -561,13 +582,41 @@
       var bc = box.getBoundingClientRect(), mid = bc.left + bc.width / 2, best = 0, bd = 1e9;
       cards.forEach(function (c, k) { var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = k; } });
       cards.forEach(function (c, k) { c.classList.toggle("ik-ctr", k === best); dots.children[k].className = k === best ? "on" : ""; });
+      var changed = best !== cur;
       cur = best; pv.classList.toggle("off", best === 0); nx.classList.toggle("off", best === cards.length - 1);
+      /* السحب إلى شيخ = اختياره، دون ضغط. البطاقة المغلّفة (هدية) تبقى بحاجة إلى ضغطتين */
+      if (changed && box._usr && !cards[best].classList.contains("ik-gifted") && cards[best].getAttribute("aria-pressed") !== "true") pickR(box, recOf(cards[best].dataset.r));
     }
     box.addEventListener("scroll", function () {
-      clearTimeout(tk); tk = setTimeout(mark, 30);
+      clearTimeout(tk); tk = setTimeout(mark, 70);
       if (box._prog) { clearTimeout(box._pt); box._pt = setTimeout(function () { box._prog = 0; box.style.scrollSnapType = ""; }, 160); }   /* انتهى التمرير البرمجي */
     }, { passive: true });
-    [].forEach.call(dots.children, function (d, k) { d.addEventListener("click", function () { carCenter(box, cards[k], true); }); });
+    [].forEach.call(dots.children, function (d, k) { d.addEventListener("click", function () { usr(); carCenter(box, cards[k], true); }); });
+    /* سحب بالفأرة على الحاسوب (اللمس يسحب أصلًا): يتبع المؤشر ثم يلتصق بأقرب بطاقة */
+    var dr = null;
+    box.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dr = { x: e.clientX, sl: box.scrollLeft, on: false, id: e.pointerId };
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (!dr || e.pointerId !== dr.id) return;
+      var dx = e.clientX - dr.x;
+      if (!dr.on) { if (Math.abs(dx) < 6) return; dr.on = true; box.classList.add("ik-dragging"); try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+      box.scrollLeft = dr.sl - dx; usr();
+    });
+    function endDrag(e) {
+      if (!dr || e.pointerId !== dr.id) return;
+      var was = dr.on; dr = null;
+      if (!was) return;
+      box._moved = 1; setTimeout(function () { box._moved = 0; }, 60);   /* لا نحسب إفلات السحب ضغطة على بطاقة */
+      box.classList.remove("ik-dragging"); usr();
+      var bc = box.getBoundingClientRect(), mid = bc.left + bc.width / 2, bk = 0, bd = 1e9;
+      cards.forEach(function (c, k) { var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; bk = k; } });
+      carCenter(box, cards[bk], true);
+    }
+    box.addEventListener("pointerup", endDrag); box.addEventListener("pointercancel", endDrag);
+    box.addEventListener("click", function (e) { if (box._moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+    box.addEventListener("dragstart", function (e) { e.preventDefault(); });
     var sel = box.querySelector('[aria-pressed="true"]') || cards[0];
     [0, 80, 300, 800].forEach(function (ms) { setTimeout(function () { if (box.offsetWidth) { carCenter(box, sel, false); mark(); } }, ms); });   /* قد يكون التبويب مخفيًا لحظة الرسم */
   }
@@ -577,11 +626,11 @@
     for (i = 5; i <= 10; i++) seg1 += '<button data-n="' + i + '" aria-pressed="' + (CFG.n === i) + '">' + AR(i) + "</button>";
     for (i = 1; i <= 5; i++) seg2 += '<button data-c="' + i + '" aria-pressed="' + (CFG.c === i) + '">' + cl[i - 1] + "</button>";
     el.innerHTML = '<div class="card"><h2>اختباري</h2>' +
-      '<p class="sub">تُتلى عليك آية بصوت الشيخ ' + esc(rec().name) + '، ثم ' + gn("أكمل", "أكملي") + ' ما بعدها من حفظك، الآيات التالية كلها دفعة واحدة، فإن أصبتَ ظهرت كلها، ثم تأتي آية جديدة.</p>' +
+      '<p class="sub">تُتلى عليك آية بصوت الشيخ <span id="ikRN">' + esc(rec().name) + '</span>، ثم ' + gn("أكمل", "أكملي") + ' ما بعدها من حفظك، الآيات التالية كلها دفعة واحدة، فإن أصبتَ ظهرت كلها، ثم تأتي آية جديدة.</p>' +
       (msg ? '<p class="warn" role="alert">' + esc(msg) + "</p>" : "") +
       '<label>القارئ</label><div class="ik-rcs" id="ikR">' + RECS.map(function (r) {
         var g = giftOn(r);
-        return '<button type="button" class="ik-rc' + (g ? " ik-gifted" + (r.id === "haitham" ? " ik-g2" : "") : "") + '" data-r="' + r.id + '" aria-pressed="' + (CFG.r === r.id) + '"' + (g ? ' aria-label="هدية: اضغط مرتين لفتح بطاقة ' + esc(r.name) + '"' : "") + '><span class="ik-ph"><b>' + r.ini + '</b>' + (r.img ? '<img src="' + r.img + '" alt="" loading="lazy">' : "") + '</span><span class="ik-rn">' + esc(r.name) + "<i>" + esc(r.sub) + "</i></span>" + (g ? giftHTML(r) : "") + "</button>";
+        return '<button type="button" class="ik-rc' + (g ? " ik-gifted" + (r.id === "haitham" ? " ik-g2" : "") : "") + '" data-r="' + r.id + '" aria-pressed="' + (CFG.r === r.id) + '"' + (g ? ' aria-label="هدية: اضغط مرتين لفتح بطاقة ' + esc(r.name) + '"' : "") + '><span class="ik-ph"><b>' + r.ini + '</b>' + (r.img ? '<img src="' + r.img + '" alt="" decoding="async" draggable="false">' : "") + '</span><span class="ik-rn">' + esc(r.name) + "<i>" + esc(r.sub) + "</i></span>" + (g ? giftHTML(r) : "") + "</button>";
       }).join("") + "</div>" +
       (D ? '<div id="ikScBox">' + scopeHTML() + '</div><p id="ikSum" role="status"></p>' : "") +
       '<label>عدد الاختبارات</label><div class="seg" id="ikN">' + seg1 + "</div>" +
@@ -1042,7 +1091,7 @@
     if (b.dataset.m) { CFG.m = b.dataset.m === "page" ? "page" : "count"; saveCfg(); [].forEach.call($("ikM").children, function (x) { x.setAttribute("aria-pressed", x === b); }); $("ikCBox").classList.toggle("hide", CFG.m === "page"); return; }
     if (b.dataset.c) { CFG.c = +b.dataset.c; saveCfg(); [].forEach.call($("ikC").children, function (x) { x.setAttribute("aria-pressed", x === b); }); return; }
     if (b.dataset.r) {
-      if (b.parentNode.classList.contains("ik-car") && !b.classList.contains("ik-ctr")) return carCenter(b.parentNode, b, true);   /* على الآيفون: الضغط على بطاقة جانبية يُحضرها للمنتصف أولًا */
+      if (b.parentNode.classList.contains("ik-car") && !b.classList.contains("ik-ctr")) return (b.parentNode._usr = 1, carCenter(b.parentNode, b, true));   /* على الآيفون: الضغط على بطاقة جانبية يُحضرها للمنتصف أولًا */
       if (b.classList.contains("ik-gifted")) return giftTap(b, e);   /* ما دامت مغلّفة: لا تُختار حتى تُفتح بضغطتين */
       var R = recOf(b.dataset.r);
       if (R.kind !== "sura") { CFG.r = R.id; saveCfg(); return renderSetup(); }
