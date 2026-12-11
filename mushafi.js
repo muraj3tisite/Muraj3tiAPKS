@@ -18,7 +18,7 @@
       auto: "تلقائي", frame: "لون الإطار", size: "حجم الخط", lsp: "تباعد الأسطر", big: "كبير", mid: "متوسط", sml: "صغير", tight: "متقارب", norm: "عادي", loose: "متباعد", none: "بدون",
       green: "أخضر", gold: "ذهبي", blue: "أزرق", brown: "بني", cream: "ورقي", sand: "بيج", mint: "أخضر فاتح", gray: "رمادي",
       noteQ: "قرآني: للمراجعة والحفظ والتسميع، بألوان التجويد ومهامك اليومية.", noteM: "مصحفي: للقراءة فقط، صفحة كاملة على الشاشة مع بحث وإعدادات.",
-      autoTurn: "قلب الصفحة تلقائيًا عند إنهاء القراءة", turning: "ننتقل إلى الصفحة التالية…", tilReady: "المحرك جاهز. اضغط الميكروفون للبدء.", mRead: "قراءة", mStudy: "حفظ", mReview: "مراجعة", mTasmee: "تسميع", today: "مهام اليوم", guide: "دليل التجويد", goto: "الانتقال إلى", hifzPos: "موضع حفظي", rvPos: "موضع مراجعتي", lastRead: "آخر قراءة", go: "اذهب", pageNo: "رقم الصفحة", rep: "التكرار", repAdd: "+١ تكرار", repHint: "كرّر الصفحة ٩ مرات للحفظ", repDone: "اكتملت ٩ تكرارات", ayah: "آية", robotDef: "المسمّع الآلي", micHintF: "اضغطي الميكروفون وسمّعي من حفظك",  showAll: "أظهر الكل", hideAll: "أخفِ الكل", nextAya: "الآية التالية", revealPage: "اكشف", okBtn: "بلا خطأ", badBtn: "أخطأت", lastTas: "آخر تسميع", tasOk: "بلا خطأ", tasBad: "بأخطاء", mic: "ابدأ", micStop: "إيقاف", from: "ابدأ من", anyPos: "اقرأ من أي موضع في الصفحة وسأتابعك من حيث تبدأ…", micHint: "اضغط الميكروفون وسمّع من حفظك", listening: "أسمعك… ", words: "كلمة", errs: "أخطاء", stopped: "تم الإيقاف", doneOk: "أحسنت! أتممت الصفحة بلا أخطاء ✓", doneErr: "أتممت الصفحة، وعدد الأخطاء: %n", noSR: "متصفحك لا يدعم التعرّف على الصوت. جرّب Chrome، أو استخدم التسميع اليدوي.", micDenied: "لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.", srErr: "تعذّر التعرّف على الصوت. تحقق من الإنترنت.", prepText: "جارٍ تجهيز النص…", textFail: "تعذّر تحميل نص القرآن اللازم للتسميع الآلي.", finStudy: "أنهيت حفظي", finReview: "أنهيت مراجعتي", finTasmee: "أنهيت تسميعي", finUndo: "إلغاء", yourSec: "هذا قسمك الحالي", optional: "اختياري", recorded: "سُجّل", dayDone: "وأنهيت يومك كاملًا 🎉", noPlan: "لم تضبط موضع حفظك بعد، فلا توجد مهام لليوم.", taskRead: "اقرأ", taskReview: "راجع", taskTasmee: "سمّع", taskAuto: "آلي", kahfSet: "تذكير سورة الكهف كل جمعة", kahfT: "جمعة مباركة", kahfH: "قال ﷺ: «مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»", kahfSrc: "رواه الحاكم والبيهقي وصححه الألباني", kahfGo: "اقرأها الآن", kahfLater: "لاحقًا" },
+      autoTurn: "قلب الصفحة تلقائيًا عند إنهاء القراءة", turning: "ننتقل إلى الصفحة التالية…", tilReady: "المحرك جاهز. اضغط الميكروفون للبدء.", mRead: "قراءة", mStudy: "حفظ", mReview: "مراجعة", mTasmee: "تسميع", today: "مهام اليوم", guide: "دليل التجويد", goto: "الانتقال إلى", hifzPos: "موضع حفظي", rvPos: "موضع مراجعتي", lastRead: "آخر قراءة", go: "اذهب", pageNo: "رقم الصفحة", rep: "التكرار", repAdd: "+١ تكرار", repHint: "كرّر الصفحة ٩ مرات للحفظ", repDone: "اكتملت ٩ تكرارات", ayah: "آية", robotDef: "المسمّع الآلي", micHintF: "اضغطي الميكروفون وسمّعي من حفظك",  showAll: "أظهر الكل", hideAll: "أخفِ الكل", nextAya: "الآية التالية", revealPage: "اكشف", okBtn: "بلا خطأ", badBtn: "أخطأت", lastTas: "آخر تسميع", tasOk: "بلا خطأ", tasBad: "بأخطاء", mic: "ابدأ", micStop: "إيقاف", from: "ابدأ من", anyPos: "اقرأ من أي موضع في الصفحة وسأتابعك من حيث تبدأ…", micHint: "اضغط الميكروفون وسمّع من حفظك", listening: "أسمعك… ", words: "كلمة", errs: "أخطاء", stopped: "تم الإيقاف", doneOk: "أحسنت! أتممت الصفحة بلا أخطاء ✓", doneErr: "أتممت الصفحة، وعدد الأخطاء: %n", noSR: "متصفحك لا يدعم التعرّف على الصوت. جرّب Chrome، أو استخدم التسميع اليدوي.", micDenied: "لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.", srErr: "تعذّر التعرّف على الصوت. تحقق من الإنترنت.", prepText: "جارٍ تجهيز النص…", textFail: "تعذّر تحميل نص القرآن اللازم للتسميع الآلي.", finStudy: "أنهيت حفظي", finReview: "أنهيت مراجعتي", finTasmee: "أنهيت تسميعي", wRead: "قراءة", wAuto: "مع المسمّع الآلي", wTitle: "ورد اليوم", wFin: "أنهيت وردي", wUndo: "إلغاء", wDone: "سُجّل وردك اليوم", wLast: "أتممت صفحات وردك — اضغط «أنهيت وردي»", wHint: "اقرأ بصوتك وسأتابعك كلمةً كلمة", wGo: "اذهب إلى وردي", wPg: "صفحة", wOf: "من", wMap: "خريطة الحصاد", wMore: "متابعة القراءة", wSec: "وردك الموسمي", finUndo: "إلغاء", yourSec: "هذا قسمك الحالي", optional: "اختياري", recorded: "سُجّل", dayDone: "وأنهيت يومك كاملًا 🎉", noPlan: "لم تضبط موضع حفظك بعد، فلا توجد مهام لليوم.", taskRead: "اقرأ", taskReview: "راجع", taskTasmee: "سمّع", taskAuto: "آلي", kahfSet: "تذكير سورة الكهف كل جمعة", kahfT: "جمعة مباركة", kahfH: "قال ﷺ: «مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»", kahfSrc: "رواه الحاكم والبيهقي وصححه الألباني", kahfGo: "اقرأها الآن", kahfLater: "لاحقًا" },
     en: { seg1: "Quran", seg2: "My Mushaf", back: "Back", search: "Search", settings: "Settings", juz: "Juz", page: "Page", ayah: "Verse",
       title: "Mushaf", zin: "Zoom in", zout: "Zoom out", zreset: "Reset zoom", sTitle: "Mushaf settings", colors: "Tajweed colours", bg: "Page background", paper: "Paper", white: "White", night: "Night", black: "Black",
       view: "Page view", full: "Whole page", scroll: "Full width", info: "Show page header and footer", awake: "Keep screen on", reset: "Reset", done: "Done",
@@ -28,7 +28,7 @@
       auto: "Auto", frame: "Frame colour", size: "Text size", lsp: "Line spacing", big: "Large", mid: "Medium", sml: "Small", tight: "Tight", norm: "Normal", loose: "Loose", none: "None",
       green: "Green", gold: "Gold", blue: "Blue", brown: "Brown", cream: "Cream", sand: "Sand", mint: "Mint", gray: "Gray",
       noteQ: "Qurani: for review, memorisation and recitation, with tajweed colours and your daily tasks.", noteM: "My Mushaf: for reading only, a full page on screen with search and settings.",
-      autoTurn: "Turn the page automatically when I finish reading", turning: "Moving to the next page…", tilReady: "Engine ready. Tap the mic to start.", mRead: "Read", mStudy: "Memorize", mReview: "Review", mTasmee: "Recite", today: "Today's tasks", guide: "Tajweed guide", goto: "Go to", hifzPos: "My memorization spot", rvPos: "My review spot", lastRead: "Last read", go: "Go", pageNo: "Page number", rep: "Repetitions", repAdd: "+1 rep", repHint: "Repeat the page 9 times to memorize", repDone: "9 repetitions done", ayah: "Verse", robotDef: "Auto Reciter", micHintF: "Tap the mic and recite from memory",  showAll: "Show all", hideAll: "Hide all", nextAya: "Next verse", revealPage: "Reveal", okBtn: "No mistakes", badBtn: "Mistakes", lastTas: "Last recital", tasOk: "No mistakes", tasBad: "With mistakes", mic: "Start", micStop: "Stop", from: "Start from", anyPos: "Read from anywhere on the page and I will follow you from where you start…", micHint: "Tap the mic and recite from memory", listening: "Listening… ", words: "words", errs: "Mistakes", stopped: "Stopped", doneOk: "Well done! Page completed with no mistakes ✓", doneErr: "Page completed. Mistakes: %n", noSR: "Your browser does not support speech recognition. Try Chrome, or use manual recital.", micDenied: "Microphone access was denied. Enable it in browser settings.", srErr: "Speech recognition failed. Check your connection.", prepText: "Preparing text…", textFail: "Could not load the Quran text needed for auto recital.", finStudy: "I finished memorizing", finReview: "I finished reviewing", finTasmee: "I finished reciting", finUndo: "Undo", yourSec: "your current section", optional: "optional", recorded: "Recorded", dayDone: "and you finished your whole day 🎉", noPlan: "You have not set your memorization spot yet, so there are no tasks today.", taskRead: "Read", taskReview: "Review", taskTasmee: "Recite", taskAuto: "Auto", kahfSet: "Friday reminder for Surat Al-Kahf", kahfT: "Blessed Friday", kahfH: "The Prophet ﷺ said: whoever reads Surat Al-Kahf on Friday, a light will shine for him between the two Fridays.", kahfSrc: "Narrated by Al-Hakim and Al-Bayhaqi", kahfGo: "Read it now", kahfLater: "Later" }
+      autoTurn: "Turn the page automatically when I finish reading", turning: "Moving to the next page…", tilReady: "Engine ready. Tap the mic to start.", mRead: "Read", mStudy: "Memorize", mReview: "Review", mTasmee: "Recite", today: "Today's tasks", guide: "Tajweed guide", goto: "Go to", hifzPos: "My memorization spot", rvPos: "My review spot", lastRead: "Last read", go: "Go", pageNo: "Page number", rep: "Repetitions", repAdd: "+1 rep", repHint: "Repeat the page 9 times to memorize", repDone: "9 repetitions done", ayah: "Verse", robotDef: "Auto Reciter", micHintF: "Tap the mic and recite from memory",  showAll: "Show all", hideAll: "Hide all", nextAya: "Next verse", revealPage: "Reveal", okBtn: "No mistakes", badBtn: "Mistakes", lastTas: "Last recital", tasOk: "No mistakes", tasBad: "With mistakes", mic: "Start", micStop: "Stop", from: "Start from", anyPos: "Read from anywhere on the page and I will follow you from where you start…", micHint: "Tap the mic and recite from memory", listening: "Listening… ", words: "words", errs: "Mistakes", stopped: "Stopped", doneOk: "Well done! Page completed with no mistakes ✓", doneErr: "Page completed. Mistakes: %n", noSR: "Your browser does not support speech recognition. Try Chrome, or use manual recital.", micDenied: "Microphone access was denied. Enable it in browser settings.", srErr: "Speech recognition failed. Check your connection.", prepText: "Preparing text…", textFail: "Could not load the Quran text needed for auto recital.", finStudy: "I finished memorizing", finReview: "I finished reviewing", finTasmee: "I finished reciting", wRead: "Read", wAuto: "With Auto Reciter", wTitle: "Today's portion", wFin: "I finished my portion", wUndo: "Undo", wDone: "Today's portion recorded", wLast: "You reached the end of your portion — tap “I finished my portion”", wHint: "Read aloud and I will follow you word by word", wGo: "Go to my portion", wPg: "Page", wOf: "of", wMap: "Harvest map", wMore: "Keep reading", wSec: "Seasonal portion", finUndo: "Undo", yourSec: "your current section", optional: "optional", recorded: "Recorded", dayDone: "and you finished your whole day 🎉", noPlan: "You have not set your memorization spot yet, so there are no tasks today.", taskRead: "Read", taskReview: "Review", taskTasmee: "Recite", taskAuto: "Auto", kahfSet: "Friday reminder for Surat Al-Kahf", kahfT: "Blessed Friday", kahfH: "The Prophet ﷺ said: whoever reads Surat Al-Kahf on Friday, a light will shine for him between the two Fridays.", kahfSrc: "Narrated by Al-Hakim and Al-Bayhaqi", kahfGo: "Read it now", kahfLater: "Later" }
   };
   var T = EN ? TX.en : TX.ar;
 
@@ -314,6 +314,9 @@
     ".mq-rt mark{background:var(--mq-hl);color:inherit;border-radius:4px;padding:0 2px}",
     ".mq-msg{padding:24px 16px;text-align:center;opacity:.85;line-height:1.8}",
     ".mq-more{display:block;margin:6px auto 0;padding:10px 18px!important;border:1px solid var(--mq-line)!important}",
+    ".mq-wn{display:block;font-style:normal;font-size:11.5px;color:#1e8a3c;white-space:normal;line-height:1.4}.mq-fin:has(.mq-wn) span{white-space:normal}",
+    ".mq-pu{animation:mqPulse 1.3s ease-in-out infinite}",
+    ".mq-wc{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.mq-wcb{background:var(--card,#fff);color:var(--ink,#0b1a33);border-radius:20px;padding:18px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}.mq-wcb svg{display:block;margin:0 auto 6px}.mq-wcb b{display:block;font-size:16px;line-height:1.7;margin-bottom:12px}.mq-wcr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}",
     ".mq-note{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:var(--mut);opacity:.9}",
     ".mq-kh{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-150%);width:min(480px,calc(100% - 20px));box-sizing:border-box;z-index:210;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .5s cubic-bezier(.22,1.25,.36,1),opacity .3s;opacity:0;font-family:Cairo,Tahoma,sans-serif}",
     ".mq-kh.on{transform:translate(-50%,0);opacity:1}.mq-kh b{display:block;font-size:15px;margin-bottom:2px}",
@@ -426,7 +429,7 @@
     stage = g("mqSt"); bodyEl = g("mqBd"); pageEl = g("mqPg"); tTitle = g("mqTt"); tSub = g("mqTs"); mJuz = g("mqJuz"); mSur = g("mqSurH"); mNum = g("mqNum");
     selS = g("mqSs"); selJ = g("mqSj"); shEl = g("mqSh"); seaEl = g("mqSea"); seaIn = g("mqSi"); seaCnt = g("mqCn"); seaLst = g("mqLs");
     palEl = el("style"); palEl.id = "mqPal"; D.head.appendChild(palEl);
-    topEl = g("mqTop"); botEl = g("mqBot"); modeEl = g("mqMd"); actEl = g("mqAc"); finEl = g("mqFn"); rbEl = g("mqRb"); try { G.MRobot && G.MRobot.css && G.MRobot.css(); } catch (e) {} sh2 = g("mqSh2"); sh3 = g("mqSh3");
+    topEl = g("mqTop"); botEl = g("mqBot"); modeEl = g("mqMd"); MODES4 = modeEl.innerHTML; actEl = g("mqAc"); finEl = g("mqFn"); rbEl = g("mqRb"); try { G.MRobot && G.MRobot.css && G.MRobot.css(); } catch (e) {} sh2 = g("mqSh2"); sh3 = g("mqSh3");
 
     var i, o;
     for (i = 1; i <= 114; i++) { o = el("option", "", num(i) + ". " + surahName(QV, i)); o.value = i; selS.appendChild(o); }
@@ -780,14 +783,15 @@
     if (!on) return; on = false; req++; clearTimeout(barTm);
     ov.classList.remove("on", "bars", "zoomed"); D.body.classList.remove("mq-open"); closePanels(); wake(false);
     ZM.z = 1; FL.hold = 0; bodyEl && bodyEl.classList.remove("zm"); pageEl && (pageEl.style.transform = "");
-    autoStop(true); clearTimeout(AU.tm); AU.resume = false; AU.eng = null; AU.pg = 0; TASK = null; M = "read"; revSet = {};
+    autoStop(true); clearTimeout(AU.tm); AU.resume = false; AU.eng = null; AU.pg = 0; TASK = null; WR = null; M = "read"; revSet = {};
+    if (MODES4) modeEl.innerHTML = MODES4;
     ov.classList.remove("tr", "hid", "ast"); modeEl && [].forEach.call(modeEl.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === "read" ? "true" : "false"); });
     if (!fromPop) { try { if (history.state && history.state.mshf) history.back(); } catch (e) {} }
   }
 
   /* ===== المصحف الموحَّد: قراءة | حفظ | مراجعة | تسميع | آلي — في شريط واحد داخل شاشة المصحف ===== */
-  var M = "read", TASK = null, revSet = {}, topEl, botEl, modeEl, actEl, finEl, rbEl, sh2, sh3, textQ = [], textBusy = false;
-  function isRB() { return M !== "read"; }   /* المسمّع الآلي يظهر في الحفظ والمراجعة والتسميع */
+  var M = "read", TASK = null, WR = null, MODES4 = "", revSet = {}, topEl, botEl, modeEl, actEl, finEl, rbEl, sh2, sh3, textQ = [], textBusy = false;
+  function isRB() { return M !== "read" && !(M === "wird" && !(WR && WR.auto)); }   /* المسمّع الآلي يظهر في الحفظ والمراجعة والتسميع */
   function isF() { try { return G.MRobot && G.MRobot.who().g === "f"; } catch (e) { return false; } }
   var AU = { rec: null, active: false, E: null, W: null, eng: null, st: 0, pg: 0, mark: [], cons: {}, ac: null, bt: 0, tokOf: null, msg: "", cls: "", resume: false, tm: 0 };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -822,10 +826,12 @@
   function setMode(m) {
     if (!ov) return;
     autoStop(true); AU.eng = null; AU.pg = 0;
+    if (m !== "wird" && WR) { WR = null; modeEl.innerHTML = MODES4; }
     M = m; revSet = {}; clearTimeout(AU.tm); AU.resume = false;
     var tr = m !== "read";
-    ov.classList.toggle("tr", tr); ov.classList.toggle("hid", m === "review" || m === "tasmee"); ov.classList.toggle("ast", m === "study");
-    [].forEach.call(modeEl.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === m ? "true" : "false"); });
+    ov.classList.toggle("tr", tr); ov.classList.toggle("hid", m === "review" || m === "tasmee"); ov.classList.toggle("ast", m === "study" || (m === "wird" && !!(WR && WR.auto)));
+    if (m === "wird") wirdBar();
+    else [].forEach.call(modeEl.children, function (b) { b.setAttribute("aria-pressed", b.dataset.m === m ? "true" : "false"); });
     [].forEach.call(pageEl.querySelectorAll(".aya-t.rev,.qw.on,.qw.x"), function (x) { x.classList.remove("rev", "on", "x"); });
     if (tr) bars(true); else bars(true, 2800);
     AU.msg = ""; AU.cls = "";
@@ -866,7 +872,10 @@
     if (M === "read") { actEl.innerHTML = ""; return; }
     var a = A(), pv = '<button type="button" class="mq-ic" data-a="pv" aria-label="' + T.prev + '">' + ICON.prev + "</button>",
       nx = '<button type="button" class="mq-ic" data-a="nx" aria-label="' + T.next + '">' + ICON.next + "</button>", mid = "", foot = "", q;
-    if (M === "study") {
+    if (M === "wird" && WR) {
+      var wi = cur >= WR.lo && cur <= WR.hi;
+      mid = wi ? '<span class="mq-rp">' + T.wPg + " <b>" + num(cur - WR.lo + 1) + "</b> " + T.wOf + " <b>" + num(WR.hi - WR.lo + 1) + "</b></span>" : '<button type="button" class="mq-b p" data-a="wgo">' + T.wGo + "</button>";
+    } else if (M === "study") {
       var r = (a && a.rep && a.rep[cur]) || 0;
       mid = '<span class="mq-rp" title="' + T.repHint + '">' + (r >= 9 ? "✓ " + T.repDone : T.rep + " <b>" + num(r) + "</b> / " + num(9)) + '</span><button type="button" class="mq-b p" data-a="rep">' + T.repAdd + "</button>";
     } else if (M === "review") {
@@ -882,7 +891,7 @@
     actEl.innerHTML = pv + '<div class="mq-mid">' + mid + "</div>" + nx + (pos ? '<div class="mq-ps">' + pos + "</div>" : "") + (foot ? '<div class="mq-as">' + esc(foot) + "</div>" : "");
   }
   /* المسمّع الآلي: الروبوت يظهر في المراجعة والتسميع، ويستمع إليك ويكشف الكلمات الصحيحة ويصفّر للخطأ */
-  function rbHint() { return isF() ? T.micHintF : T.micHint; }
+  function rbHint() { if (M === "wird") return T.wHint; return isF() ? T.micHintF : T.micHint; }
   function renderRb() {
     if (!rbEl) return;
     if (!isRB()) { rbEl.style.display = "none"; rbEl.innerHTML = ""; return; }
@@ -897,6 +906,7 @@
   /* زر «أنهيت…» لقسم اليوم */
   function renderFin() {
     if (!finEl) return;
+    if (M === "wird" && WR) { renderWirdFin(); return; }
     var a = A(), ts = M === "tasmee", t = (M === "read" || !a) ? null : section(cur, ts ? "tasmee" : M);
     if (!t) { finEl.style.display = "none"; finEl.innerHTML = ""; measure(); return; }
     var dn = (a.log && a.log[todayKey()]) || {}, onv = ts ? !!(dn.ts && dn.ts[t.id]) : !!dn[t.id],
@@ -916,6 +926,53 @@
     renderFin();
   }
 
+  /* ===== ورد الموسم (رجب وشعبان ورمضان): قراءة حرّة، والمسمّع الآلي اختياري ===== */
+  function wirdBar() {
+    if (!modeEl || !WR) return;
+    modeEl.innerHTML = [["wr0", T.wRead, ICON.read], ["wr1", T.wAuto, ICON.tasmee]].map(function (o) {
+      return '<button type="button" class="mq-md" data-m="' + o[0] + '" aria-pressed="' + ((o[0] === "wr1") === !!WR.auto) + '">' + o[1 + 1] + "<span>" + o[1] + "</span></button>";
+    }).join("");
+  }
+  function wirdAuto(v) { if (!WR || !!WR.auto === v) return; WR.auto = v; setMode("wird"); }
+  function wirdState() { try { return (G.MHarvest && G.MHarvest.today && G.MHarvest.today()) || null; } catch (e) { return null; } }
+  function renderWirdFin() {
+    var st = wirdState(), allSeen = true, p, last;
+    if (!st || (!st.done && st.fin)) { finEl.style.display = "none"; finEl.innerHTML = ""; measure(); return; }
+    if (cur >= WR.lo && cur <= WR.hi) WR.seen[cur] = 1;
+    for (p = WR.lo; p <= WR.hi; p++) if (!WR.seen[p]) { allSeen = false; break; }
+    last = cur === WR.hi || allSeen;
+    finEl.style.display = "flex";
+    finEl.innerHTML = st.done
+      ? "<span>✓ " + T.wDone + '</span><button type="button" class="mq-b" data-a="wundo">' + T.wUndo + "</button>"
+      : "<span><b>" + T.wTitle + "</b> <small>" + T.page + " " + num(WR.lo) + (WR.hi > WR.lo ? "–" + num(WR.hi) : "") + "</small>" + (last ? ' <em class="mq-wn">' + T.wLast + "</em>" : "") + '</span><button type="button" class="mq-b p' + (last ? " mq-pu" : "") + '" data-a="wfin">' + T.wFin + "</button>";
+    measure();
+  }
+  function wirdFinish(v) {
+    var r = null;
+    try { r = v ? G.MHarvest.complete() : G.MHarvest.undo(); } catch (e) {}
+    renderFin();
+    if (v && r && r.svg) wirdCheer(r);
+  }
+  function wirdCheer(r) {
+    var o = el("div", "mq-wc"), done;
+    o.setAttribute("role", "status");
+    o.innerHTML = '<div class="mq-wcb">' + r.svg + "<b>" + esc(r.msg) + '</b><div class="mq-wcr"><button type="button" class="mq-b p" data-w="map">' + T.wMap + '</button><button type="button" class="mq-b" data-w="x">' + T.wMore + "</button></div></div>";
+    ov.appendChild(o);
+    done = function () { try { o.remove(); } catch (e) {} };
+    o.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b && e.target !== o) return;
+      done();
+      if (b && b.dataset.w === "map") { close(); try { G.MHarvest.showMap(); } catch (x) {} }
+    });
+    setTimeout(done, 9000);
+  }
+  function openWird(lo, hi, auto) {
+    build(); lo = Math.max(1, Math.min(604, +lo || 1)); hi = Math.max(lo, Math.min(604, +hi || lo));
+    WR = { lo: lo, hi: hi, auto: !!auto, seen: {} }; TASK = { lo: lo, hi: hi };
+    if (on) { go(lo); setMode("wird"); return; }
+    open(lo, { mode: "wird" });
+  }
+
   function onAct(e) {
     var b = e.target.closest("button"); if (!b || !b.dataset.a) return; var a = A(), k = b.dataset.a;
     if (k === "pv") flip(-1); else if (k === "nx") flip(1);
@@ -929,6 +986,9 @@
     else if (k === "rvpos") { var rp = reviewPage(); if (rp) { TASK = null; go(rp); } }
     else if (k === "fin") finish(true);
     else if (k === "finundo") finish(false);
+    else if (k === "wfin") wirdFinish(true);
+    else if (k === "wundo") wirdFinish(false);
+    else if (k === "wgo") { if (WR) go(WR.lo); }
   }
 
   /* ----- نافذتا «مهام اليوم» و«الانتقال» ----- */
@@ -938,6 +998,8 @@
   }
   function fillTasks() {
     var a = A(), tk = G.TK || [], dn = (a && a.log && a.log[todayKey()]) || {}, h = "<h3>" + T.today + "</h3>";
+    var wd = wirdState();
+    if (wd && !wd.fin) h += '<div class="mq-tk' + (wd.done ? " done" : "") + '"><div class="mq-tkh"><span>' + (wd.done ? "✓ " : "") + "<b>" + T.wSec + "</b></span><small>" + T.page + " " + num(wd.lo) + (wd.hi > wd.lo ? "–" + num(wd.hi) : "") + '</small></div><div class="mq-tkb"><button type="button" class="mq-b" data-wd="' + wd.lo + "," + wd.hi + ',0">' + T.taskRead + '</button><button type="button" class="mq-b" data-wd="' + wd.lo + "," + wd.hi + ',1">' + T.wAuto + "</button></div></div>";
     if (!a || !tk.length) h += '<p class="mq-note">' + T.noPlan + "</p>";
     else tk.forEach(function (t) {
       h += '<div class="mq-tk' + (dn[t.id] ? " done" : "") + '"><div class="mq-tkh"><span>' + (dn[t.id] ? "✓ " : "") + "<b>" + esc(t.t) + "</b></span><small>" + esc(t.s) + '</small></div><div class="mq-tkb">' +
@@ -956,13 +1018,14 @@
 
   function wire2() {
     actEl.addEventListener("click", onAct); finEl.addEventListener("click", onAct); rbEl.addEventListener("click", onAct);
-    modeEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.m !== M) setMode(b.dataset.m); });
+    modeEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.m === "wr0" || b.dataset.m === "wr1") { wirdAuto(b.dataset.m === "wr1"); return; } if (b.dataset.m !== M) setMode(b.dataset.m); });
     g("mqTk").addEventListener("click", function () { fillTasks(); showSheet(sh2); });
     g("mqGd").addEventListener("click", function () { if (typeof G.tjgOpen === "function") G.tjgOpen(); });
     g("mqTtl").addEventListener("click", function () { fillGoto(); showSheet(sh3); });
     function sheetNav(e) {
       var b = e.target.closest("button"); if (!b) return;
       if (b.dataset.x) { closePanels(); return; }
+      if (b.dataset.wd) { var w = b.dataset.wd.split(","); closePanels(); openWird(+w[0], +w[1], w[2] === "1"); return; }
       if (b.dataset.tk) { var p = b.dataset.tk.split(","); closePanels(); TASK = { lo: +p[0], hi: +p[1] }; go(+p[0]); setMode(p[2]); return; }
       if (b.dataset.g) { var d = b.dataset.g, pg = d === "h" ? hifzPage() : (d === "l" ? lastPage() : +g("mqGp").value); if (pg >= 1 && pg <= 604) { closePanels(); go(pg); } }
     }
@@ -1265,9 +1328,13 @@
     msg = errs ? T.doneErr.replace("%n", num(errs)) : T.doneOk;
     /* الصفحة التالية: ضمن مهمة اليوم إن وُجدت (وقد لا تكون متتالية)، وإلا الصفحة التي تليها في المصحف. في وضع «الحفظ» لا نقلب، فالحافظ يكرّر الصفحة الواحدة */
     if (S.t) {   /* «القلب التلقائي» من الإعدادات: ينتقل عند آخر كلمة في كل الأوضاع */
-      t = section(cur, M === "tasmee" ? "tasmee" : "review"); nx = nextInTask(t, cur);
-      if (!nx && cur < 604) nx = cur + 1;
+      if (M === "wird" && WR) nx = (cur >= WR.lo && cur < WR.hi) ? cur + 1 : 0;
+      else {
+        t = section(cur, M === "tasmee" ? "tasmee" : "review"); nx = nextInTask(t, cur);
+        if (!nx && cur < 604) nx = cur + 1;
+      }
     }
+    if (M === "wird" && WR && cur === WR.hi) msg += " · " + T.wLast;
     setAs(nx ? msg + " · " + T.turning : msg, errs ? "warn" : "ok"); renderAct(); renderFin();
     if (!nx) { if (M !== "study") tilClose(); return; }
     AU.resume = true; AU.turnAt = Date.now(); AU.tm = setTimeout(function () { if (on && isRB() && AU.resume) go(nx); else tilClose(); }, 450);
@@ -1382,5 +1449,5 @@
   hookNav(); kahfInit();
   /* عند تغيير «شكل صفحات المصحف» (من الإعدادات أو من هنا) يُعاد رسم الصفحة فورًا */
   D.addEventListener("mpref", function () { if (!built) return; applySet(); if (on) render(cur, true); });
-  G.Mushafi = { open: open, close: close, goto: function (p) { build(); go(p); }, openTask: openTask, mode: function (m) { if (on) setMode(m); } };
+  G.Mushafi = { open: open, close: close, goto: function (p) { build(); go(p); }, openTask: openTask, openWird: openWird, mode: function (m) { if (on) setMode(m); } };
 })(typeof window !== "undefined" ? window : this);
