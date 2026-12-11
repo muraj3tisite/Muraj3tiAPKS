@@ -87,9 +87,20 @@
   var QUOTE = H("«رجب شهر الزرع، وشعبان شهر السقي، ورمضان شهر الحصاد»", "“Rajab is the month of planting, Sha'ban the month of watering, and Ramadan the month of harvest.”");
   var SRC = H("نُسبت إلى أبي بكر الوراق البلخي، ونقلها الحافظ ابن رجب في «لطائف المعارف».", "Attributed to Abu Bakr al-Warraq al-Balkhi, and quoted by al-Hafiz Ibn Rajab in “Lata'if al-Ma'arif”.");
 
+  /* ما قرأه جزئيًا في يوم مضى ولم يضغط «أنهيت» يُحسب له ولا يضيع */
+  function fold(hv) {
+    var tp = hv && hv.tp, pr, p;
+    if (!tp || tp.d === dk(nowDate())) return;
+    if (tp.p > 0 && tp.e === hv.e && !hv.done[tp.d]) {
+      pr = hv.prog[tp.k] || 0; p = Math.min(tp.p, PAGES - pr);
+      if (p > 0) { hv.done[tp.d] = { a: pr + 1, b: pr + p, n: p, k: tp.k, m: tp.m, e: hv.e, part: 1 }; hv.prog[tp.k] = pr + p; }
+    }
+    delete hv.tp; saveHV();
+  }
   function cur0() {
     var S0 = season(); if (!S0) return null;
     var hv = HV && HV.y === S0.y && PLANS[HV.plan] ? HV : null;
+    if (hv) fold(hv);
     return { S: S0, hv: hv };
   }
   function monthsStr(ms) { return ms.map(function (m) { return MN[m]; }).join(H(" و", " & ")); }
@@ -125,7 +136,8 @@
     prog = c.hv.prog[sg.k] || 0;
     if (prog >= PAGES) return { fin: true, k: sg.k, seg: sg };
     dl = sg.last - ti + 1; n = Math.min(PAGES - prog, Math.ceil((PAGES - prog) / dl));
-    return { done: false, lo: prog + 1, hi: prog + n, n: n, k: sg.k, dl: dl, seg: sg, prog: prog };
+    var tp = c.hv.tp, part = tp && tp.d === dk(c.S.now) && tp.e === c.hv.e ? clamp(tp.p, 0, n - 1) : 0;
+    return { done: false, lo: prog + 1, hi: prog + n, n: n, k: sg.k, dl: dl, seg: sg, prog: prog, part: part, rlo: prog + 1 + part };
   }
   /* الأيام الماضية التي يستطيع تسجيلها: من بداية مقطع الختمة حتى أمس */
   function pastDays(c) {
@@ -165,6 +177,8 @@
     if (c.hv) {
       segsNow(c).forEach(function (sg) { sg.months.forEach(function (mm) { var o = out[mm.m]; o.seg = sg; o.need = mm.need; o.skip = !(mm.need > 0); }); });
       Object.keys(c.hv.done).forEach(function (k) { var r = c.hv.done[k]; if (r && r.e === c.hv.e && out[r.m]) out[r.m].got += r.n; });
+      var tq = c.hv.tp, dn = c.hv.done[dk(c.S.now)];
+      if (tq && tq.d === dk(c.S.now) && tq.e === c.hv.e && !(dn && dn.e === c.hv.e) && out[tq.m]) out[tq.m].got += tq.p;
       out.forEach(function (o) { if (!o.skip) o.f = (c.hv.prog[o.seg.k] || 0) >= PAGES ? 1 : clamp(o.got / o.need, 0, 1); });
     }
     out.forEach(function (o) { o.st = o.m < c.S.m ? "past" : o.m === c.S.m ? "now" : "future"; });
@@ -201,7 +215,7 @@
     ".hv-pl ul{margin:8px 0 0;padding:0 18px 0 0;font-size:13.5px;color:var(--mut);line-height:1.8}html[dir=ltr] .hv-pl ul{padding:0 0 0 18px}.hv-pl .go{display:block;margin-top:8px;text-align:center;font-weight:700;color:var(--acc)}",
     ".hv-cf{background:var(--acc2);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:14px}.hv-cf .row{display:flex;gap:8px;margin-top:8px}.hv-cf .row button{flex:1}",
     ".hv-adj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 12px}.hv-adj button{padding:4px 10px}",
-    ".hv-test{display:inline-block;background:#f59e0b;color:#1f2937;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;margin-inline-start:6px}",
+    ".hv-pv{text-align:center;margin:6px 0}.hv-pv b{font-size:44px;color:var(--acc);line-height:1.1;margin-inline-end:8px}.hv-pv span{font-size:16px;font-weight:700}.hv-ps{display:flex;align-items:center;gap:10px;margin:6px 0}.hv-ps input{flex:1;height:34px}.hv-ps button{width:44px;height:44px;border-radius:50%;padding:0;font-size:24px;line-height:1;flex:none}.hv-test{display:inline-block;background:#f59e0b;color:#1f2937;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;margin-inline-start:6px}",
     ".hv-seg{margin:0 0 12px}.hv-seg button{font-weight:700}",
     ".hv-st{padding:12px}.hv-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.hv-sh b{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:20px}",
     ".hv-bd{font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--acc2);border:1px solid var(--line);white-space:nowrap}.hv-st.now .hv-bd{background:var(--acc);border-color:var(--acc);color:#fff}.hv-st.done .hv-bd{background:var(--ok);border-color:var(--ok);color:#fff}",
@@ -209,7 +223,7 @@
     ".hv-sc{display:block;width:100%;max-width:440px;margin:0 auto;border-radius:14px;overflow:hidden}.hv-sky{fill:var(--acc2)}.hv-skyc{fill:var(--acc2)}",
     ".hv-pth{height:26px;margin:-6px 0 8px;display:flex;justify-content:center}.hv-pth i{width:0;border-inline-start:5px dotted var(--line)}",
     ".hv-dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0 2px;direction:rtl}.hv-dots i{width:24px;height:24px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);color:var(--mut)}",
-    ".hv-dots i.d{background:var(--ok);border:2px solid var(--ok);color:#fff}.hv-dots i.t{border:2px solid var(--acc);color:var(--acc)}.hv-dots i.m{background:var(--line);border:2px solid var(--line)}.hv-dots i.s{opacity:.35}.hv-dots i.tap{cursor:pointer;box-shadow:0 0 0 2px var(--acc);border-style:solid}.hv-dots i.tap.m{background:var(--bg)}",
+    ".hv-dots i.d{background:var(--ok);border:2px solid var(--ok);color:#fff}.hv-dots i.t{border:2px solid var(--acc);color:var(--acc)}.hv-dots i.m{background:var(--line);border:2px solid var(--line)}.hv-dots i.h{background:color-mix(in srgb,var(--ok) 45%,var(--bg));border-color:var(--ok);color:var(--ink)}.hv-dots i.s{opacity:.35}.hv-dots i.tap{cursor:pointer;box-shadow:0 0 0 2px var(--acc);border-style:solid}.hv-dots i.tap.m{background:var(--bg)}",
     ".hv-msg{margin-top:6px;text-align:center}",
     "@keyframes hvdr{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(22px);opacity:0}}.hvdrop{animation:hvdr 1.1s ease-in infinite}.hvdrop:nth-child(2){animation-delay:.3s}.hvdrop:nth-child(3){animation-delay:.6s}",
     "@keyframes hvsw{50%{transform:rotate(3deg)}}.hvsw{transform-box:fill-box;transform-origin:50% 100%;animation:hvsw 2.4s ease-in-out infinite}",
@@ -313,7 +327,7 @@
     c.S.days.filter(function (x) { return x.m === m; }).forEach(function (x) {
       var r = done[x.k], cl = r ? "d" : x.i === c.S.ti ? "t" : x.i < c.S.ti ? "m" : "", tap = !!pd[x.k];
       if (tap) any = true;
-      s += "<i" + (tap ? ' role="button" tabindex="0" data-hvd="' + x.k + '" aria-label="' + (r ? H("إلغاء تسجيل اليوم ", "Un-mark day ") : H("تسجيل أنك أتممت يوم ", "Mark day as done: ")) + num(x.dm) + '"' : "") + ' class="' + cl + (tap ? " tap" : "") + '" title="' + x.k + '">' + (r ? "✓" : num(x.dm)) + "</i>";
+      s += "<i" + (tap ? ' role="button" tabindex="0" data-hvd="' + x.k + '" aria-label="' + (r ? H("إلغاء تسجيل اليوم ", "Un-mark day ") : H("تسجيل أنك أتممت يوم ", "Mark day as done: ")) + num(x.dm) + '"' : "") + ' class="' + cl + (r && r.part ? " h" : "") + (tap ? " tap" : "") + '" title="' + x.k + (r && r.part ? " (" + H("جزء من الورد", "part of the portion") + ")" : "") + '">' + (r ? (r.part ? "½" : "✓") : num(x.dm)) + "</i>";
     });
     return '<div class="hv-dots">' + s + "</div>" + (any ? '<p class="sub" style="text-align:center;margin:2px 0 0">' + H("👆 اضغط على يوم مضى لتسجّل أنك أتممته (أو لتلغيه)", "👆 Tap a past day to mark it done (or undo)") + "</p>" : "");
   }
@@ -321,12 +335,13 @@
     var w = todayWird(c), s = "", pr, tot;
     if (!c.hv) return "";
     if (!w) return '<div class="hv-w"><b>' + H("ورد اليوم", "Today's portion") + '</b><p class="sub" style="margin-top:4px">' + H("لا ورد لك اليوم في الخطة الحالية.", "No portion for you today in the current plan.") + "</p></div>";
-    pr = c.hv.prog[w.k] || 0; tot = Math.round(pr / PAGES * 100);
+    pr = c.hv.prog[w.k] || 0; tot = Math.round((pr + (w.part || 0)) / PAGES * 100);
     if (w.fin) return '<div class="hv-w"><b class="hv-ok">🎉 ' + GN("ما شاء الله! أتممتَ ختمتك لهذه المرحلة", "ما شاء الله! أتممتِ ختمتك لهذه المرحلة", "MashaAllah! You completed your khatma for this stage") + '</b><p class="sub" style="margin-top:4px">' + H("بارك الله فيك. تقبّل الله منك، وتابع الأيام القادمة بما تيسّر.", "May Allah bless you. Keep going with whatever you can in the coming days.") + "</p></div>";
     s = '<div class="hv-w"><div class="hv-wl"><b>' + H("ورد اليوم", "Today's portion") + "</b><span>" + pgTxt(w.lo, w.hi) + " · " + AP(w.n) + '</span></div><small class="sub">' + H("تبدأ من سورة ", "Starts at surah ") + surahAt(w.lo) + " · " + juzTxt(w.n) + "</small>" +
-      '<div class="bar" style="margin-top:8px"><i style="width:' + (w.done ? Math.round(w.hi / PAGES * 100) : tot) + '%"></i></div><small class="sub">' + H("الختمة: ", "Khatma: ") + num(w.done ? w.hi : pr) + H(" من ", " of ") + num(PAGES) + H(" صفحة", " pages") + "</small>";
+      '<div class="bar" style="margin-top:8px"><i style="width:' + (w.done ? Math.round(w.hi / PAGES * 100) : tot) + '%"></i></div><small class="sub">' + H("الختمة: ", "Khatma: ") + num(w.done ? w.hi : pr + (w.part || 0)) + H(" من ", " of ") + num(PAGES) + H(" صفحة", " pages") + "</small>" +
+      (!w.done && w.part ? '<p class="hv-ok" style="margin:8px 0 0">📖 ' + H("قرأتَ ", "You read ") + num(w.part) + H(" من ", " of ") + AP(w.n) + H(" — وصلت إلى ص ", " — reached p. ") + num(w.lo + w.part - 1) + H("، وبقي ", ", ") + AP(w.n - w.part) + H(" (من ص ", " left (p. ") + num(w.rlo) + (w.hi > w.rlo ? "–" + num(w.hi) : "") + ")</p>" : "");
     if (w.done) s += '<p class="hv-ok" style="margin:8px 0 0">✓ ' + GN("أنهيتَ ورد اليوم، تقبّل الله منك", "أنهيتِ ورد اليوم، تقبّل الله منك", "You finished today's portion, may Allah accept it") + '</p><div class="row"><button data-hvr="r">' + H("اقرأ", "Read") + '</button><button data-hvr="a">' + H("مع المسمّع الآلي", "With Auto Reciter") + '</button><button data-hvr="u">' + H("إلغاء الإنهاء", "Undo") + "</button></div>";
-    else s += '<div class="row"><button data-hvr="r">' + H("اقرأ", "Read") + '</button><button data-hvr="a">' + H("اقرأ مع المسمّع الآلي", "Read with Auto Reciter") + '</button></div><div class="row"><button class="p" data-hvr="f">' + H("أنهيت وردي", "I finished my portion") + "</button></div>";
+    else s += '<div class="row"><button data-hvr="r">' + (w.part ? H("أكمل القراءة", "Continue reading") : H("اقرأ", "Read")) + '</button><button data-hvr="a">' + (w.part ? H("أكمل مع المسمّع الآلي", "Continue with Auto Reciter") : H("اقرأ مع المسمّع الآلي", "Read with Auto Reciter")) + '</button></div><div class="row"><button data-hvr="p">📖 ' + H("حدّد كم أنهيت من ورد اليوم", "Set how much of today's portion I read") + '</button></div><div class="row"><button class="p" data-hvr="f">' + H("أنهيت وردي", "I finished my portion") + "</button></div>";
     return s + "</div>";
   }
   function mapHTML(c) {
@@ -477,7 +492,7 @@
     w = todayWird(c); if (!w || w.done || w.fin) return null;
     S0 = c.S; mm = S0.days[S0.ti].m; before = monthStats(c)[mm].f;
     c.hv.done[dk(S0.now)] = { a: w.lo, b: w.hi, n: w.n, k: w.k, m: mm, e: c.hv.e };
-    c.hv.prog[w.k] = w.hi; saveHV();
+    c.hv.prog[w.k] = w.hi; delete c.hv.tp; saveHV();
     after = monthStats(c)[mm].f;
     msg = GN("ما شاء الله يا بطل! أنهيتَ ورد اليوم 🌟", "ما شاء الله يا بطلة! أنهيتِ ورد اليوم 🌟", "MashaAllah! You finished today's portion 🌟");
     if (c.hv.prog[w.k] >= PAGES) msg += H(" وختمتَ القرآن كاملًا، تقبّل الله منك 🎉", " And you completed the whole Quran, may Allah accept it 🎉");
@@ -493,10 +508,51 @@
     upd(); if (G.tab === "map") { try { G.renderMap(); } catch (e) {} }
     return { ok: 1 };
   }
+  /* ===== كبسة «حدّد كم أنهيت»: ورقة صغيرة بمؤشر وأزرار ± ===== */
+  var PS = { cb: null, v: 0 };
+  function partHTML(w) {
+    var v = PS.v, left = w.n - v;
+    return '<div class="hv-mb" role="document"><button type="button" class="hv-x" data-hvpx="1" aria-label="' + H("إغلاق", "Close") + '">✕</button><h2>📖 ' + H("كم أنهيت من ورد اليوم؟", "How much of today's portion did you read?") + "</h2>" +
+      '<p class="sub">' + H("وردك اليوم: ", "Today's portion: ") + pgTxt(w.lo, w.hi) + " (" + AP(w.n) + ")</p>" +
+      '<div class="hv-pv"><b>' + num(v) + "</b><span>" + H("من ", "of ") + AP(w.n) + "</span></div>" +
+      '<div class="hv-ps"><button type="button" data-hvpd="-1" aria-label="-1">−</button><input type="range" id="hvPr" dir="ltr" min="0" max="' + w.n + '" step="1" value="' + v + '" aria-label="' + H("عدد الصفحات التي قرأتها", "Pages read") + '"><button type="button" data-hvpd="1" aria-label="+1">+</button></div>' +
+      '<p class="sub" id="hvPt" style="text-align:center">' + (v > 0 ? H("وصلت إلى ص ", "Reached p. ") + num(w.lo + v - 1) + " · " : "") + (left > 0 ? H("بقي ", "") + AP(left) + (v > 0 ? H(" (من ص ", " left (p. ") + num(w.lo + v) + (w.hi > w.lo + v ? "–" + num(w.hi) : "") + ")" : "") : H("أتممت الورد كله 🎉", "You completed it all 🎉")) + "</p>" +
+      '<p class="sub" style="font-size:12.5px">' + H("ما لم تُنهِه اليوم يبقى معك، ويُحسب غدًا ضمن ورد الأيام القادمة.", "Whatever you don't finish today stays with you and is counted in the coming days.") + "</p>" +
+      '<button type="button" class="p" style="width:100%;margin-bottom:8px" data-hvps="1">' + H("حفظ", "Save") + '</button><button type="button" style="width:100%;margin-bottom:8px" data-hvpa="1">' + H("أنهيت الورد كله", "I finished it all") + '</button><button type="button" style="width:100%" data-hvpx="1">' + H("إلغاء", "Cancel") + "</button></div>";
+  }
+  function closePart() { var m = $("hvP"); if (m) { m.remove(); D.body.style.overflow = D.querySelector(".mq.on") ? "hidden" : ""; } PS.cb = null; }
+  function openPart(pg, cb) {
+    var c = cur0(), w = todayWird(c), m;
+    if (!w || w.done || w.fin) return;
+    css(); closePart(); PS.cb = cb || null;
+    PS.v = w.part || (pg >= w.lo && pg <= w.hi ? clamp(pg - w.lo + 1, 0, w.n - 1) : 0);
+    m = D.createElement("div"); m.id = "hvP"; m.className = "hv-m nt"; m.style.zIndex = "140"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.innerHTML = partHTML(w); D.body.appendChild(m); D.body.style.overflow = "hidden";
+    function repaint() { var inp = $("hvPr"), top = m.querySelector(".hv-mb").scrollTop; m.innerHTML = partHTML(w); m.querySelector(".hv-mb").scrollTop = top; bind(); try { var r = $("hvPr"); if (r && inp === D.activeElement) r.focus(); } catch (e) {} }
+    function bind() { var r = $("hvPr"); if (r) r.addEventListener("input", function () { PS.v = clamp(+r.value || 0, 0, w.n); repaint(); }); }
+    function done() { var cb = PS.cb; closePart(); upd(); if (G.tab === "map") { try { G.renderMap(); } catch (e) {} } if (cb) { try { cb(); } catch (e) {} } }
+    function save() {
+      var c2 = cur0(), w2 = todayWird(c2), v = PS.v;
+      if (!w2 || w2.done) { closePart(); return; }
+      if (v >= w2.n) { var r = complete(); if (r) toast(r.msg, r.svg); done(); return; }
+      if (v <= 0) delete c2.hv.tp; else c2.hv.tp = { d: dk(c2.S.now), p: v, k: w2.k, m: c2.S.days[c2.S.ti].m, e: c2.hv.e };
+      saveHV(); done();
+      if (v > 0) toast(H("سُجّل: قرأتَ ", "Saved: you read ") + num(v) + H(" من ", " of ") + AP(w2.n) + " ✓");
+    }
+    m.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button");
+      if (e.target === m || (b && b.dataset.hvpx)) { closePart(); return; }
+      if (!b) return;
+      if (b.dataset.hvpd) { PS.v = clamp(PS.v + +b.dataset.hvpd, 0, w.n); repaint(); }
+      else if (b.dataset.hvps) save();
+      else if (b.dataset.hvpa) { PS.v = w.n; save(); }
+    });
+    bind();
+  }
   function readWird(auto) {
     var c = cur0(), w = todayWird(c);
     if (!w || w.fin || !G.Mushafi || !G.Mushafi.openWird) return;
-    G.Mushafi.openWird(w.lo, w.hi, !!auto);
+    G.Mushafi.openWird(w.rlo || w.lo, w.hi, !!auto);
   }
   function showMap() {
     view = "hv";
@@ -517,6 +573,7 @@
     if (b.dataset.hvr) {
       var k = b.dataset.hvr;
       if (k === "r") readWird(false); else if (k === "a") readWird(true);
+      else if (k === "p") openPart(0);
       else if (k === "f") { var r = complete(); if (r) toast(r.msg, r.svg); }
       else if (k === "u") undo();
     }
@@ -539,7 +596,8 @@
   }
   G.MHarvest = {
     active: function () { return !!cur0(); },
-    today: function () { var w = todayWird(cur0()); return w ? { lo: w.lo, hi: w.hi, n: w.n, done: !!w.done, fin: !!w.fin } : null; },
+    today: function () { var w = todayWird(cur0()); return w ? { lo: w.lo, hi: w.hi, n: w.n, done: !!w.done, fin: !!w.fin, part: w.part || 0, rlo: w.rlo || w.lo } : null; },
+    partial: openPart,
     complete: complete, undo: undo, showMap: showMap, open: openModal, close: closeModal,
     preview: function () { var c = cur0(); if (!c) return null; return ["m3", "m2", "m1"].map(function (k) { var i = planInfo(c, k); return { k: k, title: PT[k][0], icon: PT[k][1], per: i.per }; }); },
     _t: { hij: hij, tabular: tabular, season: season, segsOf: segsOf, todayWird: todayWird, monthStats: monthStats, cur0: cur0, scene: scene, mapHTML: mapHTML, pick: pick, view: function (v) { view = v; } }

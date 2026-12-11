@@ -17,6 +17,7 @@
 
   var CSS = [
     ".gi{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;opacity:0;transition:opacity .35s;padding-top:env(safe-area-inset-top,0px)}.gi.on{opacity:1}",
+    ".gi #giC{display:contents}",
     ".gi-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(30,64,140,.88),rgba(5,12,32,.95));}",
     ".gi-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:12px;z-index:3;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:14px}",
     ".gi-dots{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);left:0;right:0;display:flex;gap:6px;justify-content:center;z-index:2;pointer-events:none}.gi-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}.gi-dots i.on{background:#f0b84a;width:22px;border-radius:6px}",
@@ -34,6 +35,7 @@
     ".gi-bt{display:flex;gap:6px;flex-wrap:wrap}.gi-bt span{flex:1;min-width:110px;text-align:center;border:1px solid var(--line,#d5def0);background:var(--bg,#f5f8ff);border-radius:10px;padding:7px 8px;font-size:13.5px;font-weight:700}.gi-bt span.p{background:var(--acc,#1d5fd1);color:#fff;border-color:var(--acc,#1d5fd1)}",
     ".gi-dy{display:flex;gap:5px;justify-content:center;direction:rtl;margin:2px 0 6px}.gi-dy i{width:26px;height:26px;border-radius:50%;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line,#d5def0)}.gi-dy i.d{background:#1e8a3c;border:2px solid #1e8a3c;color:#fff}.gi-dy i.tp{border:2px solid var(--acc,#1d5fd1);box-shadow:0 0 0 2px var(--acc,#1d5fd1);animation:giTap 1.2s ease-in-out infinite}.gi-dy i.t{border:2px solid var(--acc,#1d5fd1);color:var(--acc,#1d5fd1)}",
     "@keyframes giTap{50%{transform:scale(1.18)}}",
+    ".gi-askw{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px}.gi-ask{background:var(--card,#fff);color:var(--ink,#0b1a33);border:3px solid #f0b84a;border-radius:24px;padding:18px 16px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45);animation:giPop .7s cubic-bezier(.2,1.35,.4,1) both}.gi-ask h2{margin:0 0 6px;font-size:24px}.gi-ask p{margin:0 0 14px;line-height:1.9;font-size:16px}.gi-gr{display:flex;gap:12px}.gi-gr button{flex:1;padding:12px 6px 10px;border-radius:18px;border:2px solid var(--line,#d5def0);background:var(--bg,#f5f8ff);display:flex;flex-direction:column;align-items:center;gap:6px}.gi-gr button:active,.gi-gr button:focus-visible{border-color:var(--acc,#1d5fd1);box-shadow:0 0 0 3px var(--acc2,#cfe0ff)}.gi-gr b{font-size:18px}",
     ".gi-char{position:relative;z-index:1;width:min(36vh,300px);aspect-ratio:1500/1100;overflow:hidden;margin:-4px auto 0;animation:giPop .95s cubic-bezier(.2,1.35,.4,1) both}",
     "@keyframes giPop{0%{opacity:0;transform:translateY(55%) scale(.6)}60%{opacity:1}100%{opacity:1;transform:none}}",
     ".gi-body{position:absolute;left:0;top:0;width:100%;aspect-ratio:1500/1900;transform-origin:50% 100%;animation:giBr 3.4s ease-in-out infinite}",
@@ -95,6 +97,7 @@
   function onKey(e) {
     if (!ov) return;
     if (e.key === "Escape") close(false);
+    else if (asking || !steps.length) return;
     else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); next(e.key === (EN ? "ArrowRight" : "ArrowLeft")); }
   }
   function next(fwd) {
@@ -103,29 +106,53 @@
     if (steps[idx].last) { close(true); return; }
     go(idx + 1);
   }
+  function needGender() {
+    try { if (localStorage.getItem("mgender1")) return false; } catch (e) {}
+    if (G.MPROF && G.MPROF.has && G.MPROF.has()) return false;
+    return !(G.S && G.S.ch === "girl");   /* «بنت» لا تكون افتراضية أبدًا، فهي اختيار سابق */
+  }
+  var asking = false;
+  function mountChars() {
+    asking = false; kind = girl() ? "girl" : "boy"; steps = buildSteps(); idx = 0;
+    var ch = CH[kind], c = ov.querySelector("#giC");
+    ov.setAttribute("aria-label", H("الجديد في مراجعتي", "What's new in Murajaati"));
+    c.innerHTML = '<div class="gi-dots" aria-hidden="true"></div>' +
+      '<div class="gi-main"><div class="gi-bub"><span class="gi-name">' + ch.name + '</span><p class="gi-t" id="giT" aria-hidden="true"></p><p class="sr" id="giSr" role="status"></p><div class="gi-vis" id="giV"></div>' +
+      '<div class="gi-nav"><button type="button" class="gi-prev" hidden>' + H("السابق", "Back") + '</button><button type="button" class="gi-next p"></button></div></div>' +
+      '<div class="gi-char" aria-hidden="true"><div class="gi-sp"><b style="left:6%;top:12%">✦</b><b style="left:84%;top:6%">✦</b><b style="left:12%;top:44%">✦</b><b style="left:90%;top:50%">✦</b></div><div class="gi-body"><div class="gi-in"><img class="gi-base" src="' + ch.img + '" alt=""><img class="gi-hand" src="' + ch.hand + '" alt="" style="--piv:' + ch.piv + '"></div></div></div></div>';
+    setTimeout(function () { if (ov && !asking) { go(0); try { ov.querySelector(".gi-next").focus({ preventScroll: true }); } catch (e) {} } }, 650);
+  }
+  function askGender() {
+    asking = true; steps = [];
+    ov.setAttribute("aria-label", H("هل أنت ذكر أم أنثى؟", "Are you male or female?"));
+    ov.querySelector("#giC").innerHTML = '<div class="gi-askw"><div class="gi-ask"><h2>' + H("قبل أن نبدأ…", "Before we start…") + "</h2><p>" + H("هل أنت ذكر أم أنثى؟ لأخاطبك بما يناسبك، ويرافقك من يناسبك.", "Are you male or female? So I can address you properly and be joined by the right companion.") + '</p><div class="gi-gr">' +
+      '<button type="button" data-g="boy">' + G.chrS("boy", "idle", 78) + "<b>" + H("ذكر", "Male") + '</b></button><button type="button" data-g="girl">' + G.chrS("girl", "idle", 78) + "<b>" + H("أنثى", "Female") + "</b></button></div></div></div>";
+  }
+  function setGender(k) {
+    try { localStorage.setItem("mgender1", "1"); } catch (e) {}
+    if (G.S) { G.S.ch = k; try { G.save(); } catch (e) {} try { G.render(); } catch (e) {} try { G.MRobot && G.MRobot.refresh(); } catch (e) {} }
+    if (ov) mountChars();
+  }
   function show(force) {
     if (ov || (!force && shown)) return;
     var c = G.MHarvest && G.MHarvest.active && G.MHarvest.active();
     if (!c) return;
-    shown = true; css(); kind = girl() ? "girl" : "boy"; steps = buildSteps(); idx = 0;
+    shown = true; css();
     if (!force) { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
-    var ch = CH[kind];
-    ov = D.createElement("div"); ov.className = "gi nt"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", H("الجديد في مراجعتي", "What's new in Murajaati"));
-    ov.innerHTML = '<div class="gi-bg"></div><button type="button" class="gi-skip">' + H("تخطّي", "Skip") + '</button><div class="gi-dots" aria-hidden="true"></div>' +
-      '<div class="gi-main"><div class="gi-bub"><span class="gi-name">' + ch.name + '</span><p class="gi-t" id="giT" aria-hidden="true"></p><p class="sr" id="giSr" role="status"></p><div class="gi-vis" id="giV"></div>' +
-      '<div class="gi-nav"><button type="button" class="gi-prev" hidden>' + H("السابق", "Back") + '</button><button type="button" class="gi-next p"></button></div></div>' +
-      '<div class="gi-char" aria-hidden="true"><div class="gi-sp"><b style="left:6%;top:12%">✦</b><b style="left:84%;top:6%">✦</b><b style="left:12%;top:44%">✦</b><b style="left:90%;top:50%">✦</b></div><div class="gi-body"><div class="gi-in"><img class="gi-base" src="' + ch.img + '" alt=""><img class="gi-hand" src="' + ch.hand + '" alt="" style="--piv:' + ch.piv + '"></div></div></div></div>';
+    ov = D.createElement("div"); ov.className = "gi nt"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="gi-bg"></div><button type="button" class="gi-skip">' + H("تخطّي", "Skip") + '</button><div id="giC"></div>';
     D.body.appendChild(ov); D.body.style.overflow = "hidden";
     ov.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button");
-      if (b && b.classList.contains("gi-skip")) close(false);
+      if (b && b.dataset.g) setGender(b.dataset.g);
+      else if (b && b.classList.contains("gi-skip")) close(false);
       else if (b && b.classList.contains("gi-next")) next(true);
       else if (b && b.classList.contains("gi-prev")) next(false);
       else if (e.target.closest && e.target.closest(".gi-bub") && typing) finishTyping(steps[idx].t);
     });
     D.addEventListener("keydown", onKey);
     requestAnimationFrame(function () { ov && ov.classList.add("on"); });
-    setTimeout(function () { if (ov) { go(0); try { ov.querySelector(".gi-next").focus({ preventScroll: true }); } catch (e) {} } }, 650);
+    if (!force && needGender()) askGender(); else mountChars();
   }
 
   function seen() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }

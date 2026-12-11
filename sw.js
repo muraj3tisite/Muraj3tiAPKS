@@ -9,7 +9,7 @@ var EXT = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", 
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(["./", "manifest.json", "robot.js?v=4", "musammi.js?v=30", "tilawa.js?v=10", "tilawa-engine.js?v=2", "ikhtibar.js?v=31", "mushafi.js?v=16", "harvest.js?v=3", "guide.js?v=1", "img/guide/moeen.webp", "img/guide/moeen-hand.webp", "img/guide/tibyan.webp", "img/guide/tibyan-hand.webp", "backup.js?v=2", "data/quran-text.json"].map(function (u) { return c.add(u).catch(function () {}); }));
+    return Promise.all(["./", "manifest.json", "robot.js?v=4", "musammi.js?v=30", "tilawa.js?v=10", "tilawa-engine.js?v=2", "ikhtibar.js?v=31", "mushafi.js?v=17", "harvest.js?v=4", "guide.js?v=2", "img/guide/moeen.webp", "img/guide/moeen-hand.webp", "img/guide/tibyan.webp", "img/guide/tibyan-hand.webp", "backup.js?v=2", "data/quran-text.json"].map(function (u) { return c.add(u).catch(function () {}); }));
   }));
 });
 
