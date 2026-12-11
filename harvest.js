@@ -415,6 +415,7 @@
       if (pend === k) h += confirmHTML(c, k);
     });
     if (c.hv) { var pc = pastCur(c, c.hv.plan); if (pc.n > 0 && chosenIdx(c) > pc.sg.first) h += '<button type="button" style="width:100%;margin:0 0 10px" data-hvgo="cur:start">' + H("أريد تسجيل أيام قرأتها قبل اختيار الخطة", "I want to mark days I read before choosing the plan") + "</button>"; }
+    h += '<button type="button" style="width:100%;margin:0 0 10px" data-hvintro="1">' + H("👋 شاهد التعريف بالجديد", "👋 Watch the intro again") + "</button>";
     h += '<div class="hv-adj"><span>' + H("التاريخ الهجري مختلف عندك؟", "Hijri date different where you are?") + '</span><button type="button" data-hvadj="-1">' + H("−١ يوم", "−1 day") + '</button><button type="button" data-hvadj="1">' + H("+١ يوم", "+1 day") + "</button>" + (ADJ ? "<span>(" + (ADJ > 0 ? "+" : "") + num(ADJ) + ")</span>" : "") + "</div>" +
       '<button type="button" class="p" style="width:100%" data-hvx="1">' + H("إغلاق", "Close") + "</button>";
     b.innerHTML = h;
@@ -539,7 +540,8 @@
   G.MHarvest = {
     active: function () { return !!cur0(); },
     today: function () { var w = todayWird(cur0()); return w ? { lo: w.lo, hi: w.hi, n: w.n, done: !!w.done, fin: !!w.fin } : null; },
-    complete: complete, undo: undo, showMap: showMap, open: openModal,
+    complete: complete, undo: undo, showMap: showMap, open: openModal, close: closeModal,
+    preview: function () { var c = cur0(); if (!c) return null; return ["m3", "m2", "m1"].map(function (k) { var i = planInfo(c, k); return { k: k, title: PT[k][0], icon: PT[k][1], per: i.per }; }); },
     _t: { hij: hij, tabular: tabular, season: season, segsOf: segsOf, todayWird: todayWird, monthStats: monthStats, cur0: cur0, scene: scene, mapHTML: mapHTML, pick: pick, view: function (v) { view = v; } }
   };
   if (!init()) D.addEventListener("DOMContentLoaded", init);
