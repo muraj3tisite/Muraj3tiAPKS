@@ -11,11 +11,11 @@
   var $ = function (i) { return document.getElementById(i); };
   /* القرّاء: kind=ea ملفات آية آية SSSAAA.mp3 (everyayah.com). kind=sura ملف لكل سورة، وتُقصّ الآية منه بجدول توقيت tm = {"السورة":[بداية آية١، بداية آية٢، …، نهاية الأخيرة]} بالثواني */
   var RECS = [
-    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.webp?v=2" },
-    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp?v=2" },
-    { id: "luhaidan", name: "محمد اللحيدان", sub: "حفص عن عاصم", ini: "م", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/luhaidan.json", img: "img/reciters/luhaidan.webp?v=2" },
-    { id: "haitham", name: "هيثم الدخين", sub: "حفص عن عاصم", ini: "ه", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/haitham-dukhain/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/haitham.json", img: "img/reciters/haitham.webp?v=2" },
-    { id: "husary", name: "محمود خليل الحصري", sub: "مرتّل · حفص عن عاصم", ini: "ح", kind: "sura", url: function (s) { return "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree_iza3a/" + pad3(s) + ".mp3"; }, tm: "data/timings/husary.json", img: "img/reciters/husary.webp?v=2" }
+    { id: "minshawi", name: "محمد صديق المنشاوي", sub: "مرتّل", ini: "م", kind: "ea", base: "https://everyayah.com/data/Minshawy_Murattal_128kbps/", img: "img/reciters/minshawi.webp?v=3" },
+    { id: "salman", name: "سلمان عبيد المطيري", sub: "حفص عن عاصم", ini: "س", kind: "sura", url: function (s) { return "https://media.way2quran.com/salman-obaid-al-mutairi/hafs-an-asim/" + pad3(s) + ".mp3"; }, tm: "data/timings/salman.json", img: "img/reciters/salman.webp?v=3" },
+    { id: "luhaidan", name: "محمد اللحيدان", sub: "حفص عن عاصم", ini: "م", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/luhaidan.json", img: "img/reciters/luhaidan.webp?v=3" },
+    { id: "haitham", name: "هيثم الدخين", sub: "حفص عن عاصم", ini: "ه", kind: "sura", url: function (s) { return "https://cdn.mp3quran.net/audio/haitham-dukhain/r1/" + pad3(s) + ".mp3"; }, tm: "data/timings/haitham.json", img: "img/reciters/haitham.webp?v=3" },
+    { id: "husary", name: "محمود خليل الحصري", sub: "مرتّل · حفص عن عاصم", ini: "ح", kind: "sura", url: function (s) { return "https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree_iza3a/" + pad3(s) + ".mp3"; }, tm: "data/timings/husary.json", img: "img/reciters/husary.webp?v=3" }
   ];
   function recOf(id) { for (var i = 0; i < RECS.length; i++) if (RECS[i].id === id) return RECS[i]; return RECS[0]; }
   function rec() { return recOf(CFG.r); }
@@ -369,6 +369,30 @@
     "#t-test .ik-opening .ik-g2y{animation:ikG2Ry 1.3s .25s ease-out forwards}@keyframes ikG2Ry{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}30%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(50deg)}}" +
     "#t-test .ik-g2.ik-opening .ik-gc span{width:11px;height:11px;border-radius:0;top:-5px;left:-5px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}" +
     "#t-test .ik-g2.ik-gifted.ik-opening .ik-ph,#t-test .ik-g2.ik-gifted.ik-opening .ik-rn{animation:ikG2Rv .95s .72s cubic-bezier(.2,.8,.2,1) both}@keyframes ikG2Rv{0%{opacity:0;clip-path:circle(0 at 50% 44%);filter:brightness(2.2) blur(4px)}100%{opacity:1;clip-path:circle(150% at 50% 44%);filter:none}}" +
+    /* ===== غلاف هدية الحصري: صندوق مخملي بغطاء يُفتح على مفصّل، وقفل ذهبي نجمي، وأشعة تخرج ثم تصعد البطاقة ===== */
+    "#t-test .ik-g3w{perspective:640px}" +
+    "#t-test .ik-g3b{position:absolute;left:0;right:0;top:27%;bottom:0;z-index:1;overflow:hidden;border-radius:3px 3px 16px 16px;background:linear-gradient(90deg,transparent 40.5%,#c58f26 40.5%,#ffe9a8 44%,#f5b83d 50%,#ffe9a8 56%,#c58f26 59.5%,transparent 59.5%),radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 55%),repeating-linear-gradient(45deg,transparent 0 11px,rgba(245,184,61,.24) 11px 12px),repeating-linear-gradient(-45deg,transparent 0 11px,rgba(245,184,61,.24) 11px 12px),linear-gradient(165deg,#7a3db3,#451a74 55%,#2b0f4d);box-shadow:inset 0 0 18px rgba(0,0,0,.5)}" +
+    "#t-test .ik-g3b::after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%);transform:translateX(-120%);animation:ikGSw 3.6s ease-in-out infinite}" +
+    "#t-test .ik-g3l{position:absolute;left:0;right:0;top:0;height:31%;z-index:3;transform-origin:50% 0;overflow:hidden;border-radius:68px 68px 3px 3px;background:linear-gradient(90deg,transparent 40.5%,#c58f26 40.5%,#ffe9a8 44%,#f5b83d 50%,#ffe9a8 56%,#c58f26 59.5%,transparent 59.5%),radial-gradient(circle at 50% 0,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(45deg,transparent 0 11px,rgba(245,184,61,.26) 11px 12px),repeating-linear-gradient(-45deg,transparent 0 11px,rgba(245,184,61,.26) 11px 12px),linear-gradient(160deg,#9055cc,#5a2688 70%);box-shadow:0 6px 9px -2px rgba(0,0,0,.6)}" +
+    "#t-test .ik-g3l::after{content:'';position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(180deg,#ffe9a8,#c58f26 55%,#8a5d12)}" +
+    "#t-test .ik-g3k{position:absolute;left:50%;top:31%;width:min(72px,54%);transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));animation:ikG3Fl 2.6s ease-in-out infinite}" +
+    "@keyframes ikG3Fl{50%{transform:translate(-50%,-52%) scale(1.07) rotate(-3deg)}}" +
+    "#t-test .ik-g3k svg{display:block;width:100%;height:auto}" +
+    "#t-test .ik-g3y{position:absolute;left:50%;top:30%;width:210%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;opacity:0;z-index:0;background:repeating-conic-gradient(rgba(255,232,160,.8) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}" +
+    "#t-test .ik-g3f{position:absolute;inset:0;border-radius:inherit;z-index:4;opacity:0;background:radial-gradient(circle at 50% 30%,rgba(255,244,200,.98),rgba(245,184,61,.5) 42%,transparent 72%)}" +
+    "#t-test .ik-g3 .ik-gt{color:#2a0b45;background:linear-gradient(#fff1bd,#f5b83d);border:1px solid rgba(122,82,15,.5)}" +
+    "#t-test .ik-g3.ik-gifted{animation:ikG3Bob 3.1s ease-in-out infinite}@keyframes ikG3Bob{50%{transform:translateY(-3px) rotate(-.6deg)}}" +
+    "#t-test .ik-g3.ik-gifted.ik-nudge{animation:ikG3Nd .6s ease-in-out}@keyframes ikG3Nd{0%,100%{transform:none}25%{transform:translateY(-6px) rotate(-2deg)}50%{transform:translateY(0) rotate(2deg)}75%{transform:translateY(-2px) rotate(-1deg)}}" +
+    "#t-test .ik-g3.ik-gifted.ik-opening{animation:ikG3Pop 1.5s .3s ease-out both}@keyframes ikG3Pop{0%{transform:none}40%{transform:scale(1.06);box-shadow:0 0 0 3px rgba(190,140,255,.7),0 0 38px rgba(245,184,61,.7)}100%{transform:none}}" +
+    "#t-test .ik-opening .ik-g3k{animation:ikG3K .55s cubic-bezier(.5,-.3,.6,1) forwards}@keyframes ikG3K{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.25) rotate(-12deg)}100%{transform:translate(-50%,-50%) scale(.2) rotate(120deg);opacity:0}}" +
+    "#t-test .ik-opening .ik-g3l{animation:ikG3L 1.05s .18s cubic-bezier(.55,-.2,.3,1) forwards}@keyframes ikG3L{0%{transform:rotateX(0);opacity:1}55%{transform:rotateX(-112deg);opacity:1}100%{transform:rotateX(-128deg) translateY(-10%);opacity:0}}" +
+    "#t-test .ik-opening .ik-g3b{animation:ikG3B .85s .5s cubic-bezier(.6,0,.9,.5) forwards}@keyframes ikG3B{0%{transform:none;opacity:1}100%{transform:translateY(112%);opacity:0}}" +
+    "#t-test .ik-opening .ik-g3b::after{display:none}" +
+    "#t-test .ik-opening .ik-g3f{animation:ikG3Fh .95s .25s ease-out both}@keyframes ikG3Fh{0%{opacity:0}35%{opacity:1}100%{opacity:0}}" +
+    "#t-test .ik-opening .ik-g3y{animation:ikG3Ry 1.5s .2s ease-out forwards}@keyframes ikG3Ry{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}28%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(45deg)}}" +
+    "#t-test .ik-g3.ik-gifted.ik-opening .ik-ph,#t-test .ik-g3.ik-gifted.ik-opening .ik-rn{animation:ikG3Rv 1s .62s cubic-bezier(.2,.8,.2,1) both}@keyframes ikG3Rv{0%{opacity:0;transform:translateY(26%) scale(.8);filter:brightness(2) blur(5px)}100%{opacity:1;transform:none;filter:none}}" +
+    "#t-test .ik-g3.ik-opening .ik-gc span{width:10px;height:10px;top:-5px;left:-5px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}" +
+    "@media(prefers-reduced-motion:reduce){#t-test .ik-g3.ik-gifted,#t-test .ik-g3k,#t-test .ik-g3b::after{animation:none!important}}" +
     "@media(prefers-reduced-motion:reduce){#t-test .ik-gifted,#t-test .ik-gb,#t-test .ik-gp::after,#t-test .ik-gst,#t-test .ik-gt i,#t-test .ik-g2p::after,#t-test .ik-g2h,#t-test .ik-g2s,#t-test .ik-g2o{animation:none!important}#t-test .ik-opening .ik-gw{opacity:0;transition:opacity .3s}#t-test .ik-opening .ik-ph,#t-test .ik-opening .ik-rn{animation:none!important;clip-path:none!important}}" +
     "#t-test .ik-ay.mq{font-size:inherit;line-height:normal;text-align:initial;max-height:none;overflow:visible;min-height:0;padding:0}" +
     "#t-test .ik-ay.mq.ok .mushaf-frame{border-color:var(--ok)}#t-test .ik-ay.mq.bad .mushaf-frame{border-color:#d93025}" +
@@ -416,7 +440,7 @@
     "#t-test .ik-rn i{display:block;font-style:normal;font-size:12px;font-weight:500;color:#c5d0e6}" +
     "#t-test .ik-rc[aria-pressed=true] .ik-rn::before{content:'✦ ';font-size:12px}";
   /* ===== هدية بطاقة محمد اللحيدان: تظهر مغلّفة أول مرة فقط، وتُفتح بالضغط مرتين ===== */
-  var GIFT_KEYS = { luhaidan: "ikGiftLu", haitham: "ikGiftHa" };   /* لكل قارئ مهدى مفتاح خاص، فتظهر هديته مرة واحدة فقط */
+  var GIFT_KEYS = { luhaidan: "ikGiftLu", haitham: "ikGiftHa", husary: "ikGiftHu" };   /* لكل قارئ مهدى مفتاح خاص، فتظهر هديته مرة واحدة فقط */
   function giftOn(r) {
     var k = GIFT_KEYS[r.id];
     if (!k || CFG.r === r.id) return false;
@@ -432,8 +456,17 @@
       '<b class="ik-g2y"></b><i class="ik-g2o"></i><i class="ik-g2o"></i><i class="ik-g2o"></i><i class="ik-g2o"></i><span class="ik-g2h"></span><span class="ik-g2s">' + seal + '</span><span class="ik-g2r"></span>' +
       '<span class="ik-gt">اضغط مرتين <i>👆</i></span><span class="ik-gc"></span></span>';
   }
+  function giftHTML3() {
+    var clasp = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ikg3a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f5b83d"/><stop offset="1" stop-color="#a8741a"/></radialGradient><radialGradient id="ikg3g" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffd9f6"/><stop offset=".5" stop-color="#b54be0"/><stop offset="1" stop-color="#4a1470"/></radialGradient></defs>' +
+      '<g fill="url(#ikg3a)" stroke="#7a520f" stroke-width="1.6" stroke-linejoin="round"><rect x="17" y="17" width="66" height="66" rx="5"/><rect x="17" y="17" width="66" height="66" rx="5" transform="rotate(45 50 50)"/></g>' +
+      '<circle cx="50" cy="50" r="20" fill="#3a1360" stroke="#7a520f" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="url(#ikg3g)" stroke="#fff3c4" stroke-width="1.2"/><path d="M41 43 A11 11 0 0 1 49 38" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    return '<span class="ik-gw ik-g3w" aria-hidden="true"><span class="ik-g3y"></span><span class="ik-g3b"></span><span class="ik-g3l"></span><span class="ik-g3f"></span>' +
+      '<i class="ik-g2o"></i><i class="ik-g2o"></i><i class="ik-g2o"></i><i class="ik-g2o"></i><span class="ik-g3k">' + clasp + '</span>' +
+      '<span class="ik-gt">اضغط مرتين <i>👆</i></span><span class="ik-gc"></span></span>';
+  }
   function giftHTML(r) {
     if (r && r.id === "haitham") return giftHTML2();
+    if (r && r.id === "husary") return giftHTML3();
     var bow = '<svg viewBox="0 0 100 72" aria-hidden="true"><defs><linearGradient id="ikgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1bd"/><stop offset=".5" stop-color="#f5b83d"/><stop offset="1" stop-color="#b8821e"/></linearGradient></defs>' +
       '<path d="M46 46 L28 70 L41 64 L49 72 L53 48Z" fill="url(#ikgG)" stroke="#8a5d12" stroke-width="1.1"/><path d="M54 46 L72 70 L59 64 L51 72 L47 48Z" fill="url(#ikgG)" stroke="#8a5d12" stroke-width="1.1"/>' +
       '<path d="M50 40 C30 6 3 8 5 31 C7 53 34 49 50 40Z" fill="url(#ikgG)" stroke="#8a5d12" stroke-width="1.2"/><path d="M50 40 C70 6 97 8 95 31 C93 53 66 49 50 40Z" fill="url(#ikgG)" stroke="#8a5d12" stroke-width="1.2"/>' +
@@ -447,8 +480,9 @@
     if (b.classList.contains("ik-opening")) return;
     var gw = b.querySelector(".ik-gw"), gc = gw && gw.querySelector(".ik-gc"), i, a, d, sp, cols = ["#f5b83d", "#ffe9a8", "#d93a52", "#ffffff", "#5b8dee"],
         calm = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-    var two = b.dataset.r === "haitham";
+    var two = b.dataset.r === "haitham", three = b.dataset.r === "husary";
     if (two) cols = ["#f5b83d", "#ffe9a8", "#5ddcb9", "#ffffff", "#2bb08e"];
+    if (three) cols = ["#f5b83d", "#ffe9a8", "#b58cff", "#ffffff", "#7a3db3"];
     try { localStorage.setItem(GIFT_KEYS[b.dataset.r] || "ikGiftLu", "1"); } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([16, 50, 26]); } catch (e) {}
     if (gc && !calm) for (i = 0; i < (two ? 28 : 30); i++) {
@@ -458,7 +492,7 @@
       gc.appendChild(sp);
     }
     b.classList.add("ik-opening"); b.removeAttribute("aria-label");
-    setTimeout(function () { b.classList.remove("ik-gifted", "ik-opening", "ik-nudge"); if (gw && gw.parentNode) gw.parentNode.removeChild(gw); }, calm ? 380 : (two ? 2400 : 2000));
+    setTimeout(function () { b.classList.remove("ik-gifted", "ik-opening", "ik-nudge"); if (gw && gw.parentNode) gw.parentNode.removeChild(gw); }, calm ? 380 : (three ? 2700 : two ? 2400 : 2000));
   }
   function giftTap(b, e) {
     var now = Date.now();
@@ -630,7 +664,7 @@
       (msg ? '<p class="warn" role="alert">' + esc(msg) + "</p>" : "") +
       '<label>القارئ</label><div class="ik-rcs" id="ikR">' + RECS.map(function (r) {
         var g = giftOn(r);
-        return '<button type="button" class="ik-rc' + (g ? " ik-gifted" + (r.id === "haitham" ? " ik-g2" : "") : "") + '" data-r="' + r.id + '" aria-pressed="' + (CFG.r === r.id) + '"' + (g ? ' aria-label="هدية: اضغط مرتين لفتح بطاقة ' + esc(r.name) + '"' : "") + '><span class="ik-ph"><b>' + r.ini + '</b>' + (r.img ? '<img src="' + r.img + '" alt="" decoding="async" draggable="false">' : "") + '</span><span class="ik-rn">' + esc(r.name) + "<i>" + esc(r.sub) + "</i></span>" + (g ? giftHTML(r) : "") + "</button>";
+        return '<button type="button" class="ik-rc' + (g ? " ik-gifted" + (r.id === "haitham" ? " ik-g2" : r.id === "husary" ? " ik-g3" : "") : "") + '" data-r="' + r.id + '" aria-pressed="' + (CFG.r === r.id) + '"' + (g ? ' aria-label="هدية: اضغط مرتين لفتح بطاقة ' + esc(r.name) + '"' : "") + '><span class="ik-ph"><b>' + r.ini + '</b>' + (r.img ? '<img src="' + r.img + '" alt="" decoding="async" draggable="false">' : "") + '</span><span class="ik-rn">' + esc(r.name) + "<i>" + esc(r.sub) + "</i></span>" + (g ? giftHTML(r) : "") + "</button>";
       }).join("") + "</div>" +
       (D ? '<div id="ikScBox">' + scopeHTML() + '</div><p id="ikSum" role="status"></p>' : "") +
       '<label>عدد الاختبارات</label><div class="seg" id="ikN">' + seg1 + "</div>" +
