@@ -127,6 +127,39 @@
     dl = sg.last - ti + 1; n = Math.min(PAGES - prog, Math.ceil((PAGES - prog) / dl));
     return { done: false, lo: prog + 1, hi: prog + n, n: n, k: sg.k, dl: dl, seg: sg, prog: prog };
   }
+  /* الأيام الماضية التي يستطيع تسجيلها: من بداية مقطع الختمة حتى أمس */
+  function pastDays(c) {
+    var out = {};
+    if (!c || !c.hv) return out;
+    segsNow(c).forEach(function (sg) { if (sg.skip) return; for (var i = sg.es; i <= Math.min(sg.last, c.S.ti - 1); i++) out[c.S.days[i].k] = sg; });
+    return out;
+  }
+  function pastOpen(c) {
+    var p = pastDays(c), n = 0;
+    Object.keys(p).forEach(function (k) { var r = c.hv.done[k]; if (!(r && r.e === c.hv.e)) n++; });
+    return n;
+  }
+  function pastCur(c, pk) {   /* مقطع اليوم في خطة ما، وعدد أيامه الماضية */
+    var sg = null; segsOf(c.S, pk, 0).forEach(function (x) { if (!x.skip && c.S.ti >= x.first && c.S.ti <= x.last) sg = x; });
+    return { sg: sg, n: sg ? c.S.ti - sg.first : 0 };
+  }
+  function markDay(key) {
+    var c = cur0(), pd = pastDays(c), sg = pd[key], day = null, r, prog, dl, n, msg;
+    if (!c || !c.hv || !sg) return;
+    c.S.days.forEach(function (x) { if (x.k === key) day = x; });
+    r = c.hv.done[key];
+    if (r && r.e === c.hv.e) {
+      delete c.hv.done[key]; c.hv.prog[r.k] = Math.max(0, (c.hv.prog[r.k] || 0) - r.n); saveHV();
+      msg = H("أُلغي تسجيل يوم ", "Un-marked day ") + num(day.dm) + " " + MN[day.m];
+    } else {
+      prog = c.hv.prog[sg.k] || 0;
+      if (prog >= PAGES) { toast(H("ختمتك لهذه المرحلة مكتملة بالفعل 🎉", "Your khatma for this stage is already complete 🎉")); return; }
+      dl = sg.last - day.i + 1; n = Math.min(PAGES - prog, Math.ceil((PAGES - prog) / dl));
+      c.hv.done[key] = { a: prog + 1, b: prog + n, n: n, k: sg.k, m: day.m, e: c.hv.e }; c.hv.prog[sg.k] = prog + n; saveHV();
+      msg = H("ما شاء الله! سُجّل يوم ", "MashaAllah! Day ") + num(day.dm) + " " + MN[day.m] + H(" — ", " — ") + AP(n);
+    }
+    refresh(); toast(msg + H(" ✓", " ✓"));
+  }
   function monthStats(c) {
     var out = [0, 1, 2].map(function (m) { return { m: m, need: 0, got: 0, f: 0, seg: null, skip: true, st: "" }; });
     if (c.hv) {
@@ -176,7 +209,7 @@
     ".hv-sc{display:block;width:100%;max-width:440px;margin:0 auto;border-radius:14px;overflow:hidden}.hv-sky{fill:var(--acc2)}.hv-skyc{fill:var(--acc2)}",
     ".hv-pth{height:26px;margin:-6px 0 8px;display:flex;justify-content:center}.hv-pth i{width:0;border-inline-start:5px dotted var(--line)}",
     ".hv-dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0 2px;direction:rtl}.hv-dots i{width:24px;height:24px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);color:var(--mut)}",
-    ".hv-dots i.d{background:var(--ok);border:2px solid var(--ok);color:#fff}.hv-dots i.t{border:2px solid var(--acc);color:var(--acc)}.hv-dots i.m{background:var(--line);border:2px solid var(--line)}.hv-dots i.s{opacity:.35}",
+    ".hv-dots i.d{background:var(--ok);border:2px solid var(--ok);color:#fff}.hv-dots i.t{border:2px solid var(--acc);color:var(--acc)}.hv-dots i.m{background:var(--line);border:2px solid var(--line)}.hv-dots i.s{opacity:.35}.hv-dots i.tap{cursor:pointer;box-shadow:0 0 0 2px var(--acc);border-style:solid}.hv-dots i.tap.m{background:var(--bg)}",
     ".hv-msg{margin-top:6px;text-align:center}",
     "@keyframes hvdr{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(22px);opacity:0}}.hvdrop{animation:hvdr 1.1s ease-in infinite}.hvdrop:nth-child(2){animation-delay:.3s}.hvdrop:nth-child(3){animation-delay:.6s}",
     "@keyframes hvsw{50%{transform:rotate(3deg)}}.hvsw{transform-box:fill-box;transform-origin:50% 100%;animation:hvsw 2.4s ease-in-out infinite}",
@@ -187,6 +220,33 @@
   function css() { if ($("hvCss")) return; var s = D.createElement("style"); s.id = "hvCss"; s.textContent = CSS; D.head.appendChild(s); }
 
   /* ===== مشهد كل شهر (زرع / سقي / حصاد) ===== */
+  var RM = false;
+  try { RM = !!(G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+  function anT(type, vals, dur) { return RM ? "" : '<animateTransform attributeName="transform" type="' + type + '" values="' + vals + '" dur="' + dur + 's" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>'; }
+  function arm(d0, d1, dur, col) {
+    return '<path d="' + d0 + '" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none">' + (RM ? "" : '<animate attributeName="d" values="' + d0 + ";" + d1 + ";" + d0 + '" dur="' + dur + 's" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>') + "</path>";
+  }
+  /* شخصية تتحرك: تزرع (تحفر وتنثر البذور) أو تسقي (تميل الإبريق) أو تحصد (تُلوّح بالمنجل) أو تفرح (تقفز وتلوّح) */
+  function kid(k, act) {
+    var g = k === "girl", col = g ? "#c4b5fd" : "#f2c9a0", happy = act === "happy",
+      base = G.chr(k, happy ? "cheer" : "idle").replace(/<path d="M38 78L(?:28 108|22 48)"[^>]*\/>/, "").replace(/<path d="M82 78L(?:92 108|98 48)"[^>]*\/>/, ""), s, d;
+    if (act === "plant") {
+      d = 1.4;
+      s = arm("M38 78L28 108", "M38 78L34 92", d, col) + '<g>' + anT("translate", "0 0;6 -14;0 0", d) + '<path d="M14 106h22l-3 22H17z" fill="#c2410c"/><circle cx="21" cy="112" r="2" fill="#fde68a"/><circle cx="29" cy="117" r="2" fill="#fde68a"/></g>' +
+        arm("M82 78L96 106", "M82 78L96 90", d, col) + "<g>" + anT("translate", "0 0;0 -16;0 0", d) + PRP.plant + "</g>";
+    } else if (act === "water") {
+      d = 2;
+      s = arm("M38 78L28 108", "M38 78L30 102", d, col) + arm("M82 78L94 106", "M82 78L98 98", d, col) + "<g>" + anT("translate", "0 0;4 -8;0 0", d) + "<g>" + anT("rotate", "0 100 116;20 100 116;0 100 116", d) + PRP.water + "</g></g>";
+    } else if (act === "harvest") {
+      d = 1.1;
+      s = arm("M38 78L50 104", "M38 78L46 98", d, col) + '<g><path d="M44 104l-6 -26M50 104l0 -28M56 104l6 -26" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="38" cy="76" rx="2.6" ry="5" fill="#fbbf24"/><ellipse cx="50" cy="74" rx="2.6" ry="5" fill="#fbbf24"/><ellipse cx="62" cy="76" rx="2.6" ry="5" fill="#fbbf24"/></g>' +
+        "<g>" + anT("rotate", "8 82 78;-42 82 78;8 82 78", d) + '<path d="M82 78L96 106" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/>' + PRP.harvest + "</g>";
+    } else if (happy) {
+      d = .8;
+      s = arm("M38 78L22 48", "M38 78L28 40", d, col) + arm("M82 78L98 48", "M82 78L92 40", d, col);
+    } else s = '<path d="M38 78L28 108" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M82 78L92 108" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/>';
+    return "<g>" + (act ? anT("translate", happy ? "0 0;0 -9;0 0" : "0 0;0 -2;0 0", happy ? .8 : 1.4) : "") + base + s + "</g>";
+  }
   var XS = [178, 208, 238, 268, 298], PY = 156;
   function plant0(x, gp) {   /* رجب: بذور تنبت */
     if (gp <= 0) return '<ellipse cx="' + x + '" cy="' + PY + '" rx="10" ry="3.2" fill="#5b3a1a"/><circle cx="' + (x - 3) + '" cy="' + (PY - 1) + '" r="2.2" fill="#3b2410"/><circle cx="' + (x + 3) + '" cy="' + PY + '" r="2.2" fill="#3b2410"/>';
@@ -211,9 +271,9 @@
     return s + '<ellipse cx="' + x + '" cy="' + (PY - 52) + '" rx="3" ry="5.4" fill="#fbbf24" stroke="#d97706" stroke-width=".8"/></g>';
   }
   var PRP = {
-    plant: '<path d="M96 100L110 148" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M104 144Q114 138 122 148L115 161Q104 159 104 144Z" fill="#94a3b8" stroke="#64748b" stroke-width="1.5"/>',
+    plant: '<path d="M98 100L110 148" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M105 144Q115 138 123 148L116 161Q105 159 105 144Z" fill="#94a3b8" stroke="#64748b" stroke-width="1.5"/>',
     water: '<rect x="82" y="106" width="30" height="24" rx="6" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/><path d="M88 106Q97 88 106 106" fill="none" stroke="#0284c7" stroke-width="3"/><path d="M112 114L136 100" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round"/>',
-    harvest: '<path d="M92 108Q120 100 116 66" fill="none" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/><path d="M90 110l-3 8" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>'
+    harvest: '<path d="M96 104Q124 96 120 62" fill="none" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/><path d="M94 106l-3 8" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>'
   };
   function basket(f) {
     var s = '<g transform="translate(6,0)">', n = Math.round(f * 5), j;
@@ -231,9 +291,7 @@
     for (i = 0; i < 5; i++) { gp = m === 1 ? .35 + .65 * clamp(f * 5 - i, 0, 1) : clamp(f * 5 - i, 0, 1); s += pl(XS[i], gp); }
     if (m === 2) s += basket(f);
     if (m === 1 && done) s += canGround();
-    if (!done && !fut) props = [PRP.plant, PRP.water, PRP.harvest][m];
-    pose = done ? "cheer" : "idle";
-    s += '<g transform="translate(34,28) scale(.9)">' + G.chr(girl() ? "girl" : "boy", pose) + props + "</g>";
+    s += '<g transform="translate(34,28) scale(.9)">' + kid(k, fut ? "" : done ? "happy" : ["plant", "water", "harvest"][m]) + "</g>";
     if (m === 1 && st === "now" && !done) { i = Math.min(4, Math.floor(f * 5)); s += '<g fill="#38bdf8"><circle class="hvdrop" cx="' + (162 + i * 2) + '" cy="124" r="2.6"/><circle class="hvdrop" cx="' + (168 + i * 2) + '" cy="126" r="2.6"/><circle class="hvdrop" cx="' + (174 + i * 2) + '" cy="124" r="2.6"/></g>'; }
     if (done) s += '<text class="spk" x="40" y="46" font-size="20" fill="#fbbf24">✦</text><text class="spk" x="150" y="62" font-size="16" fill="#fbbf24">✦</text><text class="spk" x="120" y="30" font-size="13" fill="#fbbf24">✦</text>';
     s += "</g>";
@@ -251,12 +309,13 @@
     return [GN("ازرع بذورك: كل صفحة تقرؤها تنبت لك نبتة جديدة.", "ازرعي بذورك: كل صفحة تقرئينها تنبت لك نبتة جديدة.", "Plant your seeds: every page you read grows a new sprout."), GN("اسقِ زرعك بورد كل يوم، فهو الذي يُنمّيه.", "اسقي زرعك بورد كل يوم، فهو الذي يُنمّيه.", "Water your crop with a daily portion; that is what makes it grow."), GN("حان الحصاد: كل صفحة تقرؤها تقطف بها سنبلة.", "حان الحصاد: كل صفحة تقرئينها تقطفين بها سنبلة.", "Harvest time: every page you read picks a stalk.")][m];
   }
   function dotsHTML(c, m) {
-    var done = c.hv ? c.hv.done : {}, s = "";
+    var done = c.hv ? c.hv.done : {}, pd = pastDays(c), s = "", any = false;
     c.S.days.filter(function (x) { return x.m === m; }).forEach(function (x) {
-      var r = done[x.k], cl = r ? "d" : x.i === c.S.ti ? "t" : x.i < c.S.ti ? "m" : "";
-      s += '<i class="' + cl + '" title="' + x.k + '">' + (r ? "✓" : num(x.dm)) + "</i>";
+      var r = done[x.k], cl = r ? "d" : x.i === c.S.ti ? "t" : x.i < c.S.ti ? "m" : "", tap = !!pd[x.k];
+      if (tap) any = true;
+      s += "<i" + (tap ? ' role="button" tabindex="0" data-hvd="' + x.k + '" aria-label="' + (r ? H("إلغاء تسجيل اليوم ", "Un-mark day ") : H("تسجيل أنك أتممت يوم ", "Mark day as done: ")) + num(x.dm) + '"' : "") + ' class="' + cl + (tap ? " tap" : "") + '" title="' + x.k + '">' + (r ? "✓" : num(x.dm)) + "</i>";
     });
-    return '<div class="hv-dots">' + s + "</div>";
+    return '<div class="hv-dots">' + s + "</div>" + (any ? '<p class="sub" style="text-align:center;margin:2px 0 0">' + H("👆 اضغط على يوم مضى لتسجّل أنك أتممته (أو لتلغيه)", "👆 Tap a past day to mark it done (or undo)") + "</p>" : "");
   }
   function wirdBlock(c) {
     var w = todayWird(c), s = "", pr, tot;
@@ -299,7 +358,8 @@
   function entryHTML(c) {
     var m = c.S.m, h = '<div class="hv-hd"><span class="hv-ic">' + ICO[m] + "</span><div><b>" + H("اغتنم رجب وشعبان ورمضان", "Make the most of Rajab, Sha'ban & Ramadan") + "</b><small>" + QUOTE + "</small></div></div>";
     if (!c.hv) return h + '<p class="sub">' + H("اختر خطة لختم القرآن في هذه الأشهر الثلاثة، وسيحسب لك التطبيق ورد كل يوم، ويتابع زرعك وسقيك وحصادك في «خريطة الحصاد».", "Pick a plan to finish the Quran in these three months. The app works out each day's portion and tracks your planting, watering and harvest on the “Harvest map”.") + '</p><div class="row"><button class="p" data-hvo="1">🌱 ' + H("اختر خطة ختمك", "Choose your khatma plan") + "</button></div>";
-    return h + wirdBlock(c) + '<div class="row"><button data-hvo="1">' + H("خطتي الموسمية", "My seasonal plan") + '</button><button data-hvm="1">🌾 ' + H("خريطة الحصاد", "Harvest map") + "</button></div>";
+    var po = pastOpen(c);
+    return h + wirdBlock(c) + (po ? '<p class="sub" style="margin:8px 0 0">' + H("مضى عليك " + num(po) + " من الأيام لم تسجّلها بعد. إن كنت أتممتها فسجّلها.", num(po) + " past day(s) not marked yet. If you completed them, mark them.") + '</p><div class="row"><button data-hvm="1">' + H("سجّل الأيام الماضية", "Mark past days") + "</button></div>" : "") + '<div class="row"><button data-hvo="1">' + H("خطتي الموسمية", "My seasonal plan") + '</button><button data-hvm="1">🌾 ' + H("خريطة الحصاد", "Harvest map") + "</button></div>";
   }
   function upd() {
     css();
@@ -325,6 +385,17 @@
     return { segs: sgs, lines: lines, per: first || 0, sig: sgs.map(function (x) { return Math.max(x.es, ci) + "-" + x.last; }).join("|") };
   }
   var PT = { m3: [H("ختمة في كل شهر", "A khatma every month"), "🌿"], m2: [H("ختمة في أول شهرين وختمة في رمضان", "One khatma in the first two months, one in Ramadan"), "💧"], m1: [H("ختمة واحدة في الأشهر الثلاثة", "One khatma over the three months"), "🌾"] };
+  function confirmHTML(c, k) {
+    var p = pastCur(c, k), h = '<div class="hv-cf">', per, rest;
+    if (c.hv) h += '<p style="margin:0 0 8px"><b>' + H("تغيير الخطة سيبدأ حساب الورد من الصفحة ١ من جديد.", "Switching plans restarts the portion count from page 1.") + "</b></p>";
+    if (p.n > 0) {
+      per = Math.ceil(PAGES / (p.sg.last - p.sg.first + 1)); rest = Math.ceil(PAGES / (p.sg.last - c.S.ti + 1));
+      h += '<p style="margin:0 0 8px"><b>' + H("مضى " + num(p.n) + " من الأيام في " + monthsStr(p.sg.ms) + ". كيف تريد أن تبدأ؟", num(p.n) + " day(s) of " + monthsStr(p.sg.ms) + " have passed. How do you want to start?") + "</b></p>" +
+        '<button class="p" style="width:100%;margin-bottom:8px" data-hvgo="' + k + ':start">' + H("أتممتُ بعض الأيام الماضية، سأحدّدها", "I completed some past days, I'll mark them") + '<small style="display:block;font-weight:400">' + H("تضغط على كل يوم مضى في خريطة الحصاد وتكتب أنك أتممته، فيُحسب لك (ورد اليوم الكامل نحو " + AP(per) + ")", "Tap each past day on the Harvest map to mark it done (a full day is about " + AP(per) + ")") + "</small></button>" +
+        '<button style="width:100%;margin-bottom:8px" data-hvgo="' + k + ':rest">' + H("وزّع الختمة كلها على الأيام المتبقية", "Spread the whole khatma over the remaining days") + '<small style="display:block;font-weight:400">' + H("ورد كل يوم من الآن نحو " + AP(rest), "From now on about " + AP(rest) + " a day") + "</small></button>";
+    } else h += '<button class="p" style="width:100%;margin-bottom:8px" data-hvgo="' + k + ':rest">' + (c.hv ? H("نعم، غيّر الخطة", "Yes, switch") : H("اعتمد هذه الخطة", "Use this plan")) + "</button>";
+    return h + '<button style="width:100%" data-hvno="1">' + H("لا", "No") + "</button></div>";
+  }
   function fillModal() {
     var c = cur0(), m = $("hvM"), b, seen = {}, h = "", grp = {};
     if (!m || !c) return;
@@ -341,8 +412,9 @@
       var allSegs = inf.segs.length === PLANS[k].length && grp[inf.sig].length === 1, title = allSegs ? t[0] : (inf.segs.length === 1 ? H("ختمة واحدة في " + monthsStr(inf.segs[0].ms), "One khatma in " + monthsStr(inf.segs[0].ms)) : inf.segs.map(function (x) { return H("ختمة في ", "A khatma in ") + monthsStr(x.ms); }).join(H("، ثم ", ", then ")));
       h += '<button type="button" class="hv-pl" data-plan="' + k + '" aria-pressed="' + !!sel + '"><span class="t"><span>' + t[1] + "</span><b>" + title + '</b><span class="n"><b>' + num(inf.per) + "</b><small>" + H("في اليوم", "per day") + "</small></span></span><ul>" +
         inf.lines.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ul>" + (sel ? '<span class="go hv-ok">✓ ' + H("خطتك الحالية", "Your current plan") + "</span>" : '<span class="go">' + (c.hv ? H("التحوّل إلى هذه الخطة", "Switch to this plan") : H("اعتمد هذه الخطة", "Use this plan")) + "</span>") + "</button>";
-      if (pend === k) h += '<div class="hv-cf"><b>' + H("تغيير الخطة سيبدأ حساب الورد من الصفحة ١ من جديد.", "Switching plans restarts the portion count from page 1.") + '</b><div class="row"><button class="p" data-hvgo="' + k + '">' + H("نعم، غيّر الخطة", "Yes, switch") + '</button><button data-hvno="1">' + H("لا", "No") + "</button></div></div>";
+      if (pend === k) h += confirmHTML(c, k);
     });
+    if (c.hv) { var pc = pastCur(c, c.hv.plan); if (pc.n > 0 && chosenIdx(c) > pc.sg.first) h += '<button type="button" style="width:100%;margin:0 0 10px" data-hvgo="cur:start">' + H("أريد تسجيل أيام قرأتها قبل اختيار الخطة", "I want to mark days I read before choosing the plan") + "</button>"; }
     h += '<div class="hv-adj"><span>' + H("التاريخ الهجري مختلف عندك؟", "Hijri date different where you are?") + '</span><button type="button" data-hvadj="-1">' + H("−١ يوم", "−1 day") + '</button><button type="button" data-hvadj="1">' + H("+١ يوم", "+1 day") + "</button>" + (ADJ ? "<span>(" + (ADJ > 0 ? "+" : "") + num(ADJ) + ")</span>" : "") + "</div>" +
       '<button type="button" class="p" style="width:100%" data-hvx="1">' + H("إغلاق", "Close") + "</button>";
     b.innerHTML = h;
@@ -359,7 +431,7 @@
         if (!bt) return;
         if (bt.dataset.hvx) closeModal();
         else if (bt.dataset.plan) choose(bt.dataset.plan);
-        else if (bt.dataset.hvgo) { pend = ""; pick(bt.dataset.hvgo); }
+        else if (bt.dataset.hvgo) { var pr = bt.dataset.hvgo.split(":"); pend = ""; if (pr[0] === "cur") enablePast(); else pick(pr[0], pr[1]); }
         else if (bt.dataset.hvno) { pend = ""; fillModal(); }
         else if (bt.dataset.hvadj) { setAdj(ADJ + +bt.dataset.hvadj); }
       });
@@ -372,14 +444,20 @@
   function choose(pk) {
     var c = cur0(); if (!c) return;
     if (c.hv && (c.hv.plan === pk || planInfo(c, c.hv.plan).sig === planInfo(c, pk).sig)) { closeModal(); return; }
-    if (c.hv) { pend = pk; fillModal(); try { $("hvM").querySelector(".hv-cf").scrollIntoView({ block: "nearest" }); } catch (e) {} return; }
-    pick(pk);
+    if (c.hv || pastCur(c, pk).n > 0) { pend = pk; fillModal(); try { $("hvM").querySelector(".hv-cf").scrollIntoView({ block: "nearest" }); } catch (e) {} return; }
+    pick(pk, "rest");
   }
-  function pick(pk) {
+  function enablePast() {   /* خطة قائمة: السماح بتسجيل الأيام التي سبقت اختيارها */
+    var c = cur0(), p; if (!c || !c.hv) return;
+    p = pastCur(c, c.hv.plan); if (p.sg) { c.hv.cd = c.S.days[p.sg.first].k; saveHV(); }
+    closeModal(); refresh(); showMap();
+  }
+  function pick(pk, mode) {
     var c = cur0(); if (!c || !PLANS[pk]) return;
-    var old = c.hv;
-    HV = { y: c.S.y, plan: pk, e: old ? (old.e || 0) + 1 : 1, cd: dk(c.S.now), prog: {}, done: old ? old.done : {} };
+    var old = c.hv, p = pastCur(c, pk), cd = mode === "start" && p.sg ? c.S.days[p.sg.first].k : dk(c.S.now);
+    HV = { y: c.S.y, plan: pk, e: old ? (old.e || 0) + 1 : 1, cd: cd, prog: {}, done: old ? old.done : {} };
     saveHV(); closeModal(); refresh();
+    if (mode === "start" && p.n > 0) showMap();
     var w = todayWird(cur0());
     toast(H("بارك الله فيك! اعتُمدت خطتك", "Your plan is set, may Allah bless you!") + (w && !w.fin ? H(" — وردك اليوم ", " — today's portion: ") + pgTxt(w.lo, w.hi) : ""));
   }
@@ -428,6 +506,8 @@
 
   /* ===== الربط بالتطبيق ===== */
   D.addEventListener("click", function (e) {
+    var dd = e.target.closest && e.target.closest("[data-hvd]");
+    if (dd) { markDay(dd.dataset.hvd); return; }
     var b = e.target.closest && e.target.closest("button");
     if (!b) return;
     if (b.dataset.hvo) { openModal(); return; }
@@ -439,6 +519,10 @@
       else if (k === "f") { var r = complete(); if (r) toast(r.msg, r.svg); }
       else if (k === "u") undo();
     }
+  });
+  D.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if ((e.key === "Enter" || e.key === " ") && t && t.dataset && t.dataset.hvd) { e.preventDefault(); markDay(t.dataset.hvd); }
   });
   function init() {
     if (typeof G.render !== "function" || typeof G.renderMap !== "function" || typeof G.chr !== "function") return false;
