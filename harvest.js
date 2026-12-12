@@ -245,9 +245,35 @@
     var g = k === "girl", col = g ? "#c4b5fd" : "#f2c9a0", happy = act === "happy",
       base = G.chr(k, happy ? "cheer" : "idle").replace(/<path d="M38 78L(?:28 108|22 48)"[^>]*\/>/, "").replace(/<path d="M82 78L(?:92 108|98 48)"[^>]*\/>/, ""), s, d;
     if (act === "plant") {
-      d = 1.4;
-      s = arm("M38 78L28 108", "M38 78L34 92", d, col) + '<g>' + anT("translate", "0 0;6 -14;0 0", d) + '<path d="M14 106h22l-3 22H17z" fill="#c2410c"/><circle cx="21" cy="112" r="2" fill="#fde68a"/><circle cx="29" cy="117" r="2" fill="#fde68a"/></g>' +
-        arm("M82 78L96 106", "M82 78L96 90", d, col) + "<g>" + anT("translate", "0 0;0 -16;0 0", d) + PRP.plant + "</g>";
+      /* زرع واقعي: كيس بذور على الخصر، واليد اليمنى تغرف منه ثم تنثر البذور على الأرض فتتساقط في قوس وتستقر في التراب */
+      d = 2.2;
+      var SK = "#f2c9a0", SKS = "#d9a877", i, sx, sy, st, en, seeds = "", kfT = "0;.36;.5;1",
+        R = ["M82 78L66 106", "M82 78L102 98", "M82 78L113 110", "M82 78L66 106"],
+        HX = "66;103;114;66", HY = "106;99;111;106",
+        kf = function (vals) { return 'calcMode="spline" keyTimes="' + kfT + '" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" values="' + vals + '"'; };
+      s = '<path d="M38 78L47 105" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/>' +
+        /* كيس البذور مع حبّات ظاهرة وحبل */
+        '<path d="M44 107Q41 127 51 133H73Q83 127 80 107Z" fill="#b8895a" stroke="#7a5230" stroke-width="2"/><path d="M42 107Q62 100 82 107Q62 114 42 107Z" fill="#8a5a2b" stroke="#7a5230" stroke-width="1.5"/>' +
+        '<g fill="#fbbf24" stroke="#b45309" stroke-width=".6"><ellipse cx="52" cy="106" rx="2.4" ry="1.6"/><ellipse cx="58" cy="104.5" rx="2.4" ry="1.6"/><ellipse cx="64" cy="105.5" rx="2.4" ry="1.6"/><ellipse cx="70" cy="104.5" rx="2.4" ry="1.6"/><ellipse cx="75" cy="106.5" rx="2.4" ry="1.6"/><ellipse cx="61" cy="107.5" rx="2.4" ry="1.6"/></g>' +
+        '<path d="M44 112Q62 118 80 112" stroke="#5b3a1a" stroke-width="1.8" fill="none"/><path d="M62 116l-3 9M62 116l3 9" stroke="#5b3a1a" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="48" cy="106" r="5.2" fill="' + SK + '" stroke="' + SKS + '" stroke-width="1"/>' +
+        /* التراب المحفور الذي تسقط عليه البذور */
+        '<ellipse cx="152" cy="140" rx="22" ry="3.6" fill="#5b3a1a" opacity=".55"/>';
+      if (RM) {
+        s += '<path d="M82 78L113 110" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="114" cy="111" r="5.2" fill="' + SK + '" stroke="' + SKS + '" stroke-width="1"/>';
+        for (i = 0; i < 5; i++) s += '<ellipse cx="' + (132 + i * 7) + '" cy="' + (124 + i * 3) + '" rx="2.3" ry="1.6" fill="#fbbf24" stroke="#b45309" stroke-width=".6"/>';
+      } else {
+        s += '<path d="' + R[0] + '" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"><animate attributeName="d" dur="' + d + 's" repeatCount="indefinite" ' + kf(R.join(";")) + '/></path>' +
+          '<circle r="5.2" fill="' + SK + '" stroke="' + SKS + '" stroke-width="1" cx="66" cy="106"><animate attributeName="cx" dur="' + d + 's" repeatCount="indefinite" ' + kf(HX) + '/><animate attributeName="cy" dur="' + d + 's" repeatCount="indefinite" ' + kf(HY) + '/></circle>';
+        for (i = 0; i < 5; i++) {
+          st = (0.5 + i * 0.022).toFixed(3); en = (0.9 + i * 0.012).toFixed(3);
+          sx = 138 + i * 6.5; sy = 136 + (i % 3) * 2.2;
+          seeds += '<ellipse rx="2.3" ry="1.6" fill="#fbbf24" stroke="#b45309" stroke-width=".6" opacity="0">' +
+            '<animateMotion dur="' + d + 's" repeatCount="indefinite" path="M114 112Q' + (124 + i * 4) + " " + (88 - i * 2) + " " + sx + " " + sy + '" keyTimes="0;' + st + ";" + en + ';1" keyPoints="0;0;1;1" calcMode="linear"/>' +
+            '<animate attributeName="opacity" dur="' + d + 's" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;' + st + ";" + (+st + 0.01).toFixed(3) + ";" + en + ';1"/></ellipse>';
+        }
+        s += seeds;
+      }
     } else if (act === "water") {
       d = 2;
       s = arm("M38 78L28 108", "M38 78L30 102", d, col) + arm("M82 78L94 106", "M82 78L98 98", d, col) + "<g>" + anT("translate", "0 0;4 -8;0 0", d) + "<g>" + anT("rotate", "0 100 116;20 100 116;0 100 116", d) + PRP.water + "</g></g>";
@@ -259,7 +285,7 @@
       d = .8;
       s = arm("M38 78L22 48", "M38 78L28 40", d, col) + arm("M82 78L98 48", "M82 78L92 40", d, col);
     } else s = '<path d="M38 78L28 108" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M82 78L92 108" stroke="' + col + '" stroke-width="10" stroke-linecap="round" fill="none"/>';
-    return "<g>" + (act ? anT("translate", happy ? "0 0;0 -9;0 0" : "0 0;0 -2;0 0", happy ? .8 : 1.4) : "") + base + s + "</g>";
+    return "<g>" + (act ? anT("translate", happy ? "0 0;0 -9;0 0" : "0 0;0 -2;0 0", happy ? .8 : 1.4) : "") + (act === "plant" ? "<g>" + anT("rotate", "0 60 150;4 60 150;0 60 150", 2.2) + base + s + "</g>" : base + s) + "</g>";
   }
   var XS = [178, 208, 238, 268, 298], PY = 156;
   function plant0(x, gp) {   /* رجب: بذور تنبت */
