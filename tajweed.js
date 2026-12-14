@@ -277,7 +277,7 @@
     }
     function failMsg(e) {
       var n = (e && e.name) || "";
-      if (e && e.engine) return navigator.onLine === false ? "تعذّر تحميل محرك التسميع لأنك غير متصل بالإنترنت. اتصل ثم أعد المحاولة." : "تعذّر تحميل محرك التسميع الذكي. تأكد من الإنترنت ثم أعد المحاولة، أو أعد تنزيله من الإعدادات ← محرك التسميع الذكي.";
+      if (e && e.engine) return "<small style='display:block;direction:ltr;text-align:left;opacity:.8;margin-bottom:6px'>" + esc(String(e.message || "").slice(0, 160)) + "</small>" + (navigator.onLine === false ? "تعذّر تحميل محرك التسميع لأنك غير متصل بالإنترنت. اتصل ثم أعد المحاولة." : "تعذّر تحميل محرك التسميع الذكي. تأكد من الإنترنت ثم أعد المحاولة، أو أعد تنزيله من الإعدادات ← محرك التسميع الذكي.");
       if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return "لم يُسمح للتطبيق باستعمال الميكروفون. افتح إعدادات الهاتف ← المتصفح (أو التطبيق) ← الميكروفون، ثم اسمح به وأعد المحاولة.";
       if (n === "NotFoundError" || n === "OverconstrainedError") return "لم يُعثر على ميكروفون في هذا الجهاز.";
       if (n === "NotReadableError" || n === "AbortError") return "الميكروفون مستعمل في تطبيق آخر. أغلق التطبيقات التي تستعمله وأعد المحاولة.";
