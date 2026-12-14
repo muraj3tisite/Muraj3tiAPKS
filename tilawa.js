@@ -101,10 +101,15 @@
   G.MQText = { get: function () { return QT || (QT = fetch("data/quran-text.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { QT = null; throw e; })); }, warm: function () { try { G.MQText.get().catch(function () {}); } catch (e) {} } };
   (G.requestIdleCallback || function (f) { return setTimeout(f, 1800); })(function () { if (!weak()) G.MQText.warm(); }, { timeout: 4000 });
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
-  /* جهاز ضعيف: ذاكرة ≤٣ جيجا أو ≤٤ أنوية (يمكن تغييره يدويًا من الإعدادات: mtl_weak = 1 أو 0). عليه نخفّف الحمل ولا نشغّل المحرك الثقيل */
+  /* جهاز ضعيف (يمكن تغييره يدويًا من الإعدادات: mtl_weak = 1 أو 0). عليه نخفّف الحمل ولا نشغّل المحرك الثقيل */
   function weak() {
     var o = ls("mtl_weak"); if (o === "1") return true; if (o === "0") return false;
-    try { return (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || false; } catch (e) { return false; }
+    /* الكشف التلقائي متحفّظ: لا نعدّ الجهاز ضعيفًا إلا إن أبلغ المتصفح عن ذاكرة ≤٢ جيجا أو نواة/نواتين. عدد الأنوية ≤٤ كان يظلم أغلب الهواتف الحديثة (وآيفون يُبلغ ٤–٦ دائمًا) */
+    try {
+      var mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return false;
+      return !!((mem && mem <= 2) || (cores && cores <= 2));
+    } catch (e) { return false; }
   }
   function installed() { return !!inst || ls(FLAG) === "1"; }
   function usable() { return supported() && installed() && !weak(); }

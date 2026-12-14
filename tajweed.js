@@ -214,7 +214,7 @@
   function drills(p) {
     var M = G.MTilawa, why = "";
     if (!M || !M.supported()) why = "هذا الجهاز أو المتصفح لا يدعم محرك التسميع الذكي، فتمارين الميكروفون غير متاحة هنا. الدروس والاختبارات متاحة.";
-    else if (M.weak && M.weak()) why = "تم اكتشاف جهاز ضعيف، فعُطّلت تمارين الميكروفون لتخفيف الحمل. يمكنك تفعيلها من الإعدادات ← وضع الجهاز الضعيف ← «معطّل».";
+    else if (M.weak && M.weak()) why = "اكتشف التطبيق أن جهازك قد يكون ضعيفًا فعُطّلت تمارين الميكروفون. إن كان جهازك قويًا فاجعل الإعدادات ← وضع الجهاز الضعيف ← «معطّل» وستعمل التمارين.";
     else if (!M.installed()) why = "تمارين النطق تحتاج محرك التسميع الذكي (يُنزَّل مرة واحدة). فعّله من الإعدادات ← محرك التسميع الذكي.";
     p.appendChild(el("div", "tj-res w", "تمرين تجريبي: اقرأ الآية بصوت واضح وهادئ. المحرك يحكم على نطق الكلمات، وقد يخطئ أحيانًا، فإن شككت في الحكم فاسأل معلّمًا مجازًا."));
     if (why) p.appendChild(el("div", "card", esc(why)));
@@ -275,23 +275,31 @@
       else return;
       paint();
     }
+    function failMsg(e) {
+      var n = (e && e.name) || "";
+      if (e && e.engine) return navigator.onLine === false ? "تعذّر تحميل محرك التسميع لأنك غير متصل بالإنترنت. اتصل ثم أعد المحاولة." : "تعذّر تحميل محرك التسميع الذكي. تأكد من الإنترنت ثم أعد المحاولة، أو أعد تنزيله من الإعدادات ← محرك التسميع الذكي.";
+      if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return "لم يُسمح للتطبيق باستعمال الميكروفون. افتح إعدادات الهاتف ← المتصفح (أو التطبيق) ← الميكروفون، ثم اسمح به وأعد المحاولة.";
+      if (n === "NotFoundError" || n === "OverconstrainedError") return "لم يُعثر على ميكروفون في هذا الجهاز.";
+      if (n === "NotReadableError" || n === "AbortError") return "الميكروفون مستعمل في تطبيق آخر. أغلق التطبيقات التي تستعمله وأعد المحاولة.";
+      return "تعذّر تشغيل الميكروفون. أعد المحاولة، وإن تكرّر فأغلق التطبيق وافتحه من جديد.";
+    }
     try {
       mic = M.openMic();
       mic.listen(function (pcm, rate) {
         if (done || ending) return; var i, a2; for (i = 0; i < pcm.length; i += 8) { a2 = pcm[i] < 0 ? -pcm[i] : pcm[i]; if (a2 > peak) peak = a2; }
         if (ses) ses.pushAudio(pcm, rate).catch(function () {}); else if (q.length < 300) q.push([pcm, rate]);
       });
-      mic.ready.then(function () { return M.load(); }).then(function (til) {
+      mic.ready.then(function () { return M.load().catch(function (e) { var x = new Error((e && e.message) || "engine"); x.engine = true; throw x; }); }).then(function (til) {
         if (done) return;
         ses = til.startMemorization({ surah: d.s, fromAyah: d.f, toAyah: d.e }, M.policy()); ses.subscribe(onEvent);
         q.splice(0).forEach(function (c) { ses.pushAudio(c[0], c[1]).catch(function () {}); });
-      }).catch(function () { verdict(true); res.innerHTML = "تعذّر تشغيل الميكروفون أو المحرك. تأكد من إذن الميكروفون ثم أعد المحاولة."; });
+      }).catch(function (e) { verdict(true); res.innerHTML = failMsg(e); if (e && e.engine && M.check) M.check(); });
       iv = setInterval(function () {
         var el_ = Date.now() - t0;
         if (!seen && el_ > 14000) { judgeSoon(); }            /* لم نسمع شيئًا مفهومًا */
         else if (el_ > 90000) judgeSoon();                      /* حدّ أقصى */
       }, 500);
-    } catch (e) { verdict(true); res.innerHTML = "تعذّر تشغيل الميكروفون."; }
+    } catch (e) { verdict(true); res.innerHTML = failMsg(e); }
   }
 
   /* ---------- بطاقة الدخول في الصفحة الرئيسية وصفحة «الطريقة» ---------- */
