@@ -1,5 +1,5 @@
 /* غيّر رقم الإصدار عند كل تحديث تنشره: أي تغيير في هذا الملف يُظهر للمستخدمين رسالة «يتوفر تحديث» */
-var VERSION = "1.9.38";
+var VERSION = "1.9.39";
 var CACHE = "murajaati-" + VERSION;
 /* خطوط صفحات المصحف تُحفظ في مخزن دائم لا يُمسح عند تغيير الإصدار، حتى لا تُنزَّل (نحو ١٠٠ ميجا) من جديد */
 var FONTS = "mfonts-v1";
@@ -26,8 +26,17 @@ self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+/* Safari يرفض أي رد من الـ service worker فيه «إعادة توجيه» (redirected) أو رد معتم (opaque) لطلب CORS، وهذا ما كان يُفشل تحميل محرك التسميع (ort/wasm).
+   فنُعيد بناء الرد نظيفًا من محتواه قبل تسليمه للصفحة. */
+function clean(res, r) {
+  if (!res) return res;
+  if (res.type === "opaque" && r && r.mode !== "no-cors") return null;   /* رد معتم لا يصلح لطلب CORS: نتجاهله ونذهب للشبكة */
+  if (!res.redirected) return res;
+  return res.blob().then(function (b) { return new Response(b, { status: res.status, statusText: res.statusText, headers: res.headers }); });
+}
+
 function put(r, res, ext) {
-  if (res && (res.status === 200 || (ext && res.status === 0))) {
+  if (res && !res.redirected && (res.status === 200 || (ext && res.status === 0 && r.mode === "no-cors"))) {
     var cp = res.clone();
     caches.open(store(r.url)).then(function (c) { c.put(r, cp); }).catch(function () {});
   }
@@ -42,17 +51,17 @@ self.addEventListener("fetch", function (e) {
   if (!ext && r.mode === "navigate") {
     /* الصفحة: الشبكة أولًا لتصل التحديثات، والنسخة المخزّنة عند انقطاع الإنترنت */
     e.respondWith(
-      fetch(r, { cache: "no-cache" }).then(function (res) { put(r, res, false); return res; })
+      fetch(r, { cache: "no-cache" }).then(function (res) { put(r, res, false); return clean(res, r); })
         .catch(function () { return caches.match(r).then(function (m) { return m || caches.match("./"); }); })
     );
     return;
   }
   /* بقية الملفات: من الذاكرة فورًا، وتُحدَّث في الخلفية */
   e.respondWith(
-    caches.match(r).then(function (m) {
+    caches.match(r).then(function (m0) { return Promise.resolve(clean(m0, r)); }).then(function (m) {
       /* مكتبة تشغيل المحرك (ONNX) من jsdelivr بنسخة مثبّتة لا تتغيّر: من الذاكرة فورًا بلا إعادة تنزيل في كل مرة */
       if (m && u.hostname === "cdn.jsdelivr.net") return m;
-      var f = fetch(r).then(function (res) { put(r, res, ext); return res; }).catch(function () { return m; });
+      var f = fetch(r).then(function (res) { put(r, res, ext); return clean(res, r) || res; }).catch(function () { return m; });
       return m || f;
     })
   );
