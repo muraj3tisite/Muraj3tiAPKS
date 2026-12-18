@@ -113,3 +113,6 @@
   };
   apply();
 })(typeof window !== "undefined" ? window : globalThis);
+
+/* مخطط المصحف: يُحمَّل قبل بيانات الصفحات ليعترض window.QV4 (انظر mushaf-layouts.js) */
+try{if(document.readyState==="loading")document.write('<script src="mushaf-layouts.js?v=1"><\/script>')}catch(e){}
