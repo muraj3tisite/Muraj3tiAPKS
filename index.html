@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8">
+<script src="device.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -16,7 +17,7 @@
 <meta property="og:image" content="img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>مراجعتي — منظّم مراجعة حفظ القرآن</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&amp;family=Amiri:wght@700&amp;family=Amiri+Quran&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&amp;family=Amiri:wght@700&amp;family=Amiri+Quran&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#f2f5fa;--card:#fff;--ink:#0b1a33;--mut:#5a6b85;--acc:#1d5fd1;--acc2:#e3edff;--ok:#12805c;--line:#d5deec;--warn:#b45309;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -664,7 +665,11 @@ html[data-ml="loose"] .mushaf-text .qline{height:2.3em}
    <button type="button" id="tlBtn" class="p" style="width:100%;margin-top:8px">تنزيل المحرك</button>
    <button type="button" id="tlDel" style="width:100%;margin-top:8px" hidden>حذف المحرك من الجهاز</button>
    <label style="margin-top:12px">وضع الجهاز الضعيف</label><div class="seg" id="tlWk"><button type="button" class="nt" data-v="a">تلقائي</button><button type="button" class="nt" data-v="1">مفعّل</button><button type="button" class="nt" data-v="0">معطّل</button></div>
-   <p class="sub">يخفّف الحمل: يستعمل تعرّف المتصفح الأخف بدل المحرك الذكي. التلقائي يكتشف الجهاز الضعيف بنفسه.</p>
+   <p class="sub">يخفّف التطبيق: يوقف الحركات والتأثيرات، ويستعمل محرك تسميع خفيفًا مخصصًا للأجهزة الضعيفة. التلقائي يقيس قوة جهازك بنفسه. تكتمل كل التغييرات بعد إعادة فتح التطبيق.</p>
+   <p class="sub" id="devWhy"></p>
+   <div hidden><label style="margin-top:12px">متى يُستعمل المحرك الذكي على الجهاز الضعيف؟</label><div class="seg" id="tlWl"><button type="button" class="nt" data-v="o">عند انقطاع الإنترنت</button><button type="button" class="nt" data-v="1">دائمًا</button></div>
+   <p class="sub">«عند انقطاع الإنترنت» أسرع وأخف (يستعمل تعرّف المتصفح مع الإنترنت)، و«دائمًا» يعمل على جهازك كل مرة وهو أدقّ لكنه أبطأ على الجهاز الضعيف.</p></div>
+   <p class="sub" id="tlOff" hidden></p>
    <label style="margin-top:12px">حساسية التدقيق</label><div class="seg" id="tlLv"><button type="button" class="nt" data-v="1">متساهل</button><button type="button" class="nt" data-v="2">متوازن</button><button type="button" class="nt" data-v="3">صارم</button></div>
    <p class="sub">«متساهل» يمهلك وقتًا أطول لتصحّح نفسك قبل أن يُعدّ الخطأ، و«صارم» يعلّمه أسرع.</p>
   </div>
@@ -2007,12 +2012,12 @@ var iv=setInterval(function(){
 })();
 </script>
 <script src="robot.js?v=4"></script>
-<script src="musammi.js?v=30"></script>
-<script src="tilawa.js?v=13"></script>
+<script src="musammi.js?v=32"></script>
+<script src="tilawa.js?v=16"></script><script src="tilawa-lite.js?v=1"></script>
 <script src="ikhtibar.js?v=36"></script>
-<script src="mushafi.js?v=20"></script>
+<script src="mushafi.js?v=23"></script>
 <script src="harvest.js?v=9"></script>
-<script src="guide.js?v=5"></script>
+<script src="guide.js?v=6"></script>
 <script src="dawud.js?v=2"></script>
 <script src="backup.js?v=2"></script>
 </body></html>
