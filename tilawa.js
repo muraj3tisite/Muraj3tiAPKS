@@ -141,7 +141,11 @@
   /* اختار «المتصفح» حديثًا (٧ أيام): لا نكرّر الرسالة عليه، ويبقى التنزيل متاحًا من الإعدادات */
   function declined() { var t = +ls(DECL) || 0; return t > 0 && Date.now() - t < 7 * 864e5; }
   /* هل يلزم سؤال المستخدم قبل أول استعمال؟ */
-  function needs() { return supported() && !installed() && !declined() && !weak(); }
+  /* داخل تطبيق الأندرويد نعرض تنزيل المحرك المحلي (الخفيف) حتى على الجهاز «الضعيف»، وإلا لن يعمل التسميع بلا إنترنت أبدًا.
+     وكذلك إن تعطّل التعرّف الأصلي في التطبيق (G.MNatBad). نعرضه فقط ونحن متصلون ليمكن تنزيله. */
+  function isApp() { try { return !!(G.Capacitor && G.Capacitor.isNativePlatform && G.Capacitor.isNativePlatform()); } catch (e) { return false; } }
+  function offerWeak() { return (isApp() || !!G.MNatBad) && navigator.onLine !== false; }
+  function needs() { return supported() && !installed() && !declined() && (!weak() || offerWeak()); }
   function emit() { try { document.dispatchEvent(new CustomEvent("mtilawa", { detail: { state: ST.state, pct: ST.pct, err: ST.err, installed: installed(), supported: supported() } })); } catch (e) {} }
   function mark(ok) {
     ls(FLAG, ok ? "1" : null); if (ok) ls(DECL, null);
@@ -180,9 +184,15 @@
   /* في قراءة الورد (lenient): لا يُعلَّم خطأ إلا بثقة أعلى وبعد مهلة أطول تتيح للقارئ تصحيح نفسه، فتقلّ الأخطاء الكاذبة */
   function policy(len) { return len ? { confirm: { after: "delay", ms: Math.max(1500, LVMS[level()]) }, minConfidence: .78 } : { confirm: { after: "delay", ms: LVMS[level()] } }; }
   function AR(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  /* معلومات تشخيص قصيرة تُلحَق برسالة الخطأ: إصدار WebView، دعم SIMD، الخيوط الخلفية */
+  function diag() {
+    var ua = navigator.userAgent || "", cv = (ua.match(/Chrome\/(\d+)/) || [])[1] || "?", sm = 0;
+    try { sm = G.WebAssembly && G.WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])) ? 1 : 0; } catch (x) {}
+    return "wv" + cv + " simd" + sm + " worker" + (G.Worker ? 1 : 0) + " app" + (isApp() ? 1 : 0);
+  }
   function errText(e) {
     if (e === "offline" || navigator.onLine === false) return "لا يوجد اتصال بالإنترنت. اتصل ثم أعد المحاولة.";
-    return "تعذّر تنزيل المحرك. تأكد من اتصالك وأعد المحاولة.";
+    return "تعذّر تنزيل المحرك. تأكد من اتصالك وأعد المحاولة." + (e ? " [" + String(e).slice(0, 400) + "] {" + diag() + "}" : "");   /* السبب الحقيقي بين قوسين ليسهل تشخيصه */
   }
   var SIZE = "نحو ٢٥ إلى ٦٨ ميجابايت بحسب جهازك";
 
@@ -246,7 +256,7 @@
   function ensure() {
     if (!supported()) return Promise.resolve("browser");
     if (installed()) return Promise.resolve("ready");
-    if (declined() || weak()) return Promise.resolve("browser");
+    if (declined() || (weak() && !offerWeak())) return Promise.resolve("browser");
     return ask();
   }
   function prefetch() { if (inst || loading || !usable()) return; var go = function () { if (!inst && !loading) load().catch(function () {}); }; setTimeout(go, 250); }   /* تسخين المحرك المُنزَّل عند دخول شاشة تسميع فيبدأ الإصغاء فور الضغط */   /* يُستدعى عند الحاجة فقط، ولا يُنزِّل شيئًا لم يوافق عليه المستخدم */
@@ -294,7 +304,12 @@
     setUI();
   }
   /* لا تنزيل ولا تجهيز عند الفتح: فحص خفيف فقط لمخزن النموذج (هل ما زال موجودًا؟) */
-  function auto() { setTimeout(function () { check().then(wireUI, wireUI); }, 1500); setTimeout(warmRuntime, 20000); }
+  function auto() {
+    setTimeout(function () { check().then(wireUI, wireUI); }, 1500);
+    /* المحرك المحلي المُنزَّل يُجهَّز في وقت الفراغ بعد الفتح، فلا ينتظر المستخدم عند أول ضغطة (الإصغاء كان يتأخر بلا إنترنت) */
+    setTimeout(function () { try { if (usable()) prefetch(); } catch (e) {} }, 8000);
+    setTimeout(warmRuntime, 20000);
+  }
   if (document.readyState === "complete") auto(); else G.addEventListener("load", auto);
 
   /* ===== متتبّع الصفحة: يربط جلسات Tilawa بكلمات صفحة معروضة =====
