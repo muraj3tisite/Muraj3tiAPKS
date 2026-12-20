@@ -488,7 +488,7 @@
     ".mq-tk{border:1px solid var(--mq-line);border-radius:14px;padding:10px 12px;margin:0 0 10px}.mq-tk.done{opacity:.7}.mq-tkh small{display:block;opacity:.75;font-size:12.5px;line-height:1.6}.mq-tkb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mq-tkb .mq-b{flex:1;justify-content:center}",
     "body.mq-open .tjg{z-index:130}",
     /* تقريب المصحف: قرصة بإصبعين، أو نقرتان، أو Ctrl+عجلة؛ ويُتنقَّل داخل الصفحة المقرَّبة بالسحب */
-    ".mq.fillp .mq-bd{padding:0}",
+    ".mq.fillp .mq-bd{padding:0}.mq.fillp .mq-meta{display:none}",
     ".mq-bd.zm{overflow:auto;align-items:flex-start;justify-content:flex-start;-webkit-overflow-scrolling:touch}" +
     ".mq-bd.zm .mq-pg{margin:auto}" +
     ".mq.zoomed .mq-st{touch-action:pan-x pan-y}" +

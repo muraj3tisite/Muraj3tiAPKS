@@ -531,6 +531,11 @@
   var existing = false, autoTm = 0;
   function tryAuto() {
     if (ov || autoTm || !G.S) return;
+    /* التنبيه الجديد (ربيع ثم مازن) يخصّ «مصحفي»: يظهر مرة واحدة أيضًا إن كان القارئ فتح المصحف قبل أن يرى الصفحة الرئيسية */
+    if (tourSeen() && !newsSeen() && D.querySelector(".mq.on") && !D.querySelector(".mq-sh.on, .mq-sea.on")) {
+      autoTm = setTimeout(function () { autoTm = 0; if (!ov && !newsSeen() && D.querySelector(".mq.on") && !D.querySelector(".mq-sh.on, .mq-sea.on")) { try { localStorage.setItem(NKEY, "1"); } catch (e) {} run(LISTS.news, "news", true); } }, 1200);
+      return;
+    }
     var mw = $("mainWrap"), su = $("setup");
     if (!mw || mw.classList.contains("hide") || (su && !su.classList.contains("hide")) || busy()) return;
     if (!tourSeen()) {
