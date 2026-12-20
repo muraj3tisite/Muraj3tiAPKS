@@ -9,7 +9,7 @@
   function num(n) { n = String(n); return EN ? n : n.replace(/\d/g, function (d) { return AD.charAt(+d); }); }
 
   var TX = {
-    ar: { menu: "القائمة", lay: "تخطيط المصحف وترتيب الصفحات", layA: "الأساسي", layB: "مصحف المدينة ١٤٠٥هـ (١٥ سطرًا)", layNote: "يغيّر توزيع الكلمات على الأسطر وحدود بعض الصفحات. نص الآيات واحد في الاثنين.", seg1: "قرآني", seg2: "مصحفي", back: "رجوع", search: "بحث", settings: "الإعدادات", juz: "الجزء", page: "صفحة", ayah: "آية",
+    ar: { menu: "القائمة", fill: "ملء الشاشة بلا فراغات", lay: "تخطيط المصحف وترتيب الصفحات", layA: "الأساسي", layB: "مصحف المدينة ١٤٠٥هـ (١٥ سطرًا)", layNote: "يغيّر توزيع الكلمات على الأسطر وحدود بعض الصفحات. نص الآيات واحد في الاثنين.", seg1: "قرآني", seg2: "مصحفي", back: "رجوع", search: "بحث", settings: "الإعدادات", juz: "الجزء", page: "صفحة", ayah: "آية",
       title: "المصحف", zin: "تكبير", zout: "تصغير", zreset: "إعادة الحجم الأصلي", sTitle: "إعدادات المصحف", colors: "ألوان التجويد", bg: "خلفية الصفحة", paper: "ورقي", white: "أبيض", night: "ليلي", black: "أسود",
       view: "عرض الصفحة", full: "كاملة على الشاشة", scroll: "ملء العرض", info: "إظهار رأس الصفحة وتذييلها", awake: "إبقاء الشاشة مضيئة", reset: "إعادة الضبط", done: "تم",
       ph: "ابحث عن كلمة في القرآن…", res: "نتيجة", more: "عرض المزيد", none: "لا توجد نتائج", min: "اكتب حرفين على الأقل", prep: "جارٍ تجهيز البحث…",
@@ -19,7 +19,7 @@
       green: "أخضر", gold: "ذهبي", blue: "أزرق", brown: "بني", cream: "ورقي", sand: "بيج", mint: "أخضر فاتح", gray: "رمادي",
       noteQ: "قرآني: للمراجعة والحفظ والتسميع، بألوان التجويد ومهامك اليومية.", noteM: "مصحفي: للقراءة فقط، صفحة كاملة على الشاشة مع بحث وإعدادات.",
       autoTurn: "قلب الصفحة تلقائيًا عند إنهاء القراءة", turning: "ننتقل إلى الصفحة التالية…", tilReady: "المحرك جاهز. اضغط الميكروفون للبدء.", mRead: "قراءة", mStudy: "حفظ", mReview: "مراجعة", mTasmee: "تسميع", today: "مهام اليوم", guide: "دليل التجويد", goto: "الانتقال إلى", hifzPos: "موضع حفظي", rvPos: "موضع مراجعتي", lastRead: "آخر قراءة", go: "اذهب", pageNo: "رقم الصفحة", rep: "التكرار", repAdd: "+١ تكرار", repHint: "كرّر الصفحة ٩ مرات للحفظ", repDone: "اكتملت ٩ تكرارات", ayah: "آية", robotDef: "المسمّع الآلي", micHintF: "اضغطي الميكروفون وسمّعي من حفظك",  showAll: "أظهر الكل", hideAll: "أخفِ الكل", nextAya: "الآية التالية", revealPage: "اكشف", okBtn: "بلا خطأ", badBtn: "أخطأت", lastTas: "آخر تسميع", tasOk: "بلا خطأ", tasBad: "بأخطاء", mic: "ابدأ", micStop: "إيقاف", from: "ابدأ من", anyPos: "اقرأ من أي موضع في الصفحة وسأتابعك من حيث تبدأ…", micHint: "اضغط الميكروفون وسمّع من حفظك", listening: "أسمعك… ", words: "كلمة", errs: "أخطاء", stopped: "تم الإيقاف", doneOk: "أحسنت! أتممت الصفحة بلا أخطاء ✓", doneErr: "أتممت الصفحة، وعدد الأخطاء: %n", noSR: "متصفحك لا يدعم التعرّف على الصوت. جرّب Chrome، أو استخدم التسميع اليدوي.", micDenied: "لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح.", srErr: "تعذّر التعرّف على الصوت. تحقق من الإنترنت، أو نزّل محرك التسميع الذكي من «الإعدادات» ليعمل بلا إنترنت.", prepText: "جارٍ تجهيز النص…", textFail: "تعذّر تحميل نص القرآن اللازم للتسميع الآلي.", finStudy: "أنهيت حفظي", finReview: "أنهيت مراجعتي", finTasmee: "أنهيت تسميعي", wPart: "كم أنهيت؟", wRead: "قراءة", wAuto: "مع المسمّع الآلي", wTitle: "ورد اليوم", wFin: "أنهيت وردي", wUndo: "إلغاء", wDone: "سُجّل وردك اليوم", wLast: "أتممت صفحات وردك — اضغط «أنهيت وردي»", wHint: "اقرأ بصوتك وسأتابعك كلمةً كلمة", wGo: "اذهب إلى وردي", wPg: "صفحة", wOf: "من", wMap: "خريطة الحصاد", wMore: "متابعة القراءة", wSec: "وردك الموسمي", finUndo: "إلغاء", yourSec: "هذا قسمك الحالي", optional: "اختياري", recorded: "سُجّل", dayDone: "وأنهيت يومك كاملًا 🎉", noPlan: "لم تضبط موضع حفظك بعد، فلا توجد مهام لليوم.", taskRead: "اقرأ", taskReview: "راجع", taskTasmee: "سمّع", taskAuto: "آلي", kahfSet: "تذكير سورة الكهف كل جمعة", kahfT: "جمعة مباركة", kahfH: "قال ﷺ: «مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»", kahfSrc: "رواه الحاكم والبيهقي وصححه الألباني", kahfGo: "اقرأها الآن", kahfLater: "لاحقًا" },
-    en: { menu: "Menu", lay: "Mushaf layout and page order", layA: "Default", layB: "Madinah Mushaf (1405 AH), 15 lines", layNote: "Changes how words are split into lines and where some pages begin. The verse text is the same in both.", seg1: "Quran", seg2: "My Mushaf", back: "Back", search: "Search", settings: "Settings", juz: "Juz", page: "Page", ayah: "Verse",
+    en: { menu: "Menu", fill: "Fill the screen (no gaps)", lay: "Mushaf layout and page order", layA: "Default", layB: "Madinah Mushaf (1405 AH), 15 lines", layNote: "Changes how words are split into lines and where some pages begin. The verse text is the same in both.", seg1: "Quran", seg2: "My Mushaf", back: "Back", search: "Search", settings: "Settings", juz: "Juz", page: "Page", ayah: "Verse",
       title: "Mushaf", zin: "Zoom in", zout: "Zoom out", zreset: "Reset zoom", sTitle: "Mushaf settings", colors: "Tajweed colours", bg: "Page background", paper: "Paper", white: "White", night: "Night", black: "Black",
       view: "Page view", full: "Whole page", scroll: "Full width", info: "Show page header and footer", awake: "Keep screen on", reset: "Reset", done: "Done",
       ph: "Search a word in the Quran…", res: "results", more: "Show more", none: "No results", min: "Type at least two letters", prep: "Preparing search…",
@@ -365,9 +365,9 @@
   var TJD = { lazim: "#ff6b81", wajib: "#ff5a5f", jawaz: "#ff9a3c", madd2: "#e0b04a", ghunna: "#4fd47a", gray: "#a3a3a3", tafkhim: "#7da2ff", qalqala: "#5db5ff" };
   var PALIDX = { lazim: [3], wajib: [9], jawaz: [4], madd2: [5], ghunna: [6], gray: [1, 2, 15], tafkhim: [7], qalqala: [8] };
 
-  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, y: 0 };
+  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, y: 0, h: 0 };
   function loadSet() {
-    try { var r = JSON.parse(localStorage.getItem("mshf_set") || "null"); if (r) { if (r.c === 0 || r.c === 1) S.c = r.c; if (r.m === "full" || r.m === "scroll") S.m = r.m; if (r.i === 0 || r.i === 1) S.i = r.i; if (r.w === 0 || r.w === 1) S.w = r.w; if (r.k === 0 || r.k === 1) S.k = r.k; if (r.t === 0 || r.t === 1) S.t = r.t; if (r.y === 0 || r.y === 1) S.y = r.y; } } catch (e) {}
+    try { var r = JSON.parse(localStorage.getItem("mshf_set") || "null"); if (r) { if (r.c === 0 || r.c === 1) S.c = r.c; if (r.m === "full" || r.m === "scroll") S.m = r.m; if (r.i === 0 || r.i === 1) S.i = r.i; if (r.w === 0 || r.w === 1) S.w = r.w; if (r.k === 0 || r.k === 1) S.k = r.k; if (r.t === 0 || r.t === 1) S.t = r.t; if (r.y === 0 || r.y === 1) S.y = r.y; if (r.h === 0 || r.h === 1) S.h = r.h; } } catch (e) {}
     var q = layoutQV(S.y); if (q !== QV) { QV = q; X = null; AU.eng = null; }
   }
   function saveSet() { try { localStorage.setItem("mshf_set", JSON.stringify(S)); } catch (e) {} }
@@ -488,6 +488,7 @@
     ".mq-tk{border:1px solid var(--mq-line);border-radius:14px;padding:10px 12px;margin:0 0 10px}.mq-tk.done{opacity:.7}.mq-tkh small{display:block;opacity:.75;font-size:12.5px;line-height:1.6}.mq-tkb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mq-tkb .mq-b{flex:1;justify-content:center}",
     "body.mq-open .tjg{z-index:130}",
     /* تقريب المصحف: قرصة بإصبعين، أو نقرتان، أو Ctrl+عجلة؛ ويُتنقَّل داخل الصفحة المقرَّبة بالسحب */
+    ".mq.fillp .mq-bd{padding:0}",
     ".mq-bd.zm{overflow:auto;align-items:flex-start;justify-content:flex-start;-webkit-overflow-scrolling:touch}" +
     ".mq-bd.zm .mq-pg{margin:auto}" +
     ".mq.zoomed .mq-st{touch-action:pan-x pan-y}" +
@@ -575,6 +576,7 @@
       '<div class="mq-row col"><span class="mq-lb">' + T.lay + '</span><div class="mq-sg" id="mqLy"><button type="button" data-y="0">' + T.layA + '</button><button type="button" data-y="1">' + T.layB + '</button></div><small class="mq-nt">' + T.layNote + '</small></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.view + '</span><div class="mq-sg" id="mqVw"><button type="button" data-m="full">' + T.full + '</button><button type="button" data-m="scroll">' + T.scroll + '</button></div></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.info + '</span><button type="button" class="mq-sw" id="mqI" role="switch" aria-checked="true"></button></div>' +
+      '<div class="mq-row"><span class="mq-lb">' + T.fill + '</span><button type="button" class="mq-sw" id="mqH" role="switch" aria-checked="false"></button></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.awake + '</span><button type="button" class="mq-sw" id="mqW" role="switch" aria-checked="false"></button></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.autoTurn + '</span><button type="button" class="mq-sw" id="mqT" role="switch" aria-checked="true"></button></div>' +
       '<div class="mq-row"><span class="mq-lb">' + T.kahfSet + '</span><button type="button" class="mq-sw" id="mqK" role="switch" aria-checked="true"></button></div>' +
@@ -591,6 +593,7 @@
     });
     g("mqC").addEventListener("click", function () { S.c = S.c ? 0 : 1; applySet(); saveSet(); render(cur, true); });
     g("mqI").addEventListener("click", function () { S.i = S.i ? 0 : 1; applySet(); saveSet(); fit(); });
+    g("mqH").addEventListener("click", function () { S.h = S.h ? 0 : 1; applySet(); saveSet(); if (on) fit(); });
     g("mqW").addEventListener("click", function () { S.w = S.w ? 0 : 1; applySet(); saveSet(); wake(!!S.w); });
     g("mqT").addEventListener("click", function () { S.t = S.t ? 0 : 1; applySet(); saveSet(); });
     g("mqK").addEventListener("click", function () { S.k = S.k ? 0 : 1; applySet(); saveSet(); if (S.k) kahfAsk(); });
@@ -600,7 +603,7 @@
     g("mqLs2").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setPref("l", b.dataset.v); });
     g("mqLy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setLay(+b.dataset.y); });
     g("mqVw").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.m = b.dataset.m; applySet(); saveSet(); fit(); });
-    g("mqRs").addEventListener("click", function () { if (S.y) setLay(0); S.c = 1; S.m = "full"; S.i = 1; S.w = 0; S.k = 1; S.t = 1; if (G.MPREF) G.MPREF.reset(); applySet(); saveSet(); wake(false); render(cur, true); });
+    g("mqRs").addEventListener("click", function () { if (S.y) setLay(0); S.c = 1; S.m = "full"; S.i = 1; S.w = 0; S.k = 1; S.t = 1; S.h = 0; if (G.MPREF) G.MPREF.reset(); applySet(); saveSet(); wake(false); render(cur, true); });
     g("mqDn").addEventListener("click", function () { closePanels(); });
   }
   /* تبديل التخطيط: نبقى عند الكلمة نفسها التي كانت في أول الصفحة */
@@ -620,6 +623,7 @@
     g("mqC").setAttribute("aria-checked", S.c ? "true" : "false");
     g("mqI").setAttribute("aria-checked", S.i ? "true" : "false");
     g("mqW").setAttribute("aria-checked", S.w ? "true" : "false");
+    g("mqH").setAttribute("aria-checked", S.h ? "true" : "false"); ov.classList.toggle("fillp", !!S.h);
     g("mqK").setAttribute("aria-checked", S.k ? "true" : "false");
     g("mqT").setAttribute("aria-checked", S.t ? "true" : "false");
     [].forEach.call(g("mqTh").children, function (b) { b.setAttribute("aria-pressed", b.dataset.v === pf.p ? "true" : "false"); });
@@ -696,7 +700,7 @@
     if (!on || !pageEl.firstChild || !pageEl.querySelector(".mq-l")) return;
     var pf = pref(), sc = pf.s === "md" ? .86 : (pf.s === "sm" ? .72 : 1), lf = pf.l === "tight" ? .87 : (pf.l === "loose" ? 1.18 : 1);
     var z = ZM.z, trk = ov.classList.contains("tr"), scrollL = S.m === "scroll" || z > 1 || (trk && landShort());   /* في العرض أثناء التسميع: تخطيط بعرض الشاشة يُمرَّر معه */
-    var W = (bodyEl.clientWidth - 16) * sc * z, H = bodyEl.clientHeight - 6;
+    var fill = !!S.h && !scrollL, W = (bodyEl.clientWidth - (fill ? 2 : 16)) * sc * z, H = bodyEl.clientHeight - (fill ? 0 : 6);   /* ملء الشاشة: الصفحة بكامل ارتفاع الشاشة بلا فراغ فوق ولا تحت */
     if (W <= 0 || H <= 0) return;
     var rows = rowsOf(QV, cur).length, mx = 0;
     pageEl.style.width = W + "px"; pageEl.style.fontSize = "40px"; pageEl.style.height = "auto"; pageEl.style.gridTemplateRows = "";
@@ -708,8 +712,9 @@
     var fsW = 40 * W / mx, fs, rowH;
     var need = false;
     if (!scrollL) {
-      fs = Math.min(fsW, (H / rows) / 1.62, 70);
-      if (lf > 1 && cur > 2) { rowH = fs * 2.15 * lf; need = rowH * rows > H + 1; }   /* التباعد الواسع يتجاوز الشاشة فتصير الصفحة قابلة للتمرير */
+      fs = Math.min(fsW, (H / rows) / (fill ? 1.45 : 1.62), fill ? 90 : 70);
+      if (fill) { rowH = H / rows; need = false; }
+      else if (lf > 1 && cur > 2) { rowH = fs * 2.15 * lf; need = rowH * rows > H + 1; }   /* التباعد الواسع يتجاوز الشاشة فتصير الصفحة قابلة للتمرير */
       else rowH = Math.min(H / rows, fs * 2.15 * Math.min(lf, 1));
     } else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * 1.95 * lf; }
     bodyEl.classList.toggle("sc", scrollL || need); bodyEl.classList.toggle("zm", z > 1); ov.classList.toggle("zoomed", z > 1); zoomChip();
