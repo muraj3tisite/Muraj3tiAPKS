@@ -481,7 +481,7 @@ html[data-ml="loose"] .mushaf-text .qline{height:2.3em}
    <button role="tab" data-t="map" aria-selected="false">خريطتي</button>
   <button role="tab" data-t="qurani" aria-selected="false">مصحفي</button>
   <button role="tab" data-t="test" aria-selected="false">اختباري</button>
-  <button role="tab" data-t="how" aria-selected="false">الطريقة</button>
+  <button role="tab" data-t="how" aria-selected="false">صفوة الحفاظ</button>
  </nav>
 
  <section id="t-today" class="">
@@ -570,6 +570,9 @@ html[data-ml="loose"] .mushaf-text .qline{height:2.3em}
  </section>
 
  <section id="t-how" class="hide">
+ <div id="safwaRoot"></div>
+</section>
+<template id="methodTpl">
   <div class="card">
    <h2>لماذا نراجع؟</h2>
    <svg class="leak" viewBox="0 0 200 130" role="img" aria-label="دلو مثقوب يتسرب منه الماء">
@@ -596,7 +599,7 @@ html[data-ml="loose"] .mushaf-text .qline{height:2.3em}
    <div class="warn">اجعل المراجعة في وقت ثابت، ويفضّل بعد الفجر أو في صلاة الليل.</div>
    <div class="warn">اقرأ على شيخ أو مصحح من وقت لآخر، فالتطبيق ينظّم ولا يصحّح التلاوة.</div>
   </div>
- </section>
+ </template>
 </div>
 </main>
 <div id="rd" class="hide" role="dialog" aria-label="المصحف">
@@ -2015,9 +2018,10 @@ var iv=setInterval(function(){
 <script src="musammi.js?v=37"></script>
 <script src="tilawa.js?v=21"></script><script src="tilawa-lite.js?v=3"></script>
 <script src="ikhtibar.js?v=37"></script>
-<script src="mushafi.js?v=27"></script>
+<script src="mushafi.js?v=28"></script>
 <script src="harvest.js?v=9"></script>
-<script src="guide.js?v=11"></script>
+<script src="safwa.js?v=1"></script>
+<script src="guide.js?v=12"></script>
 <script src="dawud.js?v=2"></script>
 <script src="backup.js?v=2"></script>
 </body></html>

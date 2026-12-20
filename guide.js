@@ -195,9 +195,8 @@
     ];
 
     S.how = [
-      st("main", "«الطريقة» تشرح فكرة التطبيق: الحفظ بلا مراجعة كالماء في دلو مثقوب، والمراجعة تسدّ الثقوب.", "“Method” explains the idea: memorizing without review is like water in a leaky bucket, and review plugs the holes.", { sel: "#t-how .card:nth-child(1)", ctx: { tab: "how", stg: false, reader: false }, wait: 300 }),
-      st("main", "وفيها قاعدتان: أن تراجع من أول صفحة حفظتها وتتدرج، وحين يكبر المحفوظ تراجع نحو ثلاثة أجزاء يوميًا وتدور على المحفوظ دورة بعد دورة.", "It has two rules: review from the first page you memorized and build up, and once your memorization grows, review about three juz a day and cycle through it.", { sel: "#t-how .card:nth-child(2)" }),
-      st("main", "وفي الأسفل تنبيهات تعينك: لا تؤجّل المراجعة لتحفظ أكثر، وخفّف الجديد إن ضعفت المراجعة، واجعلها في وقت ثابت، واقرأ على شيخ من وقت لآخر.", "At the bottom are helpful warnings: don't postpone review to memorize more, lighten new memorization if review weakens, keep a fixed time, and recite to a teacher now and then.", { sel: "#t-how .card:nth-child(4)" })
+      st("main", "«الطريق إلى صفوة الحفاظ» حلقات قصيرة بنمط القصص من أكاديمية الصفوة، تتعلم منها كيف تُعدّ قلبك لحمل القرآن.", "“The Road to Safwat al-Huffaz” is a series of short story-style episodes from Safwa Academy on preparing your heart to carry the Quran.", { sel: "#t-how .card:nth-child(1)", ctx: { tab: "how", stg: false, reader: false }, wait: 300 }),
+      st("main", "كل حلقة مقسّمة إلى أقسام، وبعد كل قسم اختبار قصير. يُفتح القسم التالي بعد إنهاء السابق، ويمكنك المتابعة حتى لو أخطأت.", "Each episode is split into sections with a short quiz after each one. The next section opens when you finish the previous one, and you can continue even after a mistake.", { sel: "#t-how .card:nth-child(1)" })
     ];
 
     S.settings = [

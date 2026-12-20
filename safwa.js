@@ -1,0 +1,273 @@
+/* الطريق إلى صفوة الحفاظ — حلقات مقسّمة إلى أقسام بنمط القصص، وبعد كل قسم اختبار.
+   لإضافة حلقة جديدة: أضف كائنًا جديدًا إلى EPISODES (الصوت + الأقسام + الأسئلة) ولا حاجة لتعديل أي كود آخر.
+   حقوق السلسلة محفوظة لأكاديمية الصفوة. */
+(function () {
+  "use strict";
+  var D = document;
+  var LS = "safwa_v1";
+  var YT_CH = "https://www.youtube.com/@EAcademySafwa";
+
+  /* ========== بيانات الحلقات ========== */
+  /* start/end بالثواني داخل ملف الصوت. النص يُقسَّم إلى جمل تظهر تباعًا بالتناسب مع مدة القسم. */
+  var EPISODES = [{
+    id: "ep01", no: 1, title: "القلب أولًا",
+    audio: "data/safwa/ep01.mp3",
+    yt: "https://youtu.be/GA6sUFdLe2Y",
+    sections: [
+      { title: "القلب وعاء القرآن", icon: "heart", c1: "#0f3d3a", c2: "#1f7a5c", start: 0, end: 158.9,
+        text: "الحمد لله، والصلاة والسلام على رسول الله، وبعد. فهذه هي المحاضرة الأولى من سلسلة «الطريق إلى صفوة الحفاظ»، وأول خطوة في طريق الحفظ هي تهيئة القلب لحمل كلام الله. فقبل أن نسأل كيف نحفظ القرآن، نحتاج أن نسأل: أي قلب سيحمل هذا القرآن؟ قال ربنا تبارك وتعالى: {وَإِنَّهُ لَتَنزِيلُ رَبِّ الْعَالَمِينَ * نَزَلَ بِهِ الرُّوحُ الْأَمِينُ * عَلَىٰ قَلْبِكَ لِتَكُونَ مِنَ الْمُنذِرِينَ * بِلِسَانٍ عَرَبِيٍّ مُّبِينٍ}. تأملوا قول الله سبحانه: «على قلبك»، فالقرآن يخاطب القلب ويحييه ويهديه. ولهذا فإن من أعظم ما يعين صاحب القرآن في رحلة الحفظ والتثبيت العناية بطهارة القلب. فالقلب وعاء العلم والحفظ، وإذا أردت أن تضع في هذا الوعاء أشرف كلام، كلام رب العالمين سبحانه، فمن تعظيم كلام الله أن تتعاهد هذا الوعاء وتطهره. قال النبي صلى الله عليه وسلم: «إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم». وقال سهل بن عبد الله رحمه الله: «حرام على قلب أن يدخله النور وفيه شيء مما يكرهه الله عز وجل»، وأي نور أعظم من كلام الله جل وعلا؟ ومما يروى عن عثمان بن عفان رضي الله عنه: «لو طهرت قلوبكم ما شبعت من كلام ربكم». فيا أهل القرآن، تفقدوا قلوبكم، طهروها من الرياء والعجب والحسد والغل، طهروها من الشبهات والشهوات، وجاهدوها على ترك المعاصي. ومن أعظم ما ينبغي أن تطهر منه قلبك وأنت في طريق القرآن: الرياء، وإرادة المخلوقين بعملك وحفظك. فيا حامل القرآن، أخلص لله؛ فالإخلاص أساس القبول وسلّم الوصول. الإخلاص أن تقصد بعملك وجه الله، لا مدح الناس وثناءهم؛ فلا تحفظ ليقال حافظ، ولا تقرأ ليقال قارئ.",
+        quiz: [
+          { q: "على أي شيء نزل القرآن بحسب الآية التي ذكرها الشيخ؟", o: ["على عقلك", "على قلبك", "على لسانك"], a: 1, e: "قال تعالى: {نَزَلَ بِهِ الرُّوحُ الْأَمِينُ عَلَىٰ قَلْبِكَ}، فالقرآن يخاطب القلب ويحييه ويهديه." },
+          { q: "إلى ماذا ينظر الله بحسب الحديث الذي ذكره الشيخ؟", o: ["إلى صوركم وأموالكم", "إلى قلوبكم وأعمالكم", "إلى أنسابكم وألسنتكم"], a: 1, e: "«إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم»." }
+        ] },
+      { title: "الإخلاص ومحاربة الرياء", icon: "eye", c1: "#2a2250", c2: "#5a47a8", start: 158.9, end: 258,
+        text: "واسأل نفسك دائمًا: لماذا أحفظ القرآن؟ ليكن الجواب: لله رب العالمين؛ أريد رضاه، أريد القرب منه، أريد أن أهتدي بكلامه، أريد أن ألقاه وفي صدري كلامه. وقد جاء الوعيد الشديد في من قرأ القرآن ليقال عنه قارئ. ففي الحديث أن من أول من يُقضى فيهم يوم القيامة رجلًا تعلّم العلم وقرأ القرآن، ولكنه فعل ذلك ليقال عالم وقارئ، فيقال له: فقد قيل، ثم يُسحب على وجهه إلى النار، نسأل الله العافية والسلامة. فيا طالب القرآن، أنت مع كلام رب العالمين، فلا تلتفت بقلبك إلى حطام الدنيا. وكلما شعرت أن قلبك بدأ يطلب مدح الناس، فأعده إلى الله، وقل: يا رب، لك حفظت، ولك قرأت، ولك راجعت، ومنك أطلب القبول. وعلى قدر إخلاصك يكون عون الله لك. كتب سالم بن عبد الله إلى عمر بن عبد العزيز رحمه الله: «اعلم أن عون الله تعالى للعبد على قدر النية، فمن تمت نيته تم عون الله له، وإن نقصت نقص بقدره». واستكثر من النيات الصالحة وأنت تحفظ القرآن؛ احفظ طلبًا للهداية، وإصلاحًا لقلبك، وتقربًا إلى الله، فهذه والله هي التجارة التي لن تبور.",
+        quiz: [
+          { q: "ما معنى الإخلاص في الحفظ كما بيّنه الشيخ؟", o: ["أن يحفظ ليقال حافظ", "أن يقصد وجه الله لا مدح الناس", "أن يحفظ أكبر قدر ممكن"], a: 1, e: "الإخلاص أن تقصد بعملك وجه الله، لا مدح الناس وثناءهم." },
+          { q: "ماذا يفعل الحافظ إذا شعر أن قلبه يطلب مدح الناس؟", o: ["يترك الحفظ مؤقتًا", "يعيد قلبه إلى الله ويقول: لك حفظت ومنك أطلب القبول", "يكتم حفظه عن الجميع"], a: 1, e: "يعيد قلبه إلى الله ويقول: يا رب، لك حفظت، ولك قرأت، ولك راجعت، ومنك أطلب القبول." }
+        ] },
+      { title: "العُجب والافتقار إلى الله", icon: "spark", c1: "#3b2410", c2: "#b5762a", start: 258, end: 374.7,
+        text: "ثم احذر في طريق القرآن من مرض خفي قد يدخل على الإنسان بعد ما يفتح الله عليه، وهو العُجب. لا تنسب الفضل إلى نفسك؛ من الذي أعطاك هذه الذاكرة؟ من الذي أطلق لسانك بكلامه؟ من الذي يسّر لك الوقت والمعلم والمصحف؟ إنه الله سبحانه وتعالى. والله أيها الإخوة، لولا توفيق الله ما استطعت أن تحفظ حرفًا واحدًا من كتابه. ولهذا إذا فتح الله عليك فلا تقل: أنا الحافظ وأنا المتقن، بل قل: هذا من فضل ربي. وقد تتقن ثم تتلعثم في موضع يسير وسهل، وهذا وحده كافٍ أن يذكرك بضعفك وحاجتك إلى الله. يا من تريد حفظ القرآن، ارفع يديك إلى السماء، واسأل الله بقلب صادق كله ذل وافتقار لله رب العالمين: يا رب أعنّي، يا رب افتح عليّ، يا رب ثبّت القرآن في صدري، يا رب لا تكلني إلى نفسي. فمن أدمن طرق الباب يوشك أن يُفتح له. وكم رأينا ممن كان الحفظ يشق عليه، فلما صدق في اللجوء إلى الله وبذل الأسباب فتح الله عليه وأعانه. فلا تعتمد على ذكائك، ولا على قوة ذاكرتك، ولا على كثرة تكرارك؛ خذ بالأسباب، ولكن تعلّق بمسبب الأسباب سبحانه وتعالى.",
+        quiz: [
+          { q: "ما العُجب الذي حذّر منه الشيخ؟", o: ["الفرح بالقرآن", "نسبة الفضل إلى النفس", "كثرة المراجعة"], a: 1, e: "العُجب أن تنسب الفضل إلى نفسك، والفضل كله من الله الذي أعطاك الذاكرة ويسّر لك الوقت والمعلم والمصحف." },
+          { q: "ما الموقف الصحيح من الأسباب في الحفظ؟", o: ["ترك الأسباب والاعتماد على الدعاء فقط", "أخذ الأسباب مع التعلق بمسبب الأسباب", "الاعتماد على الذكاء وقوة الذاكرة"], a: 1, e: "خذ بالأسباب، ولكن تعلّق بمسبب الأسباب سبحانه وتعالى." }
+        ] },
+      { title: "الفرح بالقرآن", icon: "sun", c1: "#4a3b08", c2: "#c9a227", start: 374.7, end: 423.3,
+        text: "ومن أعمال القلوب العظيمة التي ينبغي أن تصحبك في طريق حفظ القرآن: الفرح بالقرآن. قال الله جل وعلا: {قُلْ بِفَضْلِ اللَّهِ وَبِرَحْمَتِهِ فَبِذَٰلِكَ فَلْيَفْرَحُوا هُوَ خَيْرٌ مِّمَّا يَجْمَعُونَ}. والقرآن من أعظم فضل الله ورحمته، والفرح بالقرآن من أجلّ أعمال القلوب، ومن أعظم مقامات الإيمان. ومن فرح بالقرآن فقد فرح بأعظم مفروح به، ومن فرح بغيره فقد ظلم نفسه ووضع الفرح في غير موضعه. فيا طالب القرآن، وأنت تحفظ افرح، وأنت تراجع افرح.",
+        quiz: [
+          { q: "ما الآية التي ذكرها الشيخ في الفرح بالقرآن؟", o: ["{وَإِنَّهُ لَتَنزِيلُ رَبِّ الْعَالَمِينَ}", "{قُلْ بِفَضْلِ اللَّهِ وَبِرَحْمَتِهِ فَبِذَٰلِكَ فَلْيَفْرَحُوا}", "{أَمْ خُلِقُوا مِنْ غَيْرِ شَيْءٍ}"], a: 1, e: "القرآن من أعظم فضل الله ورحمته، ولذلك يُفرح به." },
+          { q: "بماذا وصف الشيخ الفرح بالقرآن؟", o: ["من أعمال الجوارح فقط", "من أجلّ أعمال القلوب ومن مقامات الإيمان", "من آداب التلاوة فقط"], a: 1, e: "الفرح بالقرآن من أجلّ أعمال القلوب، ومن أعظم مقامات الإيمان." }
+        ] },
+      { title: "لا تنتظر صلاح قلبك لتبدأ", icon: "door", c1: "#10294a", c2: "#2f6fb0", start: 423.3, end: 549.2,
+        text: "فيا أهل القرآن، قبل أن تفتحوا المصاحف افتحوا أبواب قلوبكم؛ لا تجعلوا حظ اللسان من القرآن أعظم من حظ القلب. أعطِ قلبك نصيبه كما تعطي لسانك نصيبه؛ اقرأ بقلبك، احفظ بقلبك، راجع بقلبك. لكن انتبه؛ قد يأتيك الشيطان من نفس هذا الباب فيقول لك: أنت كثير الذنوب، قلبك ليس صافيًا، فكيف تحفظ كلام الله؟ أصلح قلبك أولًا ثم ابدأ. وهذا من التلبيس؛ لا تنتظر حتى يصبح قلبك كاملًا ثم تقترب من القرآن، لأن القرآن نفسه من أعظم ما يصلح القلب ويحييه ويطهره. أقبل على القرآن وأنت تجاهد نفسك، وتستغفر من ذنبك، وتطلب من الله أن يصلح قلبك به. وقد سمع جبير بن مطعم رضي الله عنه النبي صلى الله عليه وسلم يقرأ من سورة الطور: {أَمْ خُلِقُوا مِنْ غَيْرِ شَيْءٍ أَمْ هُمُ الْخَالِقُونَ * أَمْ خَلَقُوا السَّمَاوَاتِ وَالْأَرْضَ ۚ بَل لَّا يُوقِنُونَ * أَمْ عِندَهُمْ خَزَائِنُ رَبِّكَ أَمْ هُمُ الْمُسَيْطِرُونَ}، فقال: كاد قلبي أن يطير. وكان ذلك قبل إسلامه رضي الله عنه. فإذا كان القرآن قد بلغ من قلبه هذا المبلغ ولم يسلم بعد، فكيف بقلب مؤمن يطلب الهداية والقرب من الله؟ فلا تقل: سأصلح قلبي ثم أبدأ مع القرآن، بل قل: سأبدأ مع القرآن وأصلح قلبي بالقرآن، وأجاهد نفسي وأنا في الطريق. وإذا أردت أن يثبت القرآن في صدرك فابدأ من هنا، من قلبك؛ طهّره من الذنوب، وطهّره من الرياء، وطهّره من العُجب، وأخلصه لله سبحانه وتعالى، واملأه افتقارًا إلى الله وفرحًا بكلام الله، فالقلب أولًا. اللهم طهّر قلوبنا، وزكّ نفوسنا، واجعل قلوبنا محلًّا لأنوار كتابك، والحمد لله رب العالمين.",
+        quiz: [
+          { q: "ما حكم قول الشيطان: «أصلح قلبك أولًا ثم ابدأ مع القرآن»؟", o: ["نصيحة صحيحة يجب العمل بها", "تلبيس من الشيطان، فالقرآن نفسه يصلح القلب", "كلام لا علاقة له بالحفظ"], a: 1, e: "لا تنتظر حتى يصبح قلبك كاملًا؛ فالقرآن من أعظم ما يصلح القلب ويحييه ويطهره." },
+          { q: "ماذا قال جبير بن مطعم حين سمع النبي ﷺ يقرأ من سورة الطور؟", o: ["آمنت بالله", "كاد قلبي أن يطير", "لا أريد أن أسمع"], a: 1, e: "قال ذلك قبل إسلامه، فكيف بقلب مؤمن يطلب الهداية والقرب من الله؟" }
+        ] }
+    ]
+  }];
+
+  /* ========== أدوات ========== */
+  function el(t, c, h) { var e = D.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function verse(s) { return s.replace(/\{/g, "﴿").replace(/\}/g, "﴾"); }
+  function num(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+
+  var state = null;
+  function load() { try { state = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { state = {}; } }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
+  function done(ep, i) { return !!(state[ep.id] && state[ep.id][i] && state[ep.id][i].d); }
+  function doneCount(ep) { var n = 0; ep.sections.forEach(function (_, i) { if (done(ep, i)) n++; }); return n; }
+  function unlocked(ep, i) { return i === 0 || done(ep, i - 1); }
+
+  /* تقسيم النص إلى جمل قصيرة للعرض */
+  function chunks(text) {
+    var out = [];
+    text.split(/(?<=[.؟!])\s+/).forEach(function (s) {
+      s = s.trim(); if (!s) return;
+      if (s.length <= 130) { out.push(s); return; }
+      var parts = s.split(/(?<=[،؛:])\s+/), cur = "";
+      parts.forEach(function (p) {
+        if ((cur + " " + p).trim().length > 120 && cur) { out.push(cur.trim()); cur = p; } else cur = (cur + " " + p).trim();
+      });
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+  function timeline(sec) {
+    var cs = chunks(sec.text), tot = cs.reduce(function (a, c) { return a + c.length; }, 0), acc = 0, d = sec.end - sec.start;
+    return cs.map(function (c) { var t0 = sec.start + (acc / tot) * d; acc += c.length; return { t: t0, s: verse(c) }; });
+  }
+
+  var ICONS = {
+    heart: '<path d="M12 21s-7-4.6-9.5-9.2A5.4 5.4 0 0 1 12 6.3a5.4 5.4 0 0 1 9.5 5.5C19 16.4 12 21 12 21z"/>',
+    eye: '<path d="M2 12s3.7-6.5 10-6.5S22 12 22 12s-3.7 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    spark: '<path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    door: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="15" cy="12" r="1"/>'
+  };
+  function icon(n, cls) { return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + "</svg>"; }
+
+  /* ========== الأنماط ========== */
+  function css() {
+    if (D.getElementById("sfCss")) return;
+    var s = el("style"); s.id = "sfCss";
+    s.textContent = [
+      ".sf-hd{text-align:center}.sf-hd h2{margin:0 0 6px}.sf-hd p{margin:0;color:var(--mut);font-size:14px;line-height:1.8}",
+      ".sf-ep{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-top:10px}",
+      ".sf-ep b{display:block;font-size:16px}.sf-ep small{color:var(--mut)}.sf-no{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:18px}",
+      ".sf-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}.sf-bar i{display:block;height:100%;background:var(--ok);border-radius:6px}",
+      ".sf-soon{margin-top:10px;text-align:center;color:var(--mut);font-size:13px}",
+      ".sf-back{background:none;border:0;color:var(--acc);font-size:14px;padding:6px 2px;margin-bottom:6px}",
+      ".sf-sec{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-top:8px}",
+      ".sf-sec[disabled]{opacity:.55}.sf-sec .sf-st{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);color:var(--acc);font-size:15px;font-weight:700}",
+      ".sf-sec.ok .sf-st{background:var(--ok);color:#06210f}.sf-sec b{display:block;font-size:15px}.sf-sec small{color:var(--mut)}",
+      ".sf-yt{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:700}",
+      ".sf-rights{margin-top:14px;font-size:12.5px;line-height:1.9;color:var(--mut);text-align:center}.sf-rights a{color:var(--acc);font-weight:700}",
+      /* مشغّل القصة */
+      ".sf-pl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;color:#fff;font-family:inherit;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2));background-size:200% 200%;animation:sfBg 16s ease-in-out infinite}",
+      "@keyframes sfBg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}",
+      ".sf-top{position:relative;z-index:3;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;display:flex;align-items:center;gap:10px}",
+      ".sf-prog{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden}.sf-prog i{display:block;height:100%;width:0;background:#fff;border-radius:4px}",
+      ".sf-x{background:rgba(0,0,0,.25);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1}",
+      ".sf-ttl{position:relative;z-index:3;text-align:center;font-size:13px;opacity:.85;padding:10px 16px 0}",
+      ".sf-mid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 26px;text-align:center}",
+      ".sf-ic{width:110px;height:110px;margin-bottom:26px;color:#fff;filter:drop-shadow(0 0 18px rgba(255,255,255,.45));animation:sfPulse 3.2s ease-in-out infinite}",
+      "@keyframes sfPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(4deg)}}",
+      ".sf-cap{font-size:clamp(21px,5.6vw,30px);line-height:2.1;font-weight:700;max-width:640px;animation:sfIn .6s ease both}",
+      "@keyframes sfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
+      ".sf-bot{position:relative;z-index:3;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:center;align-items:center;gap:16px}",
+      ".sf-pp{width:62px;height:62px;border-radius:50%;border:0;background:#fff;color:#111;font-size:24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}",
+      ".sf-tm{font-size:13px;opacity:.85;min-width:84px;text-align:center}",
+      ".sf-bub{position:absolute;z-index:1;border-radius:50%;background:rgba(255,255,255,.1);animation:sfUp linear infinite}",
+      "@keyframes sfUp{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-115vh);opacity:0}}",
+      /* الاختبار */
+      ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
+      ".sf-q h3{margin:0 0 6px;font-size:13px;opacity:.8;font-weight:600}.sf-q h2{margin:0 0 16px;font-size:21px;line-height:1.9}",
+      ".sf-o{display:block;width:100%;text-align:start;margin-top:10px;padding:14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px;line-height:1.7}",
+      ".sf-o.good{background:#1f9d57;border-color:#1f9d57}.sf-o.bad{background:#c0392b;border-color:#c0392b}.sf-o[disabled]{opacity:1}",
+      ".sf-ex{margin-top:14px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:15px;line-height:1.9;animation:sfIn .4s ease both}",
+      ".sf-nx{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:800}",
+      ".sf-sc{font-size:52px;font-weight:800;text-align:center;margin:10px 0}",
+      "@media(prefers-reduced-motion:reduce){.sf-pl,.sf-ic,.sf-cap,.sf-bub,.sf-ex{animation:none!important}}"
+    ].join("\n");
+    D.head.appendChild(s);
+  }
+
+  /* ========== واجهة القائمة ========== */
+  var root, view = { ep: null };
+
+  function render() {
+    if (!root) return;
+    root.innerHTML = "";
+    var h = el("div", "card sf-hd", "<h2>الطريق إلى صفوة الحفاظ</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>");
+    root.appendChild(h);
+    if (view.ep == null) renderHome(); else renderEp(EPISODES[view.ep]);
+    var r = el("div", "card sf-rights", 'جميع حقوق سلسلة «الطريق إلى صفوة الحفاظ» محفوظة لـ<a href="' + YT_CH + '" target="_blank" rel="noopener">أكاديمية الصفوة</a>. للمزيد من المحاضرات زوروا قناتهم على يوتيوب.');
+    root.appendChild(r);
+  }
+
+  function renderHome() {
+    EPISODES.forEach(function (ep, i) {
+      var n = doneCount(ep), t = ep.sections.length;
+      var b = el("button", "sf-ep", '<span class="sf-no">' + num(ep.no) + '</span><span style="flex:1"><b>المحاضرة ' + num(ep.no) + ": " + esc(ep.title) + "</b><small>" + num(n) + " من " + num(t) + ' أقسام</small><span class="sf-bar" style="display:block"><i style="width:' + Math.round(n / t * 100) + '%"></i></span></span>');
+      b.type = "button";
+      b.addEventListener("click", function () { view.ep = i; render(); try { root.scrollIntoView({ block: "start" }); } catch (e) {} });
+      root.appendChild(b);
+    });
+    root.appendChild(el("div", "sf-soon", "حلقات جديدة تُضاف تباعًا بإذن الله"));
+  }
+
+  function renderEp(ep) {
+    var back = el("button", "sf-back", "→ كل الحلقات"); back.type = "button";
+    back.addEventListener("click", function () { view.ep = null; render(); });
+    root.appendChild(back);
+    ep.sections.forEach(function (s, i) {
+      var ok = done(ep, i), open = unlocked(ep, i);
+      var sc = state[ep.id] && state[ep.id][i] ? state[ep.id][i].s : null;
+      var b = el("button", "sf-sec" + (ok ? " ok" : ""), '<span class="sf-st">' + (ok ? "✓" : open ? num(i + 1) : "🔒") + '</span><span style="flex:1"><b>' + esc(s.title) + "</b><small>" + (ok ? "أنهيت القسم" + (sc != null ? " · نتيجتك " + num(sc) + " من " + num(s.quiz.length) : "") : open ? "جاهز للمشاهدة" : "يُفتح بعد إنهاء القسم السابق") + "</small></span>");
+      b.type = "button"; if (!open) b.disabled = true;
+      b.addEventListener("click", function () { play(ep, i); });
+      root.appendChild(b);
+    });
+    var a = el("a", "sf-yt", "شاهد الحلقة كاملة على يوتيوب"); a.href = ep.yt; a.target = "_blank"; a.rel = "noopener";
+    root.appendChild(a);
+  }
+
+  /* ========== مشغّل القسم + الاختبار ========== */
+  var pl = null;
+  function closePlayer() {
+    if (!pl) return;
+    try { pl.audio.pause(); pl.audio.removeAttribute("src"); pl.audio.load(); } catch (e) {}
+    if (pl.node.parentNode) pl.node.parentNode.removeChild(pl.node);
+    D.body.style.overflow = pl.prevOv; pl = null; render();
+  }
+
+  function play(ep, i) {
+    var sec = ep.sections[i], tl = timeline(sec);
+    var node = el("div", "sf-pl"); node.style.setProperty("--c1", sec.c1); node.style.setProperty("--c2", sec.c2);
+    node.setAttribute("role", "dialog"); node.setAttribute("aria-label", sec.title);
+    node.innerHTML = '<div class="sf-top"><button type="button" class="sf-x" aria-label="إغلاق">✕</button><div class="sf-prog"><i></i></div></div>' +
+      '<div class="sf-ttl">' + num(ep.no) + "." + num(i + 1) + " · " + esc(sec.title) + "</div>" +
+      '<div class="sf-mid">' + icon(sec.icon, "sf-ic") + '<div class="sf-cap" aria-live="polite"></div></div>' +
+      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><span class="sf-tm" style="visibility:hidden"></span></div>';
+    for (var k = 0; k < 9; k++) {
+      var b = el("span", "sf-bub"), sz = 14 + Math.round(Math.random() * 40);
+      b.style.cssText = "width:" + sz + "px;height:" + sz + "px;left:" + Math.round(Math.random() * 96) + "%;bottom:-60px;animation-duration:" + (9 + Math.random() * 10).toFixed(1) + "s;animation-delay:-" + (Math.random() * 12).toFixed(1) + "s";
+      node.appendChild(b);
+    }
+    var audio = new Audio(); audio.preload = "auto"; audio.src = ep.audio;
+    pl = { node: node, audio: audio, prevOv: D.body.style.overflow };
+    D.body.style.overflow = "hidden"; D.body.appendChild(node);
+
+    var cap = node.querySelector(".sf-cap"), bar = node.querySelector(".sf-prog i"), pp = node.querySelector(".sf-pp"), tm = node.querySelector(".sf-tm"), cur = -1, ended = false;
+    node.querySelector(".sf-x").addEventListener("click", closePlayer);
+    function fmt(t) { t = Math.max(0, Math.round(t)); return num(Math.floor(t / 60)) + ":" + ("0" + (t % 60)).slice(-2).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+    function sync() {
+      var t = audio.currentTime;
+      if (t >= sec.end - 0.15) { finish(); return; }
+      var n = 0; for (var j = 0; j < tl.length; j++) if (t >= tl[j].t - 0.01) n = j;
+      if (n !== cur) { cur = n; cap.style.animation = "none"; void cap.offsetWidth; cap.style.animation = ""; cap.textContent = tl[n].s; }
+      bar.style.width = Math.min(100, Math.max(0, (t - sec.start) / (sec.end - sec.start) * 100)) + "%";
+      tm.textContent = fmt(t - sec.start) + " / " + fmt(sec.end - sec.start);
+    }
+    function togg() { if (ended) return; if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
+    pp.addEventListener("click", function (e) { e.stopPropagation(); togg(); });
+    node.querySelector(".sf-mid").addEventListener("click", togg);
+    audio.addEventListener("play", function () { pp.textContent = "❚❚"; });
+    audio.addEventListener("pause", function () { if (!ended) pp.textContent = "▶"; });
+    audio.addEventListener("timeupdate", sync);
+    audio.addEventListener("ended", finish);
+    audio.addEventListener("error", function () { cap.textContent = "تعذّر تشغيل الصوت. تأكد من الاتصال ثم أعد المحاولة."; });
+    audio.addEventListener("loadedmetadata", function () { try { audio.currentTime = sec.start; } catch (e) {} sync(); audio.play().catch(function () { pp.textContent = "▶"; }); });
+    sync();
+    function finish() { if (ended) return; ended = true; audio.pause(); quiz(ep, i, node); }
+  }
+
+  function quiz(ep, i, node) {
+    var sec = ep.sections[i], qi = 0, score = 0;
+    node.querySelectorAll(".sf-mid,.sf-bot,.sf-prog").forEach(function (x) { x.style.display = "none"; });
+    var box = el("div", "sf-q"); node.appendChild(box);
+    function ask() {
+      var q = sec.quiz[qi]; box.innerHTML = "";
+      box.appendChild(el("h3", "", "اختبار القسم · سؤال " + num(qi + 1) + " من " + num(sec.quiz.length)));
+      box.appendChild(el("h2", "", esc(q.q)));
+      var answered = false;
+      q.o.forEach(function (o, oi) {
+        var b = el("button", "sf-o", verse(esc(o))); b.type = "button";
+        b.addEventListener("click", function () {
+          if (answered) return; answered = true;
+          var ok = oi === q.a; if (ok) score++;
+          [].forEach.call(box.querySelectorAll(".sf-o"), function (x, xi) { x.disabled = true; if (xi === q.a) x.classList.add("good"); else if (xi === oi) x.classList.add("bad"); });
+          box.appendChild(el("div", "sf-ex", (ok ? "<b>أحسنت.</b> " : "<b>الصواب ما تلوّن بالأخضر.</b> ") + verse(esc(q.e))));
+          var nx = el("button", "sf-nx", qi + 1 < sec.quiz.length ? "السؤال التالي" : "إنهاء القسم"); nx.type = "button";
+          nx.addEventListener("click", function () { qi++; if (qi < sec.quiz.length) ask(); else result(); });
+          box.appendChild(nx);
+          try { nx.scrollIntoView({ block: "nearest" }); } catch (e) {}
+        });
+        box.appendChild(b);
+      });
+    }
+    function result() {
+      state[ep.id] = state[ep.id] || {};
+      var old = state[ep.id][i];
+      state[ep.id][i] = { d: 1, s: old && old.s != null ? Math.max(old.s, score) : score }; save();
+      var last = i + 1 >= ep.sections.length;
+      box.innerHTML = '<h3>انتهى القسم</h3><div class="sf-sc">' + num(score) + " / " + num(sec.quiz.length) + "</div><h2 style=\"text-align:center\">" + (score === sec.quiz.length ? "ما شاء الله، فهمت مضمون القسم." : "بارك الله فيك. يمكنك إعادة القسم متى شئت لتثبيت الفهم.") + "</h2>";
+      var nx = el("button", "sf-nx", last ? "إنهاء الحلقة" : "القسم التالي"); nx.type = "button";
+      nx.addEventListener("click", function () { closePlayer(); if (!last) play(ep, i + 1); });
+      box.appendChild(nx);
+      var re = el("button", "sf-nx", "إعادة هذا القسم"); re.type = "button"; re.style.cssText = "background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)";
+      re.addEventListener("click", function () { closePlayer(); play(ep, i); });
+      box.appendChild(re);
+    }
+    ask();
+  }
+
+  /* ========== التشغيل ========== */
+  function init() {
+    root = D.getElementById("safwaRoot"); if (!root) return;
+    load(); css(); render();
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
+})();
