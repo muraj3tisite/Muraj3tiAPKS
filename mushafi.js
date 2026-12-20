@@ -365,7 +365,7 @@
   var TJD = { lazim: "#ff6b81", wajib: "#ff5a5f", jawaz: "#ff9a3c", madd2: "#e0b04a", ghunna: "#4fd47a", gray: "#a3a3a3", tafkhim: "#7da2ff", qalqala: "#5db5ff" };
   var PALIDX = { lazim: [3], wajib: [9], jawaz: [4], madd2: [5], ghunna: [6], gray: [1, 2, 15], tafkhim: [7], qalqala: [8] };
 
-  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, y: 0, h: 0 };
+  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, y: 0, h: 1 };
   function loadSet() {
     try { var r = JSON.parse(localStorage.getItem("mshf_set") || "null"); if (r) { if (r.c === 0 || r.c === 1) S.c = r.c; if (r.m === "full" || r.m === "scroll") S.m = r.m; if (r.i === 0 || r.i === 1) S.i = r.i; if (r.w === 0 || r.w === 1) S.w = r.w; if (r.k === 0 || r.k === 1) S.k = r.k; if (r.t === 0 || r.t === 1) S.t = r.t; if (r.y === 0 || r.y === 1) S.y = r.y; if (r.h === 0 || r.h === 1) S.h = r.h; } } catch (e) {}
     var q = layoutQV(S.y); if (q !== QV) { QV = q; X = null; AU.eng = null; }
@@ -603,7 +603,7 @@
     g("mqLs2").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setPref("l", b.dataset.v); });
     g("mqLy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setLay(+b.dataset.y); });
     g("mqVw").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.m = b.dataset.m; applySet(); saveSet(); fit(); });
-    g("mqRs").addEventListener("click", function () { if (S.y) setLay(0); S.c = 1; S.m = "full"; S.i = 1; S.w = 0; S.k = 1; S.t = 1; S.h = 0; if (G.MPREF) G.MPREF.reset(); applySet(); saveSet(); wake(false); render(cur, true); });
+    g("mqRs").addEventListener("click", function () { if (S.y) setLay(0); S.c = 1; S.m = "full"; S.i = 1; S.w = 0; S.k = 1; S.t = 1; S.h = 1; if (G.MPREF) G.MPREF.reset(); applySet(); saveSet(); wake(false); render(cur, true); });
     g("mqDn").addEventListener("click", function () { closePanels(); });
   }
   /* تبديل التخطيط: نبقى عند الكلمة نفسها التي كانت في أول الصفحة */
