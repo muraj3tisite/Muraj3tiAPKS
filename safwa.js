@@ -111,16 +111,10 @@
       ".sf-prog{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden}.sf-prog i{display:block;height:100%;width:0;background:#fff;border-radius:4px}",
       ".sf-x{background:rgba(0,0,0,.25);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1}",
       ".sf-ttl{position:relative;z-index:3;text-align:center;font-size:13px;opacity:.85;padding:10px 16px 0}",
-      ".sf-mid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 26px;text-align:center}",
-      ".sf-ic{width:110px;height:110px;margin-bottom:26px;color:#fff;filter:drop-shadow(0 0 18px rgba(255,255,255,.45));animation:sfPulse 3.2s ease-in-out infinite}",
-      "@keyframes sfPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(4deg)}}",
-      ".sf-cap{font-size:clamp(21px,5.6vw,30px);line-height:2.1;font-weight:700;max-width:640px;animation:sfIn .6s ease both}",
       "@keyframes sfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
       ".sf-bot{position:relative;z-index:3;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:center;align-items:center;gap:16px}",
       ".sf-pp{width:62px;height:62px;border-radius:50%;border:0;background:#fff;color:#111;font-size:24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}",
       ".sf-tm{font-size:13px;opacity:.85;min-width:84px;text-align:center}",
-      ".sf-bub{position:absolute;z-index:1;border-radius:50%;background:rgba(255,255,255,.1);animation:sfUp linear infinite}",
-      "@keyframes sfUp{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-115vh);opacity:0}}",
       /* الاختبار */
       ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
       ".sf-q h3{margin:0 0 6px;font-size:13px;opacity:.8;font-weight:600}.sf-q h2{margin:0 0 16px;font-size:21px;line-height:1.9}",
@@ -129,7 +123,7 @@
       ".sf-ex{margin-top:14px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:15px;line-height:1.9;animation:sfIn .4s ease both}",
       ".sf-nx{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:800}",
       ".sf-sc{font-size:52px;font-weight:800;text-align:center;margin:10px 0}",
-      "@media(prefers-reduced-motion:reduce){.sf-pl,.sf-ic,.sf-cap,.sf-bub,.sf-ex{animation:none!important}}"
+      "@media(prefers-reduced-motion:reduce){.sf-pl,.sf-ex{animation:none!important}}"
     ].join("\n");
     D.head.appendChild(s);
   }
@@ -178,55 +172,75 @@
   var pl = null;
   function closePlayer() {
     if (!pl) return;
-    try { pl.audio.pause(); pl.audio.removeAttribute("src"); pl.audio.load(); } catch (e) {}
+    try { cancelAnimationFrame(pl.raf); if (pl.stage) pl.stage.destroy(); pl.audio.pause(); pl.audio.removeAttribute("src"); pl.audio.load(); } catch (e) {}
     if (pl.node.parentNode) pl.node.parentNode.removeChild(pl.node);
     D.body.style.overflow = pl.prevOv; pl = null; render();
   }
 
   function play(ep, i) {
-    var sec = ep.sections[i], tl = timeline(sec);
+    var sec = ep.sections[i], tl = timeline(sec), SS = window.SafwaStage;
     var node = el("div", "sf-pl"); node.style.setProperty("--c1", sec.c1); node.style.setProperty("--c2", sec.c2);
     node.setAttribute("role", "dialog"); node.setAttribute("aria-label", sec.title);
     node.innerHTML = '<div class="sf-top"><button type="button" class="sf-x" aria-label="إغلاق">✕</button><div class="sf-prog"><i></i></div></div>' +
       '<div class="sf-ttl">' + num(ep.no) + "." + num(i + 1) + " · " + esc(sec.title) + "</div>" +
-      '<div class="sf-mid">' + icon(sec.icon, "sf-ic") + '<div class="sf-cap" aria-live="polite"></div></div>' +
-      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><span class="sf-tm" style="visibility:hidden"></span></div>';
-    for (var k = 0; k < 9; k++) {
-      var b = el("span", "sf-bub"), sz = 14 + Math.round(Math.random() * 40);
-      b.style.cssText = "width:" + sz + "px;height:" + sz + "px;left:" + Math.round(Math.random() * 96) + "%;bottom:-60px;animation-duration:" + (9 + Math.random() * 10).toFixed(1) + "s;animation-delay:-" + (Math.random() * 12).toFixed(1) + "s";
-      node.appendChild(b);
-    }
+      '<div class="sf-stage"></div><div class="sf-capwrap"><div class="sf-cap" aria-live="polite"></div></div>' +
+      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ">−١٠</button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ">+١٠</button><span class="sf-tm" style="visibility:hidden"></span></div>';
     var audio = new Audio(); audio.preload = "auto"; audio.src = ep.audio;
-    pl = { node: node, audio: audio, prevOv: D.body.style.overflow };
+    pl = { node: node, audio: audio, prevOv: D.body.style.overflow, raf: 0, stage: null };
     D.body.style.overflow = "hidden"; D.body.appendChild(node);
 
-    var cap = node.querySelector(".sf-cap"), bar = node.querySelector(".sf-prog i"), pp = node.querySelector(".sf-pp"), tm = node.querySelector(".sf-tm"), cur = -1, ended = false;
+    var cap = node.querySelector(".sf-cap"), bar = node.querySelector(".sf-prog i"), pp = node.querySelector(".sf-pp"), tm = node.querySelector(".sf-tm"), cur = -1, ended = false, stage = null, last = 0;
     node.querySelector(".sf-x").addEventListener("click", closePlayer);
-    function fmt(t) { t = Math.max(0, Math.round(t)); return num(Math.floor(t / 60)) + ":" + ("0" + (t % 60)).slice(-2).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
-    function sync() {
+    function fmt(t) { t = Math.max(0, Math.round(t)); return num(Math.floor(t / 60)) + ":" + num(("0" + (t % 60)).slice(-2)); }
+    function togg() { if (ended) return; if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
+    pp.addEventListener("click", function (e) { e.stopPropagation(); togg(); });
+    node.querySelector(".sf-stage").addEventListener("click", togg);
+    [].forEach.call(node.querySelectorAll(".sf-sk"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var t = Math.max(sec.start, Math.min(sec.end - 0.4, audio.currentTime + (+b.getAttribute("data-d"))));
+        try { audio.currentTime = t; } catch (x) {}
+        if (stage) stage.seek(t);
+      });
+    });
+    audio.addEventListener("play", function () { pp.textContent = "❚❚"; });
+    audio.addEventListener("pause", function () { if (!ended) pp.textContent = "▶"; });
+    audio.addEventListener("ended", finish);
+    audio.addEventListener("error", function () { cap.textContent = "تعذّر تشغيل الصوت. تأكد من الاتصال ثم أعد المحاولة."; });
+    audio.addEventListener("loadedmetadata", function () { try { audio.currentTime = sec.start; } catch (e) {} audio.play().catch(function () { pp.textContent = "▶"; }); });
+
+    /* احتياطي بسيط إن لم يُحمَّل المشهد */
+    function plain(t) {
+      var n = 0; for (var j = 0; j < tl.length; j++) if (t >= tl[j].t - 0.01) n = j;
+      if (n !== cur) { cur = n; cap.textContent = tl[n].s; }
+    }
+    function loop(ts) {
+      if (!pl || pl.node !== node || ended) return;
+      pl.raf = requestAnimationFrame(loop);
+      var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
       var t = audio.currentTime;
       if (t >= sec.end - 0.15) { finish(); return; }
-      var n = 0; for (var j = 0; j < tl.length; j++) if (t >= tl[j].t - 0.01) n = j;
-      if (n !== cur) { cur = n; cap.style.animation = "none"; void cap.offsetWidth; cap.style.animation = ""; cap.textContent = tl[n].s; }
+      if (stage) stage.tick(t, !audio.paused, dt); else plain(t);
       bar.style.width = Math.min(100, Math.max(0, (t - sec.start) / (sec.end - sec.start) * 100)) + "%";
       tm.textContent = fmt(t - sec.start) + " / " + fmt(sec.end - sec.start);
     }
-    function togg() { if (ended) return; if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
-    pp.addEventListener("click", function (e) { e.stopPropagation(); togg(); });
-    node.querySelector(".sf-mid").addEventListener("click", togg);
-    audio.addEventListener("play", function () { pp.textContent = "❚❚"; });
-    audio.addEventListener("pause", function () { if (!ended) pp.textContent = "▶"; });
-    audio.addEventListener("timeupdate", sync);
-    audio.addEventListener("ended", finish);
-    audio.addEventListener("error", function () { cap.textContent = "تعذّر تشغيل الصوت. تأكد من الاتصال ثم أعد المحاولة."; });
-    audio.addEventListener("loadedmetadata", function () { try { audio.currentTime = sec.start; } catch (e) {} sync(); audio.play().catch(function () { pp.textContent = "▶"; }); });
-    sync();
-    function finish() { if (ended) return; ended = true; audio.pause(); quiz(ep, i, node); }
+    var ready = SS ? SS.load(ep, "data/safwa/" + ep.id + ".sync.json") : Promise.resolve(null);
+    ready.then(function (sync) {
+      if (!pl || pl.node !== node) return;
+      try {
+        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, icon: icon(sec.icon, ""), sync: sync && sync.sections && sync.sections[i], env: sync && sync.env, fps: sync && sync.fps });
+      } catch (e) { stage = null; }
+      pl.raf = requestAnimationFrame(loop);
+    });
+    function finish() {
+      if (ended) return; ended = true; audio.pause(); cancelAnimationFrame(pl && pl.raf); if (stage) stage.destroy();
+      quiz(ep, i, node);
+    }
   }
 
   function quiz(ep, i, node) {
     var sec = ep.sections[i], qi = 0, score = 0;
-    node.querySelectorAll(".sf-mid,.sf-bot,.sf-prog").forEach(function (x) { x.style.display = "none"; });
+    node.querySelectorAll(".sf-stage,.sf-capwrap,.sf-bot,.sf-prog").forEach(function (x) { x.style.display = "none"; });
     var box = el("div", "sf-q"); node.appendChild(box);
     function ask() {
       var q = sec.quiz[qi]; box.innerHTML = "";
