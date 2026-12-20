@@ -105,25 +105,26 @@
       ".sf-yt{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:700}",
       ".sf-rights{margin-top:14px;font-size:12.5px;line-height:1.9;color:var(--mut);text-align:center}.sf-rights a{color:var(--acc);font-weight:700}",
       /* مشغّل القصة */
-      ".sf-pl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;color:#fff;font-family:inherit;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2));background-size:200% 200%;animation:sfBg 16s ease-in-out infinite}",
+      ".sf-pl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;color:#eaf1ff;font-family:inherit;overflow:hidden;background:linear-gradient(180deg,#0a1a3c 0%,#07122a 58%,#050d20 100%);background:radial-gradient(130% 62% at 50% 16%,color-mix(in srgb,var(--c2) 52%,transparent) 0%,transparent 66%),linear-gradient(180deg,#0a1a3c 0%,#07122a 58%,#050d20 100%)}",
       "@keyframes sfBg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}",
       ".sf-top{position:relative;z-index:3;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;display:flex;align-items:center;gap:10px}",
-      ".sf-prog{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden}.sf-prog i{display:block;height:100%;width:0;background:#fff;border-radius:4px}",
-      ".sf-x{background:rgba(0,0,0,.25);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1}",
-      ".sf-ttl{position:relative;z-index:3;text-align:center;font-size:13px;opacity:.85;padding:10px 16px 0}",
+      ".sf-prog{flex:1;height:5px;border-radius:5px;background:rgba(157,176,208,.22);overflow:hidden}.sf-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#63f2e4,#ffd84f 55%,#ff86b4);border-radius:5px}",
+      ".sf-x{background:#0e2145;border:1px solid #223a68;color:#eaf1ff;width:34px;height:34px;border-radius:50%;font-size:16px;line-height:1}",
+      ".sf-ttl{position:relative;z-index:3;text-align:center;font-size:13px;color:#9db0d0;padding:10px 16px 0}",
       "@keyframes sfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
       ".sf-bot{position:relative;z-index:3;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:center;align-items:center;gap:16px}",
-      ".sf-pp{width:62px;height:62px;border-radius:50%;border:0;background:#fff;color:#111;font-size:24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}",
-      ".sf-tm{font-size:13px;opacity:.85;min-width:84px;text-align:center}",
+      ".sf-pp{width:62px;height:62px;border-radius:50%;border:0;background:linear-gradient(135deg,#ffe9a0,#d3b15d);color:#2a1d00;font-size:22px;box-shadow:0 6px 24px rgba(211,177,93,.4),0 0 0 4px rgba(211,177,93,.14)}",
+      ".sf-sk{width:44px;height:44px;border-radius:50%;border:1px solid #223a68;background:#0e2145;color:#9db0d0;font-size:13px;font-weight:800}",
+      ".sf-tm{font-size:13px;color:#9db0d0;min-width:84px;text-align:center}",
       /* الاختبار */
       ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
       ".sf-q h3{margin:0 0 6px;font-size:13px;opacity:.8;font-weight:600}.sf-q h2{margin:0 0 16px;font-size:21px;line-height:1.9}",
-      ".sf-o{display:block;width:100%;text-align:start;margin-top:10px;padding:14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:16px;line-height:1.7}",
-      ".sf-o.good{background:#1f9d57;border-color:#1f9d57}.sf-o.bad{background:#c0392b;border-color:#c0392b}.sf-o[disabled]{opacity:1}",
-      ".sf-ex{margin-top:14px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);font-size:15px;line-height:1.9;animation:sfIn .4s ease both}",
-      ".sf-nx{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:800}",
+      ".sf-o{display:block;width:100%;text-align:start;margin-top:10px;padding:14px;border-radius:14px;border:1.5px solid #223a68;background:#0e2145;color:#eaf1ff;font-size:16px;line-height:1.7}",
+      ".sf-o.good{background:#12805c;border-color:#4ade80}.sf-o.bad{background:#7f1d1d;border-color:#f87171}.sf-o[disabled]{opacity:1}",
+      ".sf-ex{margin-top:14px;padding:12px;border-radius:12px;background:#0e2145;border:1px solid #223a68;font-size:15px;line-height:1.9;animation:sfIn .4s ease both}",
+      ".sf-nx{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ffe9a0,#d3b15d);color:#2a1d00;font-size:16px;font-weight:800}",
       ".sf-sc{font-size:52px;font-weight:800;text-align:center;margin:10px 0}",
-      "@media(prefers-reduced-motion:reduce){.sf-pl,.sf-ex{animation:none!important}}"
+      "@media(prefers-reduced-motion:reduce){.sf-ex{animation:none!important}}"
     ].join("\n");
     D.head.appendChild(s);
   }
@@ -186,28 +187,36 @@
       '<div class="sf-stage"></div><div class="sf-capwrap"><div class="sf-cap" aria-live="polite"></div></div>' +
       '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ">−١٠</button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ">+١٠</button><span class="sf-tm" style="visibility:hidden"></span></div>';
     var audio = new Audio(); audio.preload = "auto"; audio.src = ep.audio;
+    /* فتح الصوت داخل لمسة المستخدم (صامتًا)، ثم لا يُسمَع إلا بعد انتهاء المقدمة وظهور الشيخ */
+    audio.muted = true; try { var un = audio.play(); if (un && un.catch) un.catch(function () {}); } catch (e) {}
+    var started = false, introOk = false, metaOk = false;
     pl = { node: node, audio: audio, prevOv: D.body.style.overflow, raf: 0, stage: null };
     D.body.style.overflow = "hidden"; D.body.appendChild(node);
 
     var cap = node.querySelector(".sf-cap"), bar = node.querySelector(".sf-prog i"), pp = node.querySelector(".sf-pp"), tm = node.querySelector(".sf-tm"), cur = -1, ended = false, stage = null, last = 0;
     node.querySelector(".sf-x").addEventListener("click", closePlayer);
     function fmt(t) { t = Math.max(0, Math.round(t)); return num(Math.floor(t / 60)) + ":" + num(("0" + (t % 60)).slice(-2)); }
-    function togg() { if (ended) return; if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
+    function togg() { if (ended) return; if (!started) { if (stage) stage.skipIntro(); return; } if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
     pp.addEventListener("click", function (e) { e.stopPropagation(); togg(); });
     node.querySelector(".sf-stage").addEventListener("click", togg);
     [].forEach.call(node.querySelectorAll(".sf-sk"), function (b) {
       b.addEventListener("click", function (e) {
-        e.stopPropagation();
+        e.stopPropagation(); if (!started) return;
         var t = Math.max(sec.start, Math.min(sec.end - 0.4, audio.currentTime + (+b.getAttribute("data-d"))));
         try { audio.currentTime = t; } catch (x) {}
         if (stage) stage.seek(t);
       });
     });
-    audio.addEventListener("play", function () { pp.textContent = "❚❚"; });
-    audio.addEventListener("pause", function () { if (!ended) pp.textContent = "▶"; });
+    audio.addEventListener("play", function () { if (started) pp.textContent = "❚❚"; });
+    audio.addEventListener("pause", function () { if (started && !ended) pp.textContent = "▶"; });
     audio.addEventListener("ended", finish);
     audio.addEventListener("error", function () { cap.textContent = "تعذّر تشغيل الصوت. تأكد من الاتصال ثم أعد المحاولة."; });
-    audio.addEventListener("loadedmetadata", function () { try { audio.currentTime = sec.start; } catch (e) {} audio.play().catch(function () { pp.textContent = "▶"; }); });
+    audio.addEventListener("loadedmetadata", function () { try { audio.currentTime = sec.start; } catch (e) {} audio.pause(); metaOk = true; go(); });
+    function go() { /* يبدأ الصوت والنص معًا من أول كلمة */
+      if (started || !introOk || !metaOk || ended) return; started = true;
+      try { audio.currentTime = sec.start; } catch (e) {} audio.muted = false; pp.textContent = "❚❚";
+      audio.play().catch(function () { pp.textContent = "▶"; });
+    }
 
     /* احتياطي بسيط إن لم يُحمَّل المشهد */
     function plain(t) {
@@ -218,9 +227,9 @@
       if (!pl || pl.node !== node || ended) return;
       pl.raf = requestAnimationFrame(loop);
       var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
-      var t = audio.currentTime;
-      if (t >= sec.end - 0.15) { finish(); return; }
-      if (stage) stage.tick(t, !audio.paused, dt); else plain(t);
+      var t = started ? audio.currentTime : sec.start;
+      if (started && t >= sec.end - 0.15) { finish(); return; }
+      if (stage) stage.tick(t, started && !audio.paused, dt); else plain(t);
       bar.style.width = Math.min(100, Math.max(0, (t - sec.start) / (sec.end - sec.start) * 100)) + "%";
       tm.textContent = fmt(t - sec.start) + " / " + fmt(sec.end - sec.start);
     }
@@ -228,8 +237,9 @@
     ready.then(function (sync) {
       if (!pl || pl.node !== node) return;
       try {
-        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, icon: icon(sec.icon, ""), sync: sync && sync.sections && sync.sections[i], env: sync && sync.env, fps: sync && sync.fps });
-      } catch (e) { stage = null; }
+        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, quick: i > 0, sync: sync && sync.sections && sync.sections[i], env: sync && sync.env, fps: sync && sync.fps, onReady: function () { introOk = true; go(); } });
+        else { introOk = true; }
+      } catch (e) { stage = null; introOk = true; go(); }
       pl.raf = requestAnimationFrame(loop);
     });
     function finish() {
@@ -271,7 +281,7 @@
       var nx = el("button", "sf-nx", last ? "إنهاء الحلقة" : "القسم التالي"); nx.type = "button";
       nx.addEventListener("click", function () { closePlayer(); if (!last) play(ep, i + 1); });
       box.appendChild(nx);
-      var re = el("button", "sf-nx", "إعادة هذا القسم"); re.type = "button"; re.style.cssText = "background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)";
+      var re = el("button", "sf-nx", "إعادة هذا القسم"); re.type = "button"; re.style.cssText = "background:transparent;color:#eaf1ff;border:1.5px solid #223a68";
       re.addEventListener("click", function () { closePlayer(); play(ep, i); });
       box.appendChild(re);
     }
