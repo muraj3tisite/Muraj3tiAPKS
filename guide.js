@@ -87,6 +87,15 @@
     ".fam-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}.fam-car figure{flex:0 0 82%;scroll-snap-align:center;margin:0}.fam-car img{display:block;width:100%;height:auto;border-radius:16px}",
     ".fam-h{font-size:14px;color:var(--mut,#5a6b85);margin:0 0 8px;text-align:center}"
   ].join("\n");
+  CSS += "\n" + [
+    ".gt-t{font-size:17.5px;line-height:1.95;white-space:pre-line;font-weight:600}",
+    ".gt-nav{gap:10px}.gt-nav button{min-height:50px;font-size:18px;font-weight:800;border-radius:14px}",
+    ".gt-nav .gt-prev{border:2px solid var(--line,#d5def0)}.gt-nav .gt-next{background:#1e8a3c;color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}",
+    ".gt-x{width:40px;height:40px;min-width:40px;min-height:40px;font-size:18px}",
+    ".gt-hole{border-width:4px;border-color:#ffd54a}",
+    ".gt-arr{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 2px 5px rgba(0,0,0,.7))}",
+    ".gt-ap{stroke:#ffd54a;stroke-width:7;stroke-dasharray:14 9}.gt-ah{fill:#ffd54a;stroke:#ffd54a;stroke-width:4}"
+  ].join("\n");
   function css() { if ($("gtCss")) return; var s = D.createElement("style"); s.id = "gtCss"; s.textContent = CSS; D.head.appendChild(s); }
 
   /* ===== حالة الواجهة: يضبطها كل خطوة قبل أن تُبرز عنصرها ===== */
@@ -368,7 +377,7 @@
       return;
     }
     ov.classList.add("hasT");
-    gh = grp.offsetHeight; need = gh + 18; below = vh - r.bottom; above = r.top;
+    gh = grp.offsetHeight; need = gh + 52; below = vh - r.bottom; above = r.top;
     if (below >= need && above >= need) place = (r.top + r.height / 2 < vh / 2) ? "bottom" : "top";
     else if (below >= need) place = "bottom";
     else if (above >= need) place = "top";
@@ -377,12 +386,12 @@
       tall = true; place = "bottom";
       if (!s.moved) { s.moved = 1; try { if (fixedAnc(curEl)) curEl.scrollIntoView({ block: "start" }); else G.scrollBy(0, r.top - 90); } catch (x) {} setTimeout(layout, 90); }
     }
-    avail = tall ? vh * .66 : (place === "bottom" ? below : above) - 14;
+    avail = tall ? vh * .66 : (place === "bottom" ? below : above) - 48;
     setPlace(grp, place, false); gh = grp.offsetHeight;
     if (gh > avail) { setPlace(grp, place, true); gh = grp.offsetHeight; }
     if (gh > avail) inn.style.maxHeight = Math.max(110, avail - (gh - inn.offsetHeight)) + "px";
     /* إطار الإبراز، مقصوصًا إن كان أطول من المساحة المتاحة */
-    var gr = grp.getBoundingClientRect(), pad = 6, hx = r.left - pad, hy = r.top - pad, hw = r.width + pad * 2, hh = r.height + pad * 2, top0 = place === "top" ? gr.bottom + 8 : 6, bot0 = place === "bottom" ? gr.top - 8 : vh - 6, oy = hy, oh = hh;
+    var gr = grp.getBoundingClientRect(), pad = 6, hx = r.left - pad, hy = r.top - pad, hw = r.width + pad * 2, hh = r.height + pad * 2, top0 = place === "top" ? gr.bottom + 46 : 6, bot0 = place === "bottom" ? gr.top - 46 : vh - 6, oy = hy, oh = hh;
     if (hy < top0) { hh -= top0 - hy; hy = top0; }
     if (hy + hh > bot0) hh = bot0 - hy;
     if (hh < 28) { hy = oy; hh = oh; }
@@ -390,7 +399,7 @@
     if (hx + hw > vw - 4) hw = vw - 4 - hx;
     hole.style.left = hx + "px"; hole.style.top = hy + "px"; hole.style.width = hw + "px"; hole.style.height = hh + "px";
     /* السهم: من حافة الفقاعة القريبة إلى حافة الإطار القريبة، ورأسه عند العنصر */
-    var b = ov.querySelector(".gt-bub").getBoundingClientRect(), sx, sy, ex, ey, cx = hx + hw / 2, a, L = 16, p1, p2;
+    var b = ov.querySelector(".gt-bub").getBoundingClientRect(), sx, sy, ex, ey, cx = hx + hw / 2, a, L = 26, p1, p2;
     sy = place === "bottom" ? b.top - 3 : b.bottom + 3; ey = place === "bottom" ? hy + hh + 8 : hy - 8;
     sx = clamp(cx, b.left + 36, b.right - 36); ex = clamp(sx, hx + 14, hx + hw - 14);
     var okDir = place === "bottom" ? ey < sy - 26 : ey > sy + 26;
@@ -417,6 +426,7 @@
     var s = steps[idx], id = who(s.who), n = 0, last = idx === steps.length - 1 || s.last;
     s.moved = 0; mountChar(id);
     var gh = ov.querySelector(".gt-gh"), lv = ov.querySelector(".gt-lv"), vs = ov.querySelector(".gt-vis"), nx = ov.querySelector(".gt-next"), pv = ov.querySelector(".gt-prev");
+    s.t = String(s.t).replace(/([.!؟])\s+/g, "$1\n");   /* كل جملة في سطر */
     gh.textContent = s.t; lv.textContent = ""; ov.querySelector("#gtSr").textContent = s.t;
     vs.classList.add("wait"); vs.innerHTML = (s.v && (!s.vNoT || !curEl)) ? (typeof s.v === "function" ? s.v() : s.v) : "";
     ov.querySelector(".gt-cnt").textContent = num(idx + 1) + " / " + num(steps.length);
@@ -463,6 +473,7 @@
   function finish(done, plan) {
     if (!ov || fin) return; fin = true; token++;
     clearInterval(tmr); clearInterval(poll); typing = false;
+    askLater();
     D.removeEventListener("keydown", onKey, true);
     G.removeEventListener("resize", sched); G.removeEventListener("scroll", sched, true);
     if (G.visualViewport) G.visualViewport.removeEventListener("resize", sched);
@@ -539,7 +550,7 @@
       var b = e.target.closest("button[data-zad]"); if (!b) return;
       e.stopPropagation(); clearInterval(poll); D.removeEventListener("keydown", onKey, true);
       ov.remove(); ov = null; D.body.style.overflow = "";
-      if (b.getAttribute("data-zad") === "1") run(["how"], "page", true);
+      if (b.getAttribute("data-zad") === "1") run(["how"], "page", true); else askLater();
     });
   }
 
@@ -555,6 +566,8 @@
     return false;
   }
   var existing = false, autoTm = 0;
+  G.MTourPending = function () { return !!ov || (!existing && !tourSeen()); };
+  function askLater() { setTimeout(function () { if (!ov && G.MRobot) G.MRobot.ask(); }, 900); }
   function tryAuto() {
     if (ov || autoTm || !G.S) return;
     /* التنبيه الجديد (ربيع ثم مازن) يخصّ «مصحفي»: يظهر مرة واحدة أيضًا إن كان القارئ فتح المصحف قبل أن يرى الصفحة الرئيسية */

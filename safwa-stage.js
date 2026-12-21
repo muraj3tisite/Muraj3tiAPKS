@@ -424,12 +424,16 @@
         e.stopPropagation();
         var req = node.requestFullscreen || node.webkitRequestFullscreen;
         var relay = function () { setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 60); };
-        var soft = function () { node.classList.toggle("sf-max"); relay(); };
+        var phone = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+        var full = D.fullscreenElement || D.webkitFullscreenElement, big = full || node.classList.contains("sf-max");
         try {
-          if (D.fullscreenElement || D.webkitFullscreenElement) { (D.exitFullscreen || D.webkitExitFullscreen).call(D); }
-          else if (req && !node.classList.contains("sf-max")) { var p = req.call(node); if (p && p.catch) p.catch(soft); }
-          else soft();
-        } catch (x) { soft(); }
+          if (big) { node.classList.remove("sf-max"); if (full) (D.exitFullscreen || D.webkitExitFullscreen).call(D); }
+          else {
+            if (phone) node.classList.add("sf-max");
+            if (req) { var p = req.call(node); if (p && p.catch) p.catch(function () {}); }
+          }
+        } catch (x) {}
+        relay();
       });
       top.appendChild(fsb);
     }

@@ -124,9 +124,8 @@
       ".sf-pp{width:62px;height:62px;border-radius:50%;border:2px solid #e9c977;background:#0e2145;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 24px rgba(211,177,93,.4),0 0 0 4px rgba(211,177,93,.14)}",
       ".sf-sk{width:54px;height:54px;padding:3px;border-radius:50%;border:1px solid #223a68;background:#0e2145;color:#9db0d0;font-size:13px;font-weight:800}",
       ".sf-tm{font-size:13px;color:#9db0d0;min-width:84px;text-align:center}",
-      /* التكبير البديل (آيفون) */
-      "@media (orientation:portrait){.sf-pl.sf-max{width:100vh;width:100dvh;height:100vw;right:auto;bottom:auto;left:100vw;transform-origin:0 0;transform:rotate(90deg);padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px);box-sizing:border-box}.sf-pl.sf-max .sf-top{padding-top:10px}.sf-pl.sf-max .sf-bot{padding:4px 20px 10px}}",
-      ".sf-pl.sf-max .sf-ttl{display:none}",
+      /* تكبير الهاتف: يبقى بالطول، وتصغر الأشرطة ليكبر المشهد */
+      ".sf-pl.sf-max .sf-ttl{display:none}.sf-pl.sf-max .sf-top{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}.sf-pl.sf-max .sf-bot{padding:2px 12px calc(env(safe-area-inset-bottom,0px) + 4px)}.sf-pl.sf-max .sf-capwrap{zoom:1.15}.sf-pl.sf-max .sf-stage{transform:scale(1.14);transform-origin:50% 100%}",
       /* الاختبار */
       ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
       ".sf-q h3{margin:0 0 6px;font-size:13px;opacity:.8;font-weight:600}.sf-q h2{margin:0 0 16px;font-size:21px;line-height:1.9}",
