@@ -117,13 +117,16 @@
       "@keyframes sfBg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}",
       ".sf-top{position:relative;z-index:3;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;display:flex;align-items:center;gap:10px}",
       ".sf-prog{flex:1;height:5px;border-radius:5px;background:rgba(157,176,208,.22);overflow:hidden}.sf-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#63f2e4,#ffd84f 55%,#ff86b4);border-radius:5px}",
-      ".sf-x{background:#0e2145;border:1px solid #223a68;color:#eaf1ff;width:34px;height:34px;border-radius:50%;font-size:16px;line-height:1}",
+      ".sf-x{background:#0e2145;border:1px solid #223a68;color:#eaf1ff;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;flex:none;box-sizing:border-box;border-radius:50%;font-size:18px;line-height:1}",
       ".sf-ttl{position:relative;z-index:3;text-align:center;font-size:13px;color:#9db0d0;padding:10px 16px 0}",
       "@keyframes sfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
       ".sf-bot{position:relative;z-index:3;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:center;align-items:center;gap:16px}",
       ".sf-pp{width:62px;height:62px;border-radius:50%;border:2px solid #e9c977;background:#0e2145;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 24px rgba(211,177,93,.4),0 0 0 4px rgba(211,177,93,.14)}",
       ".sf-sk{width:54px;height:54px;padding:3px;border-radius:50%;border:1px solid #223a68;background:#0e2145;color:#9db0d0;font-size:13px;font-weight:800}",
       ".sf-tm{font-size:13px;color:#9db0d0;min-width:84px;text-align:center}",
+      /* التكبير البديل (آيفون) */
+      "@media (orientation:portrait){.sf-pl.sf-max{width:100vh;width:100dvh;height:100vw;right:auto;bottom:auto;left:100vw;transform-origin:0 0;transform:rotate(90deg);padding:0 env(safe-area-inset-bottom,0px) 0 env(safe-area-inset-top,0px);box-sizing:border-box}.sf-pl.sf-max .sf-top{padding-top:10px}.sf-pl.sf-max .sf-bot{padding:4px 20px 10px}}",
+      ".sf-pl.sf-max .sf-ttl{display:none}",
       /* الاختبار */
       ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
       ".sf-q h3{margin:0 0 6px;font-size:13px;opacity:.8;font-weight:600}.sf-q h2{margin:0 0 16px;font-size:21px;line-height:1.9}",
@@ -147,7 +150,7 @@
     var h = el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>الطريق إلى صفوة الحفاظ</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>');
     var hb = el("button", "sf-help", "؟"); hb.type = "button"; hb.setAttribute("data-gdh", "1"); hb.setAttribute("data-gk", "how");
     hb.title = "إعادة الشرح"; hb.setAttribute("aria-label", "إعادة الشرح");
-    hb.style.cssText = "position:absolute;top:10px;inset-inline-end:10px;width:38px;height:38px;min-width:0;padding:0;border-radius:50%;font-size:20px;font-weight:800";
+    hb.style.cssText = "position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;box-sizing:border-box;border-radius:50%;font-size:20px;font-weight:800";
     h.style.position = "relative"; h.appendChild(hb);
     root.appendChild(h);
     if (view.ep == null) renderHome(); else renderEp(EPISODES[view.ep]);
@@ -173,6 +176,7 @@
     back.addEventListener("click", function () { view.ep = null; render(); });
     root.appendChild(back);
     if (window.SafwaMap) root.appendChild(window.SafwaMap(ep, state[ep.id]));
+    root.appendChild(offButton(ep));
     ep.sections.forEach(function (s, i) {
       var ok = done(ep, i), open = unlocked(ep, i);
       var sc = state[ep.id] && state[ep.id][i] ? state[ep.id][i].s : null;
@@ -187,6 +191,31 @@
 
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
+  var OFF = "msafwa-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
+  function offFiles(ep) { return [ep.audio, "data/safwa/" + ep.id + ".sync.json?v=2", "img/safwa/sheikh.webp", "img/safwa/aca.webp", "img/safwa/bird.webp"]; }
+  function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
+    if (offUrl[ep.id]) return Promise.resolve(true);
+    if (!window.caches) return Promise.resolve(false);
+    return caches.open(OFF).then(function (c) { return c.match(ep.audio); }).then(function (r) {
+      if (!r) return false;
+      return r.blob().then(function (b) { offUrl[ep.id] = URL.createObjectURL(b); return true; });
+    }).catch(function () { return false; });
+  }
+  function offButton(ep) {
+    var b = el("button", "sf-dl", "⬇ تنزيل للحضور بلا إنترنت"); b.type = "button";
+    b.style.cssText = "display:block;width:100%;margin:10px 0";
+    function ok() { b.textContent = "✓ محفوظة، تعمل بلا إنترنت"; b.disabled = true; }
+    offReady(ep).then(function (y) { if (y) ok(); });
+    b.addEventListener("click", function () {
+      if (!window.caches) { b.textContent = "متصفحك لا يدعم الحفظ بلا إنترنت"; return; }
+      b.disabled = true; b.textContent = "جارٍ التنزيل… أبقِ الصفحة مفتوحة";
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      caches.open(OFF).then(function (c) { return c.addAll(offFiles(ep)); }).then(function () { return offReady(ep); })
+        .then(function (y) { if (!y) throw 0; ok(); })
+        .catch(function () { b.disabled = false; b.textContent = "تعذّر التنزيل، اضغط للمحاولة مرة أخرى"; });
+    });
+    return b;
+  }
   function closePlayer() {
     if (!pl) return;
     try { cancelAnimationFrame(pl.raf); if (pl.stage) pl.stage.destroy(); pl.audio.pause(); pl.audio.removeAttribute("src"); pl.audio.load(); } catch (e) {}
@@ -202,7 +231,7 @@
       '<div class="sf-ttl">' + num(ep.no) + "." + num(i + 1) + " · " + esc(sec.title) + "</div>" +
       '<div class="sf-stage"></div><div class="sf-capwrap"><div class="sf-cap" aria-live="polite"></div></div>' +
       '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gT)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gT)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gP)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gP)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><span class="sf-tm" style="visibility:hidden"></span></div>';
-    var audio = new Audio(); audio.preload = "auto"; audio.src = ep.audio;
+    var audio = new Audio(); audio.preload = "auto"; audio.src = offUrl[ep.id] || ep.audio;
     /* فتح الصوت داخل لمسة المستخدم (صامتًا)، ثم لا يُسمَع إلا بعد انتهاء المقدمة وظهور الشيخ */
     audio.muted = true; try { var un = audio.play(); if (un && un.catch) un.catch(function () {}); } catch (e) {}
     var started = false, introOk = false, metaOk = false;
@@ -274,7 +303,9 @@
     }
   }
 
+  var lastPos = -1;
   function quiz(ep, i, node) {
+    node.classList.remove("sf-max");
     var sec = ep.sections[i], qi = 0, score = 0;
     node.querySelectorAll(".sf-stage,.sf-capwrap,.sf-bot,.sf-prog").forEach(function (x) { x.style.display = "none"; });
     var box = el("div", "sf-q"); node.appendChild(box);
@@ -285,6 +316,9 @@
       var answered = false;
       var order = q.o.map(function (_, k) { return k; });
       for (var m = order.length - 1; m > 0; m--) { var r = Math.floor(Math.random() * (m + 1)), tmp = order[m]; order[m] = order[r]; order[r] = tmp; }
+      var at = order.indexOf(q.a);
+      if (at === lastPos && order.length > 1) { var sw = (at + 1 + Math.floor(Math.random() * (order.length - 1))) % order.length, x0 = order[sw]; order[sw] = order[at]; order[at] = x0; at = sw; }
+      lastPos = at;
       order.forEach(function (oi) {
         var o = q.o[oi];
         var b = el("button", "sf-o", verse(esc(o))); b.type = "button"; b.setAttribute("data-i", oi);
@@ -325,6 +359,7 @@
   function init() {
     root = D.getElementById("safwaRoot"); if (!root) return;
     load(); css(); render();
+    EPISODES.forEach(offReady);
     /* إعادة رسم الخريطة عند فتح الخانة حتى تطابق الشخصية الجنس الحالي */
     D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('nav button[data-t="how"]')) setTimeout(render, 0); });
   }

@@ -313,7 +313,7 @@
       ".sf-ec-t{margin-top:calc(var(--cs)*.05);font-size:clamp(11px,calc(var(--cs)*.15),17px);font-weight:800;line-height:1.35;color:#fff}",
       "@keyframes ecIn{from{opacity:0;transform:translateY(18px) scale(.5) rotate(-5deg)}to{opacity:1;transform:none}}@keyframes ecOut{to{opacity:0;transform:translateY(-12px) scale(.8)}}@keyframes ecFl{50%{translate:0 -5px}}",
       ".sf-capwrap{width:min(calc(100% - 24px),900px);align-self:center;box-sizing:border-box}",
-      ".sf-fs{background:#0e2145;border:1px solid #223a68;color:#eaf1ff;width:34px;height:34px;border-radius:50%;font-size:15px;line-height:1}",
+      ".sf-fs{background:#0e2145;border:1px solid #223a68;color:#eaf1ff;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;flex:none;box-sizing:border-box;border-radius:50%;font-size:20px;line-height:1}",
       /* ===== مقدمة احترافية ===== */
       ".sf-ix{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;overflow:hidden;cursor:pointer;direction:rtl;font-family:inherit;color:#fff;background:#040a1b}",
             ".sf-ix.out{animation:ixOut .95s cubic-bezier(.65,0,.25,1) forwards;pointer-events:none}",
@@ -418,9 +418,19 @@
 
     /* زر ملء الشاشة */
     var top = node.querySelector(".sf-top");
-    if (top && !top.querySelector(".sf-fs") && (node.requestFullscreen || node.webkitRequestFullscreen)) {
+    if (top && !top.querySelector(".sf-fs")) {
       var fsb = el("button", "sf-fs", "⛶"); fsb.type = "button"; fsb.setAttribute("aria-label", "ملء الشاشة");
-      fsb.addEventListener("click", function (e) { e.stopPropagation(); try { if (D.fullscreenElement || D.webkitFullscreenElement) { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } else { (node.requestFullscreen || node.webkitRequestFullscreen).call(node); } } catch (x) {} });
+      fsb.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var req = node.requestFullscreen || node.webkitRequestFullscreen;
+        var relay = function () { setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 60); };
+        var soft = function () { node.classList.toggle("sf-max"); relay(); };
+        try {
+          if (D.fullscreenElement || D.webkitFullscreenElement) { (D.exitFullscreen || D.webkitExitFullscreen).call(D); }
+          else if (req && !node.classList.contains("sf-max")) { var p = req.call(node); if (p && p.catch) p.catch(soft); }
+          else soft();
+        } catch (x) { soft(); }
+      });
       top.appendChild(fsb);
     }
 
