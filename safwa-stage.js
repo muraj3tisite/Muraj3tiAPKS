@@ -293,6 +293,52 @@
       ".sf-in-bar{position:relative;width:min(60vw,240px);height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:10px;opacity:0;animation:inUp calc(var(--k)*.5s) ease both;animation-delay:calc(var(--k)*2.9s)}.sf-in-bar i{position:absolute;inset:0;transform-origin:100% 50%;transform:scaleX(0);background:linear-gradient(90deg,#63f2e4,#ffd84f,#ff86b4,#cf72f2);animation:inBar calc(var(--k)*.9s) linear both;animation-delay:calc(var(--k)*3s)}",
       "@keyframes inUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes inBar{to{transform:scaleX(1)}}",
       ".sf-in-skip{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:0;right:0;font-size:12px;color:#9db0d0;opacity:.0;animation:inUp .5s ease 1.2s both}",
+      /* ===== الشيخ (صورة) + التخطيط الكامل ===== */
+      ".sf-pl{height:100vh;height:100dvh}",
+      ".sf-stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden}",
+      ".sf-fig{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:2;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.9,.25,1)}",
+      ".sf-stage.pre .sf-fig{opacity:0;transform:translate(-50%,40px) scale(.97)}",
+      ".sf-halo{position:absolute;left:50%;top:6%;width:84%;height:84%;margin-left:-42%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,150,.34),rgba(255,210,120,0) 66%);opacity:.6;pointer-events:none}",
+      ".sf-shk{position:absolute;inset:0;transform-origin:50% 95%;will-change:transform;filter:drop-shadow(0 12px 22px rgba(0,0,0,.42))}",
+      ".sf-shimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}",
+      ".sf-mouth{position:absolute;left:46.8%;top:31.2%;width:3.1%;height:2.7%;border-radius:50%;background:radial-gradient(ellipse at 50% 75%,#4a231f 0 25%,#241512 65%);opacity:0;transform:translate(-50%,-50%) scaleY(.05);pointer-events:none}",
+      ".sf-cards{position:absolute;inset:0;z-index:4;pointer-events:none}",
+      ".sf-ec{position:absolute;top:var(--ty);width:var(--cs);padding:calc(var(--cs)*.09) calc(var(--cs)*.06) calc(var(--cs)*.08);border-radius:calc(var(--cs)*.24);background:linear-gradient(160deg,rgba(18,40,84,.82),rgba(8,20,48,.78));border:1.5px solid rgba(255,255,255,.26);box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(255,214,120,.18);text-align:center;animation:ecIn .6s cubic-bezier(.2,1.4,.35,1) both,ecFl 3.2s ease-in-out .7s infinite;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}",
+      ".sf-ec.l{left:var(--lx)}.sf-ec.r{right:var(--rx)}",
+      ".sf-ec.out{animation:ecOut .45s ease forwards}",
+      ".sf-ec-i{width:62%;margin:0 auto}.sf-ec-i svg{width:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}",
+      ".sf-ec-t{margin-top:calc(var(--cs)*.05);font-size:clamp(11px,calc(var(--cs)*.15),17px);font-weight:800;line-height:1.35;color:#fff}",
+      "@keyframes ecIn{from{opacity:0;transform:translateY(18px) scale(.5) rotate(-5deg)}to{opacity:1;transform:none}}@keyframes ecOut{to{opacity:0;transform:translateY(-12px) scale(.8)}}@keyframes ecFl{50%{translate:0 -5px}}",
+      ".sf-capwrap{width:min(calc(100% - 24px),900px);align-self:center;box-sizing:border-box}",
+      ".sf-fs{background:#0e2145;border:1px solid #223a68;color:#eaf1ff;width:34px;height:34px;border-radius:50%;font-size:15px;line-height:1}",
+      /* ===== مقدمة احترافية ===== */
+      ".sf-ix{position:absolute;inset:0;z-index:20;overflow:hidden;cursor:pointer;direction:rtl;font-family:inherit;color:#fff;background:#040a1b}",
+      ".sf-ix *{animation-play-state:paused}.sf-ix.go:not(.paused) *{animation-play-state:running}",
+      ".sf-ix.out{animation:ixOut .95s cubic-bezier(.65,0,.25,1) forwards;pointer-events:none}",
+      "@keyframes ixOut{0%{clip-path:circle(150% at 50% 62%)}100%{clip-path:circle(0% at 50% 62%)}}",
+      ".sf-ix-bg{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 40%,#0f3d3a 0%,#0a1f40 48%,#040a1b 100%);animation:ixBg 4s ease-out both}@keyframes ixBg{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}",
+      ".sf-ix-rays{position:absolute;left:50%;top:40%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.0) 0 9deg,rgba(255,214,120,.075) 9deg 12deg);-webkit-mask:radial-gradient(closest-side,#000 6%,transparent 62%);mask:radial-gradient(closest-side,#000 6%,transparent 62%);opacity:0;animation:ixRays 4s linear both}@keyframes ixRays{0%{opacity:0;transform:rotate(0)}25%{opacity:1}100%{opacity:.8;transform:rotate(40deg)}}",
+      ".sf-ix-dust i{position:absolute;border-radius:50%;background:#ffe6a3;box-shadow:0 0 8px 2px rgba(255,214,120,.7);opacity:0;animation:ixDust 3.4s ease-in-out infinite}@keyframes ixDust{0%{opacity:0;transform:translateY(16px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-70px)}}",
+      ".sf-ix-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);text-align:center;padding:0 16px;transition:transform .9s}",
+      ".sf-ix.out .sf-ix-core{transform:scale(1.25)}",
+      ".sf-ix-stack{position:relative;display:flex;align-items:center;justify-content:center;--L:clamp(84px,25vw,132px);--G:clamp(30px,8vw,52px);padding:calc(var(--L)*.28)}",
+      ".sf-ix-ring{position:absolute;left:50%;top:50%;width:calc(var(--L)*2 + var(--G)*1 + var(--L)*.9);height:calc(var(--L)*2 + var(--G)*1 + var(--L)*.9);transform:translate(-50%,-50%) rotate(-90deg);overflow:visible}",
+      ".sf-ix-ring circle{fill:none;stroke:url(#ixg);stroke:#e9c977;stroke-width:.55;stroke-linecap:round;stroke-dasharray:305;stroke-dashoffset:305;opacity:.0;animation:ixRing 1.6s cubic-bezier(.4,0,.2,1) .15s both}@keyframes ixRing{0%{stroke-dashoffset:305;opacity:1}60%{opacity:1}100%{stroke-dashoffset:0;opacity:.35}}",
+      ".sf-ix-row{position:relative;display:flex;direction:ltr;align-items:center;justify-content:center;gap:var(--G)}",
+      ".sf-ix-lg{position:relative;width:var(--L);height:var(--L);flex:0 0 auto}.sf-ix-lg img{width:100%;height:100%;display:block;object-fit:contain}",
+      ".sf-ix-lg.aca{border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px rgba(233,201,119,.85),0 12px 40px rgba(0,0,0,.5),0 0 60px rgba(233,201,119,.35);animation:ixAca 2.6s cubic-bezier(.2,.8,.2,1) .35s both}",
+      "@keyframes ixAca{0%{opacity:0;filter:blur(12px);transform:translateX(calc((var(--L) + var(--G))/-2)) scale(.55)}30%{opacity:1;filter:blur(0);transform:translateX(calc((var(--L) + var(--G))/-2)) scale(1.06)}55%{transform:translateX(calc((var(--L) + var(--G))/-2)) scale(1)}100%{opacity:1;filter:blur(0);transform:none}}",
+      ".sf-ix-lg.bird{filter:drop-shadow(0 10px 22px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(99,242,228,.35));animation:ixBird 2.2s cubic-bezier(.2,.8,.2,1) 1.2s both}",
+      "@keyframes ixBird{0%{opacity:0;transform:translateX(calc((var(--L) + var(--G))/2)) scale(.4) rotate(-200deg)}70%{opacity:1}100%{opacity:1;transform:none}}",
+      ".sf-ix-sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:ixSheen 1.1s ease-in-out 1s both}@keyframes ixSheen{to{transform:translateX(120%)}}",
+      ".sf-ix-sep{width:2px;height:calc(var(--L)*.75);position:absolute;left:50%;top:50%;margin:calc(var(--L)*-.375) 0 0 -1px}.sf-ix-sep i{display:block;width:100%;height:100%;background:linear-gradient(transparent,#e9c977,transparent);transform:scaleY(0);transform-origin:50% 50%;animation:ixSep .8s ease 2s both}@keyframes ixSep{to{transform:scaleY(1)}}",
+      ".sf-ix-names{display:flex;direction:ltr;gap:var(--G,40px);justify-content:center;width:100%;font-size:clamp(13px,3.6vw,17px);font-weight:800;color:#cfe0ff;opacity:0;animation:ixUp .7s ease 2.3s both}.sf-ix-names b{min-width:calc(clamp(84px,25vw,132px) + 10px);text-align:center}",
+      ".sf-ix-line{width:0;height:2px;background:linear-gradient(90deg,transparent,#e9c977,transparent);animation:ixLine 1s ease 2.4s both}@keyframes ixLine{to{width:min(70vw,320px)}}",
+      ".sf-ix-t1{font-size:clamp(26px,8vw,46px);font-weight:800;line-height:1.5;background:linear-gradient(90deg,#63f2e4,#ffe9a0 50%,#ffb0cf);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:ixTitle 1s cubic-bezier(.2,.9,.3,1) 2.5s both}",
+      "@keyframes ixTitle{from{opacity:0;transform:translateY(22px) scale(.92);letter-spacing:.14em}to{opacity:1;transform:none;letter-spacing:0}}",
+      ".sf-ix-t2{font-size:clamp(14px,4vw,19px);font-weight:700;color:#ffe3a0;opacity:0;animation:ixUp .8s ease 2.85s both}",
+      "@keyframes ixUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
+      ".sf-ix-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,236,170,.55),transparent 60%);opacity:0;animation:ixFl .9s ease-out 3.25s both}@keyframes ixFl{0%{opacity:0}30%{opacity:1}100%{opacity:0}}",
       "@media(prefers-reduced-motion:reduce){.sf-in-ring,.sf-amb i,.sf-card .fl{animation:none!important}}"
     ].join("\n");
     D.head.appendChild(s);
@@ -319,197 +365,155 @@
     P.forEach(function (p, i) { for (var k = p.a; k <= p.b; k++) pageOf[k] = i; });
     var CU = resolveCues(a, sec.cues || (W.SafwaStage.CUES[o.ep.id] || [])[o.idx]);
     var stage = node.querySelector(".sf-stage"), wrap = node.querySelector(".sf-capwrap"), cap = node.querySelector(".sf-cap");
-    var secG = glyph(SECG[sec.icon] || "spark");
     var amb = [["8%", "12%", 90, "gT"], ["80%", "8%", 120, "gM"], ["70%", "62%", 70, "gG"], ["4%", "58%", 100, "gP"], ["46%", "4%", 60, "gO"]].map(function (b) {
-      return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg," + GR[b[3]][0] + "," + GR[b[3]][1] + ');animation-delay:-' + (b[2] % 9) + 's"></i>';
+      return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg,rgba(" + 0 + ",0,0,0)," + 'rgba(0,0,0,0));opacity:.0"></i>';
     }).join("");
-    stage.innerHTML = '<div class="sf-amb">' + amb + '</div><div class="sf-motif"></div>' + sheikhSVG();
-    stage.classList.add("pre"); wrap.classList.add("pre");
-    var svg = stage.querySelector(".sf-sheikh"), cards = svg.querySelector(".sf-cards"), motif = stage.querySelector(".sf-motif");
-    var q = function (c) { return svg.querySelector(c); };
-    var headEl = q(".sh-head"), bodyEl = q(".sh-body"), halo = q(".sh-halo"), mo = q(".sh-mo"), mt = q(".sh-mt"), glint = q(".sh-glint"), torsoEl = q(".sh-torso");
+    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="img/safwa/sheikh.webp" draggable="false"><i class="sf-mouth"></i></div></div><div class="sf-cards"></div>';
+    var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), mouth = stage.querySelector(".sf-mouth"), cards = stage.querySelector(".sf-cards");
+    stage.classList.add("pre");
 
-    /* ---- الذراعان ---- */
-    function mkArm(cls, sh, outward) {
-      var g = q(".ar." + cls), A = {
-        g: g, sh: sh, out: outward, side: cls === "l" ? 1 : -1, ua: g.querySelector(".ua"), uao: g.querySelector(".ua-o"), uah: g.querySelector(".ua-h"),
-        fa: g.querySelector(".fa"), fao: g.querySelector(".fa-o"), fah: g.querySelector(".fa-h"), cf: g.querySelector(".cf"), cfo: g.querySelector(".cf-o"), cb: g.querySelector(".cb"),
-        hd: g.querySelector(".hd"), fg: [].slice.call(g.querySelectorAll(".hd-in > .hd-fg > .fg")), th: g.querySelector(".hd-in > .th"),
-        x: S0(0), y: S0(0), p: S0(0), d: S0(0), hp: [], tx: 0, ty: 0, tp: 0, td: 0, ts: "clasp", init: false
-      };
-      for (var i = 0; i < 10; i++) A.hp.push(0);
-      return A;
+    /* زر ملء الشاشة */
+    var top = node.querySelector(".sf-top");
+    if (top && !top.querySelector(".sf-fs") && (node.requestFullscreen || node.webkitRequestFullscreen)) {
+      var fsb = el("button", "sf-fs", "⛶"); fsb.type = "button"; fsb.setAttribute("aria-label", "ملء الشاشة");
+      fsb.addEventListener("click", function (e) { e.stopPropagation(); try { if (D.fullscreenElement || D.webkitFullscreenElement) { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } else { (node.requestFullscreen || node.webkitRequestFullscreen).call(node); } } catch (x) {} });
+      top.appendChild(fsb);
     }
-    var ARMS = [mkArm("l", SH.L, -1), mkArm("r", SH.R, 1)];
-    function shapeVec(name) { var h = HS[name] || HS.relax, v = []; for (var i = 0; i < 4; i++) v.push(h[i][0]); for (i = 0; i < 4; i++) v.push(h[i][1]); v.push(h[4][0], h[4][1]); return v; }
-    var curPose = "", poseHeld = 0, beatP = 9, beatAmp = 1, lastBeat = -9;
-    function setPose(name, hold, t) {
-      var p = POSES[name] || POSES.rest; curPose = name; poseHeld = hold ? t + hold : 0;
-      [p.L, p.R].forEach(function (c, i) { var A = ARMS[i]; A.tx = c.x; A.ty = c.y; A.tp = c.p; A.td = c.d; A.ts = c.s; A.tv = shapeVec(c.s); if (!A.init) { A.init = true; A.x.x = c.x; A.y.x = c.y; A.p.x = c.p; A.d.x = c.d; A.hp = A.tv.slice(); } });
-    }
-    function seg(pa, pb, w, off, col) { /* مسار قطعة مع إزاحة للإضاءة */ }
-    function line(el_, x1, y1, x2, y2, w) { el_.setAttribute("d", "M" + f1(x1) + " " + f1(y1) + "L" + f1(x2) + " " + f1(y2)); el_.setAttribute("stroke-width", w); }
-    function drawArm(A, t, e, beat) {
-      var bp = 0, bd = 0;
-      if (beat > 0 && beat < 1) { var sn = Math.sin(Math.PI * beat); bp = 9 * sn * beatAmp * A.side; bd = 5 * sn * A.side * beatAmp; }
-      var br = Math.sin(t * 1.25 + (A.side > 0 ? 0 : 1.3)) * 2.2;
-      var ex = A.x.x + Math.sin(t * 0.7 + A.side) * 1.4, ey = A.y.x + br * 0.6, ph = (A.p.x + bp + Math.sin(t * 0.9 + A.side * 2) * 1.2) * Math.PI / 180, dir = A.d.x + bd;
-      var r = { ex: ex, ey: ey, wx: ex + FA * Math.cos(ph), wy: ey + FA * Math.sin(ph) }, S = A.sh;
-      line(A.uao, S.x, S.y, r.ex, r.ey, 94); line(A.ua, S.x, S.y, r.ex, r.ey, 88);
-      var fx = r.wx - r.ex, fy = r.wy - r.ey, fl = Math.sqrt(fx * fx + fy * fy) || 1, fux = fx / fl, fuy = fy / fl;
-      line(A.fao, r.ex, r.ey, r.wx, r.wy, 82); line(A.fa, r.ex, r.ey, r.wx, r.wy, 76);
-      /* إضاءة جانبية */
-      function hl(path, x1, y1, x2, y2, w) { var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1, px = -dy / L, py = dx / L; if (px * -0.6 + py * -0.8 < 0) { px = -px; py = -py; } var o2 = w * 0.3; line(path, x1 + px * o2, y1 + py * o2, x2 + px * o2, y2 + py * o2, w * 0.28); }
-      hl(A.uah, S.x, S.y, r.ex, r.ey, 88); hl(A.fah, r.ex, r.ey, r.wx, r.wy, 76);
-      /* الكُمّ عند المعصم */
-      var cx0 = r.wx - fux * 30, cy0 = r.wy - fuy * 30;
-      line(A.cfo, cx0, cy0, r.wx + fux * 4, r.wy + fuy * 4, 88); line(A.cf, cx0, cy0, r.wx + fux * 2, r.wy + fuy * 2, 82);
-      A.cb.setAttribute("cx", f1(r.wx - fux * 14 - fuy * 20 * A.side)); A.cb.setAttribute("cy", f1(r.wy - fuy * 14 + fux * 20 * A.side));
-      A.hd.setAttribute("transform", "translate(" + f1(r.wx + fux * 4) + " " + f1(r.wy + fuy * 4) + ") rotate(" + f1(dir + 90) + ") scale(" + (A.side > 0 ? 1.28 : -1.28) + " 1.28)");
-      var v = A.hp, i;
-      for (i = 0; i < 4; i++) {
-        var F = FINGERS[i], th = v[i] * Math.PI / 180, cu = v[4 + i], l1 = F.a * (1 - 0.5 * cu), l2 = F.b * (1 - 0.92 * cu);
-        var x1 = F.x + Math.sin(th) * l1, y1 = F.y - Math.cos(th) * l1, th2 = th - cu * 0.6, x2 = x1 + Math.sin(th2) * l2, y2 = y1 - Math.cos(th2) * l2, ls = A.fg[i].children;
-        sa(ls[0], F.x, F.y, x1, y1); sa(ls[1], x1, y1, x2, y2); sa(ls[2], F.x, F.y, x1, y1); sa(ls[3], x1, y1, x2, y2);
+
+    /* ---- التخطيط: الشيخ في الأسفل بحجم كامل، والبطاقات بعيدة عنه في الأعلى أو على الجانبين ---- */
+    var AR = 818 / 702, lay = { cs: 110 };
+    function layout() {
+      var Wd = stage.clientWidth, Hd = stage.clientHeight; if (!Wd || !Hd) return;
+      var land = Wd > Hd * 1.2, figH, figW, cs, lx, rx, ty;
+      if (land) {
+        figH = Hd * 0.97; figW = figH * AR; if (figW > Wd * 0.6) { figW = Wd * 0.6; figH = figW / AR; }
+        var sideW = (Wd - figW) / 2; cs = Math.max(70, Math.min(sideW * 0.8, Hd * 0.4, 190));
+        lx = (sideW - cs) / 2; rx = lx; ty = Hd * 0.3;
+      } else {
+        var cs0 = Math.min(Wd * 0.36, 150);
+        figW = Math.min(Wd * 1.0, (Hd - cs0 * 1.2 - 14) * AR); figH = figW / AR;
+        if (figH < Hd * 0.46) { figH = Hd * 0.46; figW = figH * AR; }
+        var topH = Math.max(0, Hd - figH); cs = Math.max(64, Math.min(cs0, topH - 10));
+        lx = Math.max(6, Wd * 0.05); rx = lx; ty = Math.max(4, (topH - cs * 1.18) / 2);
       }
-      var ta = v[8] * Math.PI / 180, tc = v[9], t1 = 30 * (1 - 0.45 * tc), t2 = 26 * (1 - 0.8 * tc), bx = 29, byy = -14;
-      var tx1 = bx + Math.sin(ta) * t1, ty1 = byy - Math.cos(ta) * t1, ta2 = ta - tc * 0.9, tx2 = tx1 + Math.sin(ta2) * t2, ty2 = ty1 - Math.cos(ta2) * t2, tl = A.th.children;
-      sa(tl[0], bx, byy, tx1, ty1); sa(tl[1], tx1, ty1, tx2, ty2); sa(tl[2], bx, byy, tx1, ty1); sa(tl[3], tx1, ty1, tx2, ty2);
+      fig.style.width = figW + "px"; fig.style.height = figH + "px";
+      stage.style.setProperty("--cs", cs.toFixed(0) + "px"); stage.style.setProperty("--lx", lx.toFixed(0) + "px"); stage.style.setProperty("--rx", rx.toFixed(0) + "px"); stage.style.setProperty("--ty", ty.toFixed(0) + "px");
     }
-    function sa(l, x1, y1, x2, y2) { l.setAttribute("x1", f1(x1)); l.setAttribute("y1", f1(y1)); l.setAttribute("x2", f1(x2)); l.setAttribute("y2", f1(y2)); }
-    setPose("rest", 0, 0);
+    layout();
+    var ro = null; try { ro = new ResizeObserver(layout); ro.observe(stage); } catch (e) { W.addEventListener("resize", layout); }
 
-    /* ---- بطاقات المؤثر: موضع ثابت متناوب يمين/يسار بجانب الشيخ ---- */
-    var SLOT = [{ x: 428, y: 212 }, { x: 928, y: 212 }], slotN = 0, shown = [];
-    function addCard(e, label, t) {
-      var sl = SLOT[slotN++ % 2], g = D.createElementNS("http://www.w3.org/2000/svg", "g");
-      g.setAttribute("transform", "translate(" + sl.x + " " + sl.y + ")");
-      var fan = [[-70, -128, -18], [0, -152, 0], [70, -128, 18]].map(function (m, i) {
-        return '<g class="sf-mini" style="animation-delay:' + (0.18 + i * 0.12) + "s;--r:" + m[2] + 'deg"><svg x="' + (m[0] - 19) + '" y="' + (m[1] - 19) + '" width="38" height="38" viewBox="0 0 64 64">' + (IC[EMO[e] || e] || IC.spark)() + "</svg></g>";
-      }).join("");
-      g.innerHTML = '<g class="sf-card"><g class="fl"><rect x="-100" y="-108" width="200" height="222" rx="46" fill="#0b1b3a" fill-opacity=".52" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/>' +
-        '<rect x="-100" y="-108" width="200" height="222" rx="46" fill="url(#gW)" opacity=".1"/><circle cx="0" cy="-34" r="66" fill="url(#shHalo)" opacity=".8"/>' +
-        '<svg x="-60" y="-96" width="120" height="120" viewBox="0 0 64 64">' + (IC[EMO[e] || e] || IC.spark)() + "</svg>" +
-        '<text x="0" y="82" text-anchor="middle" direction="rtl" font-size="26" font-weight="800" fill="#fff" font-family="inherit">' + esc(label || "") + "</text></g></g>" + (RM ? "" : fan);
-      cards.appendChild(g);
-      var tx = g.querySelector("text"); try { var wd = tx.getComputedTextLength(); if (wd > 176) tx.setAttribute("transform", "scale(" + (176 / wd).toFixed(3) + " 1)"); } catch (x) {}
-      shown.push(g); return g;
+    /* ---- بطاقات الإيموجي ---- */
+    var side = 0, shown = null, hideT = 0;
+    function addCard(e, label) {
+      var s = side++ % 2 ? "r" : "l", g = el("div", "sf-ec " + s);
+      g.innerHTML = '<div class="sf-ec-i">' + glyph(e) + '</div><div class="sf-ec-t">' + esc(label || "") + "</div>";
+      cards.appendChild(g); return g;
     }
     function hideCard(g) {
-      var c = g.querySelector(".sf-card"); if (c) c.classList.add("out");
-      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); var k = shown.indexOf(g); if (k > -1) shown.splice(k, 1); }, 500);
+      if (!g) return; g.classList.add("out");
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 480);
     }
-    function clearCards() { shown.slice().forEach(function (g) { if (g.parentNode) g.parentNode.removeChild(g); }); shown = []; }
-    var VSP = [[520, 96], [826, 96], [586, 66], [760, 66]], vspN = 0;
-    function verseSpark() {
-      if (RM) return; var m = VSP[vspN++ % VSP.length], g = D.createElementNS("http://www.w3.org/2000/svg", "g");
-      g.setAttribute("class", "sf-vsp"); g.innerHTML = '<svg x="' + (m[0] - 17) + '" y="' + (m[1] - 17) + '" width="34" height="34" viewBox="0 0 64 64">' + IC.spark() + "</svg>"; cards.appendChild(g);
-      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 2300);
-    }
+    function clearCards() { while (cards.firstChild) cards.removeChild(cards.firstChild); shown = null; }
     function flash() { if (RM) return; var f = el("div", "sf-flash"); stage.appendChild(f); f.addEventListener("animationend", function () { if (f.parentNode) f.parentNode.removeChild(f); }); }
 
-    /* ---- أحداث المؤثرات حسب الزمن الفعلي للكلمة ---- */
-    var EV = CU.map(function (c, i) { var t0 = T[c.i][0]; return { c: c, tp: t0 - 0.3, tc: t0 - 0.04, te: 0 }; });
-    EV.forEach(function (v, i) { var nx = EV[i + 1]; v.te = Math.max(v.tc + 2.1, Math.min(nx ? nx.tc - 0.25 : 1e9, v.tc + 4.8)); });
-    var ep_ = 0, ec_ = 0, activeEv = null;
+    /* ---- أحداث المؤثرات: تظهر مع الكلمة وتغيب عند نهاية العبارة ---- */
+    var EV = CU.map(function (c) {
+      var i0 = c.i, k = i0, lim = Math.min(a.toks.length - 1, i0 + 10);
+      while (k < lim && !(/[.؟!،؛:]["»}]*$/.test(a.toks[k]) || a.toks[k] === "*")) k++;
+      var tc = T[i0][0] - 0.04, endT = T[k][1] + 0.35;
+      return { c: c, tc: tc, te: Math.max(tc + 1.7, Math.min(tc + 4.2, endT)) };
+    });
+    EV.forEach(function (v, i) { var nx = EV[i + 1]; if (nx) v.te = Math.max(v.tc + 1.0, Math.min(v.te, nx.tc - 0.2)); });
+    var ec_ = 0;
 
-    /* ---- مقدمة احترافية: شعار التطبيق + شعار الأكاديمية ثم يظهر الشيخ ثم يبدأ النص مع الصوت ---- */
-    var K = o.quick ? 0.62 : 1, introMs = Math.round(3950 * K), introDone = false, introEl = null, timers = [];
+    /* ---- مقدمة احترافية داخل الفيديو: تبدأ مع بداية الصوت، ولا تظهر الكلمات إلا بعد انتهائها ---- */
+    var hasIntro = !o.quick, IN_OUT = 3.5, IN_END = 4.5, introEl = null, introStarted = !hasIntro, introDone = !hasIntro, introT0 = 0, timers = [];
     function later(fn, ms) { var h = setTimeout(fn, ms); timers.push(h); return h; }
-    var orbs = [["spark", "12%", "14%", 34, 0.6], ["heart", "84%", "20%", 40, 0.9], ["book", "10%", "76%", 44, 1.3], ["drop", "86%", "74%", 32, 1.1], ["bird", "50%", "9%", 46, 1.6]]
-      .map(function (b) { return '<div class="sf-in-orb" style="left:' + b[1] + ";top:" + b[2] + ";--s:" + b[3] + "px;--d:" + b[4] + '">' + glyph(b[0]) + "</div>"; }).join("");
-    introEl = el("div", "sf-intro", '<div class="sf-in-glow"></div><div class="sf-in-ring"></div>' + orbs +
-      '<div class="sf-in-row"><div class="sf-in-aca"><img alt="أكاديمية الصفوة" src="' + (o.logoAca || "img/safwa-logo.png") + '"></div><div class="sf-in-x"><i></i></div><div class="sf-in-app"><img alt="مراجعتي" src="' + (o.logoApp || "img/icon-192.png") + '"></div></div>' +
-      '<div class="sf-in-nm"><b>أكاديمية الصفوة</b><b>مراجعتي</b></div>' +
-      '<div class="sf-in-t1">الطريق إلى صفوة الحفاظ</div><div class="sf-in-t2">' + esc(sec.title) + '</div><div class="sf-in-t3">' + esc(o.ep.title) + " · القسم " + num2(o.idx + 1) + '</div><div class="sf-in-bar"><i></i></div>');
-    introEl.style.setProperty("--k", K); stage.appendChild(introEl);
-    function num2(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
-    function finishIntro(skip) {
-      if (introDone) return; introDone = true; timers.forEach(clearTimeout); timers = [];
-      introEl.classList.add("out"); setTimeout(function () { if (introEl && introEl.parentNode) introEl.parentNode.removeChild(introEl); }, 750);
-      stage.classList.remove("pre"); wrap.classList.remove("pre");
-      later(function () { if (o.onReady) o.onReady(); }, skip ? 350 : 850);
+    if (hasIntro) {
+      var dust = ""; for (var q = 0; q < 26; q++) { var r1 = (q * 37 % 100), r2 = (q * 61 % 100), sz = 2 + (q * 7 % 4); dust += '<i style="left:' + r1 + "%;top:" + (40 + r2 * 0.6) + "%;width:" + sz + "px;height:" + sz + "px;animation-delay:" + ((q % 9) * 0.28).toFixed(2) + "s;animation-duration:" + (2.6 + (q % 5) * 0.5).toFixed(1) + 's"></i>'; }
+      introEl = el("div", "sf-ix", '<div class="sf-ix-bg"></div><div class="sf-ix-rays"></div><div class="sf-ix-dust">' + dust + "</div>" +
+        '<div class="sf-ix-core"><div class="sf-ix-stack"><svg class="sf-ix-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/></svg>' +
+        '<div class="sf-ix-row"><div class="sf-ix-lg bird"><img alt="مراجعتي" src="' + (o.logoApp || "img/safwa/bird.webp") + '"></div><div class="sf-ix-sep"><i></i></div><div class="sf-ix-lg aca"><img alt="أكاديمية الصفوة" src="' + (o.logoAca || "img/safwa/aca.webp") + '"><span class="sf-ix-sheen"></span></div></div></div>' +
+        '<div class="sf-ix-names"><b>مراجعتي</b><b>أكاديمية الصفوة</b></div>' +
+        '<div class="sf-ix-line"></div><div class="sf-ix-t1">الطريق إلى صفوة الحفاظ</div><div class="sf-ix-t2">' + esc(o.ep.title) + " · الحلقة " + num2(o.ep.no || 1) + '</div></div><div class="sf-ix-flash"></div>');
+      node.appendChild(introEl);
+      introEl.addEventListener("click", function (ev) { ev.stopPropagation(); finishIntro(true); });
     }
-    introEl.addEventListener("click", function (ev) { ev.stopPropagation(); finishIntro(true); });
-    later(function () { finishIntro(false); }, introMs);
+    function num2(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+    function finishIntro() {
+      if (introDone) return; introDone = true; stage.classList.remove("pre");
+      if (introEl) { introEl.classList.add("out"); var ie = introEl; later(function () { if (ie.parentNode) ie.parentNode.removeChild(ie); }, 1000); }
+    }
+    if (!hasIntro) later(function () { stage.classList.remove("pre"); }, 30);
+    later(function () { if (o.onReady) o.onReady(); }, 0);
 
     /* ---- الحالة ---- */
-    var wi = -1, lastWi = -1, pi = -1, spans = [], st = [], sm = 0, moo = 0, beat = 0, lastT = -1, vAt = -9, lookUp = 0, autoAt = -1, glAt = 4, glP = -1;
+    var wi = -1, pi = -1, spans = [], st = [], sm = 0, moo = 0, beatP = 9, lastBeat = -9, lookUp = 0, vAt = -9, capOn = false, lastT = -1, bump = 0;
+    function setCap(on) { if (on === capOn) return; capOn = on; wrap.classList.toggle("pre", !on); }
     function showPage(i) {
       pi = i; var p = P[i]; cap.innerHTML = ""; spans = []; st = [];
-      cap.className = "sf-cap" + (p.v ? " v" : "") + (p.q ? " q" : ""); wrap.className = "sf-capwrap" + (p.v ? " v" : "") + (p.q ? " q" : "") + (introDone ? "" : " pre");
+      cap.className = "sf-cap" + (p.v ? " v" : "") + (p.q ? " q" : ""); wrap.className = "sf-capwrap" + (p.v ? " v" : "") + (p.q ? " q" : "") + (capOn ? "" : " pre");
       for (var k = p.a; k <= p.b; k++) { var s = el("span", "sf-w fu"); s.textContent = a.toks[k] === "*" ? "•" : verse(a.toks[k]); spans.push(s); cap.appendChild(s); cap.appendChild(D.createTextNode(" ")); }
       void cap.offsetWidth; cap.classList.add("in");
     }
-    function autoPose(t) {
-      var p = P[pi]; if (!p) return;
-      if (p.v) { setPose("verse", 0, t); return; }
-      var calm = pi % 3 === 2, nm = calm ? (pi % 2 ? "rest" : "settle") : AUTO[(pi * 3 + (pi >> 2)) % AUTO.length];
-      setPose(nm, 0, t);
-    }
-    function seek(t) { wi = -2; lastWi = -2; pi = -1; ep_ = 0; ec_ = 0; while (ep_ < EV.length && EV[ep_].tp <= t) ep_++; ec_ = ep_; while (ec_ < EV.length && EV[ec_].tc <= t) ec_++; clearCards(); poseHeld = 0; activeEv = null; }
+    function seek(t) { wi = -2; pi = -1; ec_ = 0; while (ec_ < EV.length && EV[ec_].tc <= t) ec_++; clearCards(); }
+    var tFirst = T[0][0], tLast = T[T.length - 1][1];
 
     function tick(t, playing, dt) {
       dt = dt || 0.016;
+      if (hasIntro && !introStarted && playing) { introStarted = true; introT0 = t; introEl.classList.add("go"); }
+      if (hasIntro && introEl && introStarted) {
+        introEl.classList.toggle("paused", !playing);
+        if (!introDone && t - introT0 >= IN_OUT) finishIntro();
+      }
       var e = 0;
-      if (env && playing && introDone) { var f = t * fps, i0 = Math.floor(f), A = env[i0] || 0, B = env[i0 + 1] != null ? env[i0 + 1] : A; e = (A + (B - A) * (f - i0)) / 99; }
+      if (env && playing) { var f = t * fps, i0 = Math.floor(f), A = env[i0] || 0, B = env[i0 + 1] != null ? env[i0 + 1] : A; e = (A + (B - A) * (f - i0)) / 99; }
       sm += (e - sm) * (1 - Math.exp(-dt * 22));
       if (lastT >= 0 && Math.abs(t - lastT) > 1.2) seek(t);
       lastT = t;
 
-      /* الكلمة والصفحة */
-      var n = T.length; if (wi === -2) { wi = -1; while (wi + 1 < n && T[wi + 1][0] <= t) wi++; lastWi = wi; }
+      var n = T.length; if (wi === -2) { wi = -1; while (wi + 1 < n && T[wi + 1][0] <= t) wi++; }
       while (wi + 1 < n && T[wi + 1][0] <= t) wi++;
       while (wi >= 0 && T[wi][0] > t + 0.02) wi--;
+      /* الكلمات لا تظهر إلا مع كلام الشيخ */
+      setCap(introDone && t >= tFirst - 0.08 && t <= tLast + 1.4);
       var np = pageOf[Math.max(wi, 0)];
-      if (np + 1 < P.length && t >= P[np + 1].t0 - 0.25 && wi < P[np + 1].a) np++;
-      if (np !== pi) { showPage(np); if (!(poseHeld && t < poseHeld)) autoPose(t); }
-      lastWi = wi;
+      if (np + 1 < P.length && t >= P[np + 1].t0 - 0.08 && wi < P[np + 1].a) np++;
+      if (np !== pi) showPage(np);
       var p = P[pi];
       for (var k = 0; k < spans.length; k++) {
-        var tk = p.a + k, c = tk < wi ? "sp" : tk === wi ? (t <= T[tk][1] + 0.4 ? "on" : "sp") : "fu";
+        var tk = p.a + k, c = wi < 0 ? "fu" : tk < wi ? "sp" : tk === wi ? (t <= T[tk][1] + 0.4 ? "on" : "sp") : "fu";
         if (st[k] !== c) { st[k] = c; spans[k].className = "sf-w " + c; }
       }
 
-      /* مؤثرات: الحركة تسبق الكلمة بقليل، والبطاقة عند الكلمة، وتغيب عند نهاية الجملة */
+      /* بطاقات الإيموجي: تظهر عند الكلمة وتغيب بنهاية العبارة، بطاقة واحدة في كل وقت */
       if (introDone && playing) {
-        while (ep_ < EV.length && EV[ep_].tp <= t) { var v = EV[ep_++]; if (v.c.g) { setPose(v.c.g, v.te - v.tp + 0.5, t); } }
-        while (ec_ < EV.length && EV[ec_].tc <= t) { var v2 = EV[ec_++]; if (t - v2.tc < 1.2) { activeEv = { ev: v2, card: addCard(v2.c.e, v2.c.l, t) }; if (p && p.v) flash(); } }
-        if (activeEv && t >= activeEv.ev.te) { hideCard(activeEv.card); activeEv = null; }
-        if (poseHeld && t > poseHeld) { poseHeld = 0; autoPose(t); }
-        if (p && p.v && t - vAt > 1.15) { vAt = t; verseSpark(); }
+        while (ec_ < EV.length && EV[ec_].tc <= t) {
+          var v = EV[ec_++];
+          if (t - v.tc < 1.0) { if (shown) hideCard(shown.card); shown = { ev: v, card: addCard(v.c.e, v.c.l) }; bump = 1; if (p && p.v) flash(); }
+        }
+        if (shown && t >= shown.ev.te) { hideCard(shown.card); shown = null; }
       }
 
       /* ضربات التأكيد مع ذروة الصوت */
-      if (e > 0.74 && t - lastBeat > 0.5 && beatP > 0.7) { beatP = 0; lastBeat = t; beatAmp = 0.7 + Math.min(0.6, (e - 0.74) * 3); }
+      if (e > 0.74 && t - lastBeat > 0.5 && beatP > 0.7) { beatP = 0; lastBeat = t; }
       if (beatP < 1.6) beatP += dt * 3.4;
-      beat = beatP < 1 ? beatP : 1.5;
+      bump += (0 - bump) * (1 - Math.exp(-dt * 3));
 
       /* الفم */
-      var target = clamp((sm - 0.22) / 0.55, 0, 1) * (0.6 + 0.4 * Math.abs(Math.sin(t * 11.3)));
+      var target = clamp((sm - 0.2) / 0.5, 0, 1) * (0.55 + 0.45 * Math.abs(Math.sin(t * 11.3)));
       moo += (target - moo) * (1 - Math.exp(-dt * 30));
-      mo.setAttribute("ry", (1.6 + moo * 9).toFixed(2)); mo.setAttribute("rx", (9 + moo * 1.2 + moo * Math.abs(Math.sin(t * 7.1)) * 2.4).toFixed(2));
-      mt.setAttribute("opacity", moo > 0.45 ? 0.9 : 0); mt.setAttribute("transform", "translate(0 " + (-1.5 - moo * 1.5).toFixed(2) + ")");
+      mouth.style.transform = "translate(-50%,-50%) scale(" + (1 + moo * 0.2).toFixed(3) + "," + (0.05 + moo * 1.2).toFixed(3) + ")"; mouth.style.opacity = moo > 0.06 ? 1 : 0;
 
-      /* الرأس والجسم */
+      /* حركة الجسم الهادئة: تنفّس وميل خفيف وتأكيد */
       lookUp += ((p && p.v ? 1 : 0) - lookUp) * (1 - Math.exp(-dt * 2.2));
-      var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 1.6 + Math.sin(t * 0.23 + 1) * 1.2 + sm * 1.6 * Math.sin(t * 5.1) + (beatP < 1 ? Math.sin(Math.PI * beatP) * 2.2 : 0) * -1;
-      var hy = -lookUp * 7 + (beatP < 1 ? Math.sin(Math.PI * beatP) * 5 : 0) + br * 1.2;
-      headEl.setAttribute("transform", "translate(670 " + (320 + hy).toFixed(2) + ") rotate(" + hr.toFixed(2) + ")");
-      bodyEl.setAttribute("transform", "translate(0 " + (br * 1.6 + sm * 1.2).toFixed(2) + ")");
-      halo.setAttribute("opacity", (0.55 + sm * 0.45 + (p && p.v ? 0.25 : 0)).toFixed(2));
-      if (t > glAt) { glP = 0; glAt = t + 5 + Math.random() * 4; }
-      if (glP >= 0) { glP += dt / 0.9; if (glP > 1) { glP = -1; glint.setAttribute("opacity", 0); } else { glint.setAttribute("opacity", (Math.sin(Math.PI * glP) * 0.55).toFixed(2)); glint.setAttribute("transform", "translate(" + ((glP - 0.5) * -90).toFixed(1) + " 0)"); } }
-
-      /* اليدان: نوابض لحركة طبيعية */
-      ARMS.forEach(function (A) {
-        spring(A.x, A.tx, dt, 70, 0.8); spring(A.y, A.ty, dt, 70, 0.8); spring(A.p, A.tp, dt, 62, 0.74); spring(A.d, A.td, dt, 60, 0.85);
-        var kk = 1 - Math.exp(-dt * 9); for (var i = 0; i < 10; i++) A.hp[i] += (A.tv[i] - A.hp[i]) * kk;
-        drawArm(A, t, e, beat);
-      });
-      motif.style.transform = "scale(" + (1 + sm * 0.14).toFixed(3) + ")";
+      var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 0.35 + Math.sin(t * 0.23 + 1) * 0.25 - lookUp * 0.5;
+      var beat = beatP < 1 ? Math.sin(Math.PI * beatP) : 0;
+      var sc = 1 + sm * 0.006 + beat * 0.007 + bump * 0.004 + br * 0.0015;
+      shk.style.transform = "translateY(" + (br * 1.2 - lookUp * 2 - beat * 1.5).toFixed(2) + "px) rotate(" + hr.toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
+      halo.style.opacity = (0.5 + sm * 0.5 + (p && p.v ? 0.25 : 0)).toFixed(2);
     }
-    return { tick: tick, seek: seek, setPose: function (n) { setPose(n, 0, 0); }, introDone: function () { return introDone; }, skipIntro: function () { finishIntro(true); }, destroy: function () { timers.forEach(clearTimeout); } };
+    return { tick: tick, seek: seek, setPose: function () {}, introDone: function () { return introDone; }, skipIntro: function () { finishIntro(true); }, destroy: function () { timers.forEach(clearTimeout); try { if (ro) ro.disconnect(); } catch (e) {} W.removeEventListener("resize", layout); if (introEl && introEl.parentNode) introEl.parentNode.removeChild(introEl); } };
   }
 
   W.SafwaStage = { create: create, load: load, CUES: {}, _resolve: function (text, cues) { return resolveCues(analyze(text), cues); }, _svg: sheikhSVG, _icons: IC, _emo: EMO, _glyph: glyph, _defs: defsSVG };
