@@ -113,8 +113,8 @@
       ".sf-ttl{position:relative;z-index:3;text-align:center;font-size:13px;color:#9db0d0;padding:10px 16px 0}",
       "@keyframes sfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
       ".sf-bot{position:relative;z-index:3;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:center;align-items:center;gap:16px}",
-      ".sf-pp{width:62px;height:62px;border-radius:50%;border:0;background:linear-gradient(135deg,#ffe9a0,#d3b15d);color:#2a1d00;font-size:22px;box-shadow:0 6px 24px rgba(211,177,93,.4),0 0 0 4px rgba(211,177,93,.14)}",
-      ".sf-sk{width:44px;height:44px;border-radius:50%;border:1px solid #223a68;background:#0e2145;color:#9db0d0;font-size:13px;font-weight:800}",
+      ".sf-pp{width:62px;height:62px;border-radius:50%;border:2px solid #e9c977;background:#0e2145;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 24px rgba(211,177,93,.4),0 0 0 4px rgba(211,177,93,.14)}",
+      ".sf-sk{width:54px;height:54px;padding:3px;border-radius:50%;border:1px solid #223a68;background:#0e2145;color:#9db0d0;font-size:13px;font-weight:800}",
       ".sf-tm{font-size:13px;color:#9db0d0;min-width:84px;text-align:center}",
       /* الاختبار */
       ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
@@ -185,7 +185,7 @@
     node.innerHTML = '<div class="sf-top"><button type="button" class="sf-x" aria-label="إغلاق">✕</button><div class="sf-prog"><i></i></div></div>' +
       '<div class="sf-ttl">' + num(ep.no) + "." + num(i + 1) + " · " + esc(sec.title) + "</div>" +
       '<div class="sf-stage"></div><div class="sf-capwrap"><div class="sf-cap" aria-live="polite"></div></div>' +
-      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ">−١٠</button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ">+١٠</button><span class="sf-tm" style="visibility:hidden"></span></div>';
+      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gT)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gT)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gP)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gP)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><span class="sf-tm" style="visibility:hidden"></span></div>';
     var audio = new Audio(); audio.preload = "auto"; audio.src = ep.audio;
     /* فتح الصوت داخل لمسة المستخدم (صامتًا)، ثم لا يُسمَع إلا بعد انتهاء المقدمة وظهور الشيخ */
     audio.muted = true; try { var un = audio.play(); if (un && un.catch) un.catch(function () {}); } catch (e) {}
@@ -233,7 +233,7 @@
       bar.style.width = Math.min(100, Math.max(0, (t - sec.start) / (sec.end - sec.start) * 100)) + "%";
       tm.textContent = fmt(t - sec.start) + " / " + fmt(sec.end - sec.start);
     }
-    var ready = SS ? SS.load(ep, "data/safwa/" + ep.id + ".sync.json") : Promise.resolve(null);
+    var ready = SS ? SS.load(ep, "data/safwa/" + ep.id + ".sync.json?v=2") : Promise.resolve(null);
     ready.then(function (sync) {
       if (!pl || pl.node !== node) return;
       try {
