@@ -302,7 +302,7 @@
       ".sf-stage.pre .sf-fig{opacity:0;transform:translate(-50%,40px) scale(.97)}",
       ".sf-halo{position:absolute;left:50%;top:6%;width:84%;height:84%;margin-left:-42%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,150,.34),rgba(255,210,120,0) 66%);opacity:.6;pointer-events:none}",
       ".sf-shk{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 95%;will-change:transform;filter:drop-shadow(0 12px 22px rgba(0,0,0,.42))}",
-      ".sf-hl{transform-origin:28.4% 77.5%}.sf-hr{transform-origin:70.7% 78.3%}",
+      ".sf-hnd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}.sf-hl{transform-origin:28.4% 77.5%}.sf-hr{transform-origin:70.7% 78.3%}.sf-fgr{will-change:transform}",
       ".sf-shimg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}",
       ".sf-mouth{position:absolute;left:46.7%;top:28.5%;width:3.7%;height:2.6%;border-radius:50%;background:radial-gradient(ellipse at 50% 75%,#4a231f 0 25%,#241512 65%);opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scaleY(.17);pointer-events:none}",
       ".sf-cards{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;pointer-events:none}",
@@ -369,6 +369,37 @@
   function S0(x) { return { x: x, v: 0 }; }
   function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); }
 
+
+  /* ===== أصابع الشيخ: كل يد تُقسَّم إلى راحة ثابتة + شرائح أصابع تدور كلٌّ حول مفصلها (المفصل الأصلي للإصبع)،
+     فتتحرك الأصابع بشكل مستقل وناعم: تموّج، نقر، تباعد، ضغط، وفرك الإبهام. الإحداثيات بكسلات الصورة 818×702 ===== */
+  var IW = 818, IH = 702;
+  var HANDS = {
+    l: { sgn: -1, palm: [[0, 0], [335, 0], [335, 702], [0, 702]],
+      fg: [
+        { p: [[325, 420], [404, 420], [404, 473], [325, 466]], o: [333, 452], k: 1.0 },
+        { p: [[325, 466], [404, 473], [404, 494], [325, 491]], o: [333, 480], k: 1.05 },
+        { p: [[325, 491], [404, 494], [404, 503], [325, 517]], o: [333, 504], k: 0.95 },
+        { p: [[325, 517], [404, 503], [404, 575], [325, 575]], o: [333, 530], k: 0.85 }
+      ] },
+    r: { sgn: 1, palm: [[462, 0], [818, 0], [818, 702], [462, 702]],
+      fg: [
+        { p: [[386, 404], [450, 404], [470, 452], [470, 467], [386, 457]], o: [466, 462], k: 0.7, th: 1 },
+        { p: [[386, 457], [470, 467], [470, 482], [386, 471]], o: [468, 473], k: 1.0 },
+        { p: [[386, 471], [470, 482], [470, 506], [386, 493]], o: [468, 495], k: 1.05 },
+        { p: [[386, 493], [470, 506], [470, 529], [386, 525]], o: [468, 516], k: 0.95 },
+        { p: [[386, 525], [470, 529], [470, 580], [386, 580]], o: [468, 545], k: 0.85 }
+      ] }
+  };
+  function pc(n, m) { return (n / m * 100).toFixed(3) + "%"; }
+  function poly(pts) { return "polygon(" + pts.map(function (q) { return pc(q[0], IW) + " " + pc(q[1], IH); }).join(",") + ")"; }
+  function handHTML(side, src) {
+    var H = HANDS[side], h = '<div class="sf-hnd sf-h' + side + '"><img class="sf-shimg" alt="" draggable="false" src="' + src + '" style="clip-path:' + poly(H.palm) + '">';
+    H.fg.forEach(function (f) {
+      h += '<img class="sf-shimg sf-fgr' + (f.th ? " th" : "") + '" alt="" draggable="false" src="' + src + '" style="clip-path:' + poly(f.p) + ";transform-origin:" + pc(f.o[0], IW) + " " + pc(f.o[1], IH) + '">';
+    });
+    return h + "</div>";
+  }
+
   function create(node, o) {
     css();
     if (!D.getElementById("sfDefs")) D.body.appendChild(el("div", "", defsSVG()).firstChild);
@@ -381,7 +412,7 @@
     var amb = [["8%", "12%", 90, "gT"], ["80%", "8%", 120, "gM"], ["70%", "62%", 70, "gG"], ["4%", "58%", 100, "gP"], ["46%", "4%", 60, "gO"]].map(function (b) {
       return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg,rgba(" + 0 + ",0,0,0)," + 'rgba(0,0,0,0));opacity:.0"></i>';
     }).join("");
-    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + IMG.body + '" draggable="false"><img class="sf-shimg sf-hl" alt="" src="' + IMG.hl + '"><img class="sf-shimg sf-hr" alt="" src="' + IMG.hr + '"><i class="sf-mouth"></i></div></div><div class="sf-cards"></div>';
+    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + IMG.body + '" draggable="false">' + handHTML('l', IMG.hl) + handHTML('r', IMG.hr) + '<i class="sf-mouth"></i></div></div><div class="sf-cards"></div>';
     var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), mouth = stage.querySelector(".sf-mouth"), cards = stage.querySelector(".sf-cards");
     stage.classList.add("pre");
 
@@ -471,8 +502,47 @@
       void cap.offsetWidth; cap.classList.add("in");
     }
     /* حركة اليدين أثناء الشرح: [رفع اليسرى، إبعادها، رفع اليمنى، إبعادها] */
-    var handL = stage.querySelector(".sf-hl"), handR = stage.querySelector(".sf-hr");
+    var handL = stage.querySelector(".sf-hnd.sf-hl"), handR = stage.querySelector(".sf-hnd.sf-hr");
     var POSES = [[7, 1, 7, 1], [9, 1.3, 1, 0], [1, 0, 9, 1.3], [4, 2, 4, 2], [-3, 0, -3, 0], [0, 0, 0, 0]], hc = [0, 0, 0, 0], hp = 0, hT = 0, quiet = 0;
+    /* ---- محرّك الأصابع: لكل إصبع نابض مستقل ----
+       lift موجب = يرتفع طرف الإصبع، وسالب = ينضغط للأسفل. الإبهام يتحرك حركة فرك أبطأ. */
+    var FGL = [].slice.call(handL.querySelectorAll(".sf-fgr")), FGR = [].slice.call(handR.querySelectorAll(".sf-fgr"));
+    var FS = { l: FGL.map(function () { return { a: 0, v: 0 }; }), r: FGR.map(function () { return { a: 0, v: 0 }; }) };
+    var gMode = "rest", gT = 1.2, gK = 0, gPh = 0, FMODES = ["roll", "tap", "open", "press", "roll", "tap", "rub"];
+    function pickMode(e) {
+      if (e < 0.2) { gMode = "rest"; gT = 0.9 + Math.random() * 0.8; return; }
+      var m; do { m = FMODES[Math.floor(Math.random() * FMODES.length)]; } while (m === gMode && FMODES.length > 1);
+      gMode = m; gT = 1.4 + Math.random() * 1.8; gK = Math.floor(Math.random() * 4); gPh = Math.random() * 6.28;
+    }
+    function lifts(side, t, e) {
+      var n = FS[side].length, th = side === "r", out = [], i, w = 3.4 + e * 1.8, A = 3.2 + e * 4.2;
+      for (i = 0; i < n; i++) {
+        var fi = th ? i - 1 : i, v = 0;           /* fi: رقم الإصبع بلا الإبهام، والإبهام -1 */
+        /* ارتعاش حيّ دائم: حركة خفيفة جدًّا لكل إصبع بتوقيت مختلف كأنها نبض اليد */
+        var tr = 0.55 * Math.sin(1.1 * t + i * 1.9 + (side === "r" ? 1.3 : 0)) + 0.3 * Math.sin(2.3 * t + i * 0.7);
+        if (gMode === "roll" && fi >= 0) v = A * (0.5 + 0.5 * Math.sin(w * t - fi * 0.85 + (side === "r" ? 1.6 : 0) + gPh));
+        else if (gMode === "tap" && fi >= 0) { var q = Math.sin(w * 1.5 * t + gPh); var on = fi === gK || (side === "r" && fi === (gK + 2) % 4) ? 1 : (Math.abs(fi - gK) === 1 ? 0.28 : 0); v = on * A * 1.15 * Math.max(0, q) * Math.max(0, q); }
+        else if (gMode === "open" && fi >= 0) v = (1.5 - fi) * (2.2 + e * 3.2) + (A * 0.15) * Math.sin(t * 2.2 + fi);
+        else if (gMode === "press" && fi >= 0) v = -2.8 - 1.6 * Math.sin(w * 0.9 * t + fi * 0.6);
+        else if (gMode === "rub" && th && fi < 0) v = 6.5 * Math.sin(2.2 * t + gPh);
+        else if (gMode === "rub" && fi >= 0) v = 1.2 * Math.sin(2.2 * t + fi);
+        out.push(v + tr);
+      }
+      /* ارتباط خفيف بين الأصابع المتجاورة: لا يتحرك إصبع منفردًا تمامًا كما في اليد الحقيقية */
+      var sm2 = out.slice();
+      for (i = 0; i < n; i++) { var a1 = out[i - 1] != null ? out[i - 1] : out[i], a2 = out[i + 1] != null ? out[i + 1] : out[i]; sm2[i] = out[i] * 0.74 + (a1 + a2) * 0.13; }
+      return sm2;
+    }
+    function fingers(side, els, t, e, dt) {
+      var tg = RM ? els.map(function () { return 0; }) : lifts(side, t, e), sg = HANDS[side].sgn, st2 = FS[side];
+      var k = 95, c = 2 * 0.62 * Math.sqrt(k);
+      for (var i = 0; i < els.length; i++) {
+        var o = st2[i], sub = Math.min(dt, 0.04);
+        o.v += (k * (tg[i] - o.a) - c * o.v) * sub; o.a += o.v * sub;
+        var f = HANDS[side].fg[i], sc = 1 - 0.011 * Math.abs(o.a) * (f.k || 1);
+        els[i].style.transform = "rotate(" + (sg * o.a).toFixed(2) + "deg) scaleX(" + sc.toFixed(4) + ")";
+      }
+    }
     function hands(t, e, dt) {
       quiet = e > 0.25 ? 0 : quiet + dt; hT -= dt;
       if (hT <= 0 && quiet === 0) { hp = (hp + 1 + Math.floor(Math.random() * (POSES.length - 1))) % POSES.length; hT = 1.3 + Math.random() * 1.2; }
@@ -481,6 +551,8 @@
       var tap = quiet > 0.6 || RM ? 0 : Math.sin(t * 6) * 0.9 * e;
       handL.style.transform = "translateX(" + (-hc[1]).toFixed(2) + "%) rotate(" + (-hc[0] - tap).toFixed(2) + "deg)";
       handR.style.transform = "translateX(" + hc[3].toFixed(2) + "%) rotate(" + (hc[2] + tap).toFixed(2) + "deg)";
+      gT -= dt; if (gT <= 0) pickMode(e);
+      fingers("l", FGL, t, e, dt); fingers("r", FGR, t, e, dt);
     }
     function seek(t) { wi = -2; pi = -1; ec_ = 0; while (ec_ < EV.length && EV[ec_].tc <= t) ec_++; clearCards(); }
     var tFirst = T[0][0], tLast = T[T.length - 1][1];

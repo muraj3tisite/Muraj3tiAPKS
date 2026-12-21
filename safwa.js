@@ -94,6 +94,14 @@
     var s = el("style"); s.id = "sfCss";
     s.textContent = [
       ".sf-hd{text-align:center}.sf-hd h2{margin:0 0 6px}.sf-hd p{margin:0;color:var(--mut);font-size:14px;line-height:1.8}",
+      ".sf-hero{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#1f7a6c 0%,#123a63 55%,#0a2540 100%);border:1px solid rgba(233,201,119,.45)}",
+      ".sf-hero:before{content:\"\";position:absolute;top:-40%;left:50%;width:140%;aspect-ratio:1;transform:translateX(-50%);background:repeating-conic-gradient(from 0deg,rgba(255,233,160,.09) 0 6deg,transparent 6deg 18deg);animation:sfSpin 60s linear infinite;pointer-events:none}",
+      ".sf-hero>*{position:relative}.sf-lg{width:104px;height:104px;margin:2px auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));animation:sfLg 4s ease-in-out infinite}.sf-lg svg{width:100%;height:100%;display:block}",
+      ".sf-hero small{display:inline-block;padding:2px 14px;border-radius:99px;background:rgba(233,201,119,.16);border:1px solid rgba(233,201,119,.5);color:#ffe9a0;font-weight:800;font-size:13px}",
+      ".sf-hero h2{margin:8px 0 6px;color:#fff;font-size:22px}.sf-hero p{color:#cfe0f5;font-size:13.5px;line-height:1.9;margin:0}",
+      ".sf-hero .sf-pick{margin-top:14px}.sf-hero .sf-pk{color:#eaf1ff}.sf-hero .sf-pk i{border-color:rgba(255,255,255,.28)}.sf-hero .sf-pk[aria-pressed=true]{color:#ffe9a0}.sf-hero .sf-pl2{margin:12px 0 0;font-size:12px;color:#9db0d0}",
+      "@keyframes sfSpin{to{transform:translateX(-50%) rotate(360deg)}}@keyframes sfLg{50%{transform:translateY(-4px)}}",
+      "@media(prefers-reduced-motion:reduce){.sf-hero:before,.sf-lg{animation:none!important}}",
       ".sf-ep{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-top:10px}",
       ".sf-ep b{display:block;font-size:16px}.sf-ep small{color:var(--mut)}.sf-no{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:18px}",
       ".sf-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}.sf-bar i{display:block;height:100%;background:var(--ok);border-radius:6px}",
@@ -135,14 +143,18 @@
   function render() {
     if (!root) return;
     root.innerHTML = "";
-    var h = el("div", "card sf-hd", "<h2>الطريق إلى صفوة الحفاظ</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>");
+    var SM = window.SafwaMap;
+    var h = el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>الطريق إلى صفوة الحفاظ</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>');
+    if (SM && SM.picker) { h.appendChild(SM.picker(function () { render(); })); h.appendChild(el("div", "sf-pl2", "اختر رفيق رحلتك على الخريطة")); }
     root.appendChild(h);
     if (view.ep == null) renderHome(); else renderEp(EPISODES[view.ep]);
     var r = el("div", "card sf-rights", 'جميع حقوق سلسلة «الطريق إلى صفوة الحفاظ» محفوظة لـ<a href="' + YT_CH + '" target="_blank" rel="noopener">أكاديمية الصفوة</a>. للمزيد من المحاضرات زوروا قناتهم على يوتيوب.');
     root.appendChild(r);
   }
 
+  function openEp(i) { view.ep = i; render(); try { root.scrollIntoView({ block: "start" }); } catch (e) {} }
   function renderHome() {
+    if (window.SafwaMap && window.SafwaMap.home) root.appendChild(window.SafwaMap.home(EPISODES, state, openEp));
     EPISODES.forEach(function (ep, i) {
       var n = doneCount(ep), t = ep.sections.length;
       var b = el("button", "sf-ep", '<span class="sf-no">' + num(ep.no) + '</span><span style="flex:1"><b>المحاضرة ' + num(ep.no) + ": " + esc(ep.title) + "</b><small>" + num(n) + " من " + num(t) + ' أقسام</small><span class="sf-bar" style="display:block"><i style="width:' + Math.round(n / t * 100) + '%"></i></span></span>');
