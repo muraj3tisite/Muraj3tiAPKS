@@ -126,6 +126,11 @@
       ".sf-tm{font-size:13px;color:#9db0d0;min-width:84px;text-align:center}",
       /* تكبير الهاتف: يبقى بالطول، وتصغر الأشرطة ليكبر المشهد */
       ".sf-pl.sf-max .sf-ttl{display:none}.sf-pl.sf-max .sf-top{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}.sf-pl.sf-max .sf-bot{padding:2px 12px calc(env(safe-area-inset-bottom,0px) + 4px)}.sf-pl.sf-max .sf-capwrap{zoom:1.15}.sf-pl.sf-max .sf-stage{transform:scale(1.14);transform-origin:50% 100%}",
+      /* التكبير: بلا شريط علوي، وزر التكبير أسفل بجانب أزرار العشر ثوانٍ */
+      ".sf-pl.sf-big .sf-top,.sf-pl.sf-big .sf-ttl{display:none}.sf-pl.sf-big .sf-stage{margin-top:env(safe-area-inset-top,0px)}",
+      ".sf-pl.sf-max .sf-cards{transform:scale(.877);transform-origin:50% 100%}",
+      ".sf-bot .sf-fs{margin:0 20px}@media(max-width:420px){.sf-pl .sf-bot{gap:8px;padding-left:10px;padding-right:10px}.sf-bot .sf-fs{margin:0}}",
+      "@media(max-width:340px){.sf-pl .sf-bot{gap:5px;padding-left:5px;padding-right:5px}.sf-bot .sf-tm{min-width:62px;font-size:11px}}",
       /* الاختبار */
       ".sf-q{position:relative;z-index:2;flex:1;overflow-y:auto;padding:18px 20px;max-width:640px;width:100%;margin:0 auto}",
       ".sf-q h3{margin:0 0 6px;font-size:13px;opacity:.8;font-weight:600}.sf-q h2{margin:0 0 16px;font-size:21px;line-height:1.9}",
@@ -191,7 +196,7 @@
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
   var OFF = "msafwa-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
-  function offFiles(ep) { return [ep.audio, "data/safwa/" + ep.id + ".sync.json?v=2", "img/safwa/sheikh2.webp", "img/safwa/ep01-body.webp", "img/safwa/ep01-hl.webp", "img/safwa/ep01-hr.webp", "safwa-hands.js?v=1", "img/safwa/aca.webp", "img/safwa/bird.webp"]; }
+  function offFiles(ep) { return [ep.audio, "data/safwa/" + ep.id + ".sync.json?v=2", "img/safwa/sheikh.webp", "img/safwa/aca.webp", "img/safwa/bird.webp"]; }
   function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
     if (offUrl[ep.id]) return Promise.resolve(true);
     if (!window.caches) return Promise.resolve(false);
@@ -229,7 +234,7 @@
     node.innerHTML = '<div class="sf-top"><button type="button" class="sf-x" aria-label="إغلاق">✕</button><div class="sf-prog"><i></i></div></div>' +
       '<div class="sf-ttl">' + num(ep.no) + "." + num(i + 1) + " · " + esc(sec.title) + "</div>" +
       '<div class="sf-stage"></div><div class="sf-capwrap"><div class="sf-cap" aria-live="polite"></div></div>' +
-      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gT)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gT)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gP)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gP)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><span class="sf-tm" style="visibility:hidden"></span></div>';
+      '<div class="sf-bot"><span class="sf-tm"></span><button type="button" class="sf-sk" data-d="-10" aria-label="رجوع عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gT)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gT)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button><button type="button" class="sf-pp" aria-label="تشغيل أو إيقاف">❚❚</button><button type="button" class="sf-sk" data-d="10" aria-label="تقديم عشر ثوانٍ"><svg viewBox="0 0 64 64" width="46" height="46"><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 9a24 24 0 1 1-22 15" fill="none" stroke="url(#gP)" stroke-width="6" stroke-linecap="round"/><path d="M34 0L20 9l14 9z" fill="url(#gP)"/></g><text x="32" y="41" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">١٠</text></svg></button></div>';
     var audio = new Audio(); audio.preload = "auto"; audio.src = offUrl[ep.id] || ep.audio;
     /* فتح الصوت داخل لمسة المستخدم (صامتًا)، ثم لا يُسمَع إلا بعد انتهاء المقدمة وظهور الشيخ */
     audio.muted = true; try { var un = audio.play(); if (un && un.catch) un.catch(function () {}); } catch (e) {}
@@ -304,7 +309,8 @@
 
   var lastPos = -1;
   function quiz(ep, i, node) {
-    node.classList.remove("sf-max");
+    node.classList.remove("sf-max", "sf-big");
+    try { if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {}
     var sec = ep.sections[i], qi = 0, score = 0;
     node.querySelectorAll(".sf-stage,.sf-capwrap,.sf-bot,.sf-prog").forEach(function (x) { x.style.display = "none"; });
     var box = el("div", "sf-q"); node.appendChild(box);
