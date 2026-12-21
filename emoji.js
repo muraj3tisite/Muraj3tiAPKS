@@ -16,12 +16,13 @@
     mute: p("M6 22h12L36 8v48L18 42H6z", "gT") + l("M44 24l16 16M60 24L44 40", "gM", 6),
     mic: p("M32 4c6 0 10 4 10 10v16c0 14-20 14-20 0V14c0-6 4-10 10-10z", "gP") + l("M14 30c0 24 36 24 36 0M32 50v10M22 60h20", "gT", 5),
     phones: l("M10 40V32C10 2 54 2 54 32v8", "gT", 6) + p("M6 36h14v22H6z", "gG") + p("M44 36h14v22H44z", "gP"),
+    wheat: l("M32 62V20", "gY", 4) + [18, 29, 40].map(function (y) { return p("M31 " + (y + 12) + "C18 " + (y + 10) + " 15 " + (y + 1) + " 17 " + (y - 5) + "C27 " + (y - 3) + " 32 " + (y + 4) + " 31 " + (y + 12) + "z", "gY") + p("M33 " + (y + 12) + "C46 " + (y + 10) + " 49 " + (y + 1) + " 47 " + (y - 5) + "C37 " + (y - 3) + " 32 " + (y + 4) + " 33 " + (y + 12) + "z", "gO"); }).join("") + p("M32 2c8 7 8 15 0 22-8-7-8-15 0-22z", "gY"),
     ring: l("M32 8a24 24 0 1 0 .1 0z", "gM", 9),
     clock: p("M32 4a28 28 0 1 1-.1 0z", "gB") + l("M32 16v17l12 8", "gY", 6)
   };
   for (var k in X) (function (v) { S._icons["x_" + k] = function () { return v; }; })(X[k]);
   var M = { "✓": "x_check", "✅": "x_check", "✕": "x_cross", "✗": "x_cross", "▶": "x_play", "❚": "x_pause", "⛶": "x_full", "🔔": "x_bell", "👤": "x_user", "🔒": "x_lock", "🔊": "x_sound", "🔇": "x_mute", "🎤": "x_mic", "🎧": "x_phones", "⭕": "x_ring", "⏰": "x_clock",
-    "✦": "spark", "⚙": "gear", "👆": "finger", "👋": "smile", "🌾": "sprout", "🌿": "sprout", "🧭": "target", "🕯": "flame", "🤖": "gear" };
+    "✦": "spark", "⚙": "gear", "👆": "finger", "👋": "smile", "🌾": "x_wheat", "🌿": "sprout", "🧭": "target", "🕯": "flame", "🤖": "gear" };
   for (var e in S._emo) M[e.replace(/\uFE0F/g, "")] = S._emo[e];
   var keys = Object.keys(M).filter(function (x) { return x !== "❚"; });
   var RE = new RegExp("(❚+|(?:" + keys.join("|") + "))\\uFE0F?", "g");

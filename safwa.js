@@ -223,9 +223,19 @@
       var n = 0; for (var j = 0; j < tl.length; j++) if (t >= tl[j].t - 0.01) n = j;
       if (n !== cur) { cur = n; cap.textContent = tl[n].s; }
     }
+    /* الهاتف الضعيف: نخفّف المؤثرات الثقيلة فقط، وتبقى المقدمة والحركة */
+    var lite = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4, slow = 0, prevTs = 0;
+    if (lite) node.classList.add("sf-lite");
     function loop(ts) {
       if (!pl || pl.node !== node || ended) return;
       pl.raf = requestAnimationFrame(loop);
+      /* قياس البطء الفعلي بعد انتهاء المقدمة */
+      if (!lite && started && !audio.paused && audio.currentTime - sec.start > 6 && prevTs) {
+        slow = ts - prevTs > 40 ? slow + 1 : Math.max(0, slow - 0.25);
+        if (slow > 30) { lite = true; node.classList.add("sf-lite"); }
+      }
+      prevTs = ts;
+      if (lite && ts - last < 30) return;   /* ٣٠ إطارًا في الثانية تكفي */
       var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
       var t = started ? audio.currentTime : sec.start;
       if (started && t >= sec.end - 0.15) { finish(); return; }
