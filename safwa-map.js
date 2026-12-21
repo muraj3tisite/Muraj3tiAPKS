@@ -22,6 +22,16 @@
   function setChar(id) { try { localStorage.setItem("safwa_char", id); } catch (e) {} }
   function others(id) { return CH.filter(function (c) { return c.id !== id; }); }
 
+  /* رفيق الخريطة: نفس شخصيتي «خريطة الحصاد»، ويُختار تلقائيًا بحسب الجنس */
+  function kidCh() {
+    var g = !!(window.S && window.S.ch === "girl");
+    return { k: g ? "girl" : "boy", n: "أنت", t: [g ? "هيّا نبدأ رحلتنا يا حافظة!" : "هيّا نبدأ رحلتنا يا حافظ!", "خطوة بعد خطوة نرتقي", "ما شاء الله! وصلنا، تقبّل الله"] };
+  }
+  function kidFig() {
+    var c = kidCh();
+    return '<svg x="-30" y="-56" width="60" height="80" viewBox="0 0 120 160" aria-hidden="true">' + (window.chr ? window.chr(c.k, "cheer") : "") + "</svg>";
+  }
+
   /* ===== الأنماط ===== */
   function css() {
     if (D.getElementById("sfMapCss")) return;
@@ -173,8 +183,8 @@
     setTimeout(function () { if (!box.isConnected) return; draw(from); requestAnimationFrame(step); }, 0);
   }
   function walkerG(ch, txt) {
-    return '<g class="tr wk"><circle r="34" fill="#ffe9a0" opacity=".2" class="pu"/><g class="fl">' + med(0, -4, 27, ch, { ring: "url(#mT)" }) +
-      '<path d="M-7 25L0 34L7 25z" fill="#e9c977"/>' + '</g>' + nameTag(0, 40, ch.n) + '<g class="bbw">' + bubble(txt, Math.max.apply(null, ch.t.map(function (x) { return x.length; }))) + "</g></g>";
+    return '<g class="tr wk"><circle r="34" fill="#ffe9a0" opacity=".2" class="pu"/><g class="fl">' + kidFig() +
+      '</g>' + nameTag(0, 40, ch.n) + '<g class="bbw">' + bubble(txt, Math.max.apply(null, ch.t.map(function (x) { return x.length; }))) + "</g></g>";
   }
   /* الفقاعة تظهر عند أول ظهور للخريطة ثم تختفي، وبالنقر على الشخصية تتغير العبارة */
   function hookBubble(box, ch) {
@@ -191,7 +201,7 @@
   /* ===== خريطة الحلقة (تقدّم الأقسام) ===== */
   window.SafwaMap = function (ep, st) {
     css();
-    var n = ep.sections.length, H = n * 110 + 200, P = 0, stars = 0, all = 0, pts = [], i, me = chOf(getChar());
+    var n = ep.sections.length, H = n * 110 + 200, P = 0, stars = 0, all = 0, pts = [], i, me = kidCh();
     ep.sections.forEach(function (s, k) { var r = st && st[k], t = s.quiz.length; all += t; if (r && r.d) { P += (r.s || 0) / t; stars += r.s || 0; } });
     for (i = 0; i <= n; i++) pts.push([i === n ? 180 : i % 2 ? 265 : 95, H - 55 - i * 110]);
     var g = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="خريطة الرحلة">' + defs() + sky(H) + gate(0, P >= n);
@@ -208,17 +218,11 @@
       g += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" paint-order="stroke" stroke="#0b1f3d" stroke-width="3">' + esc(ep.sections[i - 1].title) + "</text>";
       for (var q = 0; q < t; q++) g += '<path transform="translate(' + (lx + (q - (t - 1) / 2) * 16 - 7) + " " + (ly + 5) + ') scale(.22)" d="M32 4l8 19 21 2-16 14 5 21-18-11-18 11 5-21L3 25l21-2z" fill="' + (q < sc ? "url(#mY)" : "#47608a") + '"/>';
     }
-    /* رفاق الرحلة يشجّعون عند الباب وعند البداية */
-    var oth = others(me.id);
-    [[44, 76], [316, 76], [pts[0][0] + 75, pts[0][1] + 6]].forEach(function (pp, k) {
-      var c = oth[k]; if (!c) return;
-      g += '<g><g class="wv" style="animation-delay:-' + k * 0.9 + 's">' + med(pp[0], pp[1], 21, c) + "</g>" + nameTag(pp[0], pp[1] + 32, c.n) + "</g>";
-    });
     var msg = P >= n ? me.t[2] : P > 0 ? me.t[1] : me.t[0];
     g += walkerG(me, msg) + "</svg>";
     var box = D.createElement("div"); box.className = "sfm";
     box.innerHTML = "<h3>اقرأ وارتقِ</h3><p>«يُقالُ لصاحبِ القرآنِ: اقرأْ وارتَقِ ورتِّلْ كما كنتَ ترتِّلُ في الدُّنيا، فإنَّ منزلَكَ عندَ آخرِ آيةٍ تقرؤُها»<br><small>رواه أبو داود والترمذي</small></p>" + g +
-      "<p>" + (P >= n ? "ما شاء الله! أتممت الرحلة بإجابات كاملة. نسأل الله لك الجنة." : "نجومك " + ar(stars) + " من " + ar(all) + " · كل إجابة صحيحة ترفعك خطوة مع " + me.n) + "</p>";
+      "<p>" + (P >= n ? "ما شاء الله! أتممت الرحلة بإجابات كاملة. نسأل الله لك الجنة." : "نجومك " + ar(stars) + " من " + ar(all) + " · كل إجابة صحيحة ترفعك خطوة على الطريق") + "</p>";
     animate(box, box.querySelectorAll(".sg"), box.querySelector(".tr"), P, n, "safwa_map_" + ep.id);
     hookBubble(box, me);
     return box;
@@ -227,7 +231,7 @@
   /* ===== الخريطة العامة: ١٠ حلقات خارج الحلقات ===== */
   window.SafwaMap.home = function (eps, state, onOpen) {
     css();
-    var H = 890, me = chOf(getChar()), i, pts = [], fr = [], v = 0, lit, rowY = [740, 590, 440, 290];
+    var H = 890, me = kidCh(), i, pts = [], fr = [], v = 0, lit, rowY = [740, 590, 440, 290];
     /* مواقع المحطات: ثلاثة صفوف متعرجة ثم المحطة العاشرة تحت الباب */
     var xs = [60, 180, 300];
     pts.push([180, 846]);
@@ -272,12 +276,6 @@
       g += '<text x="' + p[0] + '" y="' + (p[1] + 42) + '" text-anchor="middle" paint-order="stroke" stroke="#0b1f3d" stroke-width="3" style="font-size:11px;' + (open ? "" : "fill:#9db0d0") + '">المحاضرة ' + ar(i + 1) + "</text>";
       g += '<text x="' + p[0] + '" y="' + (p[1] + 56) + '" text-anchor="middle" paint-order="stroke" stroke="#0b1f3d" stroke-width="3" style="font-size:10.5px;font-weight:600;' + (open ? "fill:#ffe9a0" : "fill:#9db0d0") + '">' + lab + "</text></g>";
     }
-    /* رفاق على جانبي الطريق */
-    var oth = others(me.id);
-    [[118, 682], [262, 530], [118, 378]].forEach(function (pp, k) {
-      var c = oth[k]; if (!c) return;
-      g += '<g><g class="wv" style="animation-delay:-' + k * 0.9 + 's">' + med(pp[0], pp[1], 22, c) + "</g>" + nameTag(pp[0], pp[1] + 33, c.n) + "</g>";
-    });
     var msg = lit ? me.t[2] : v > 0 ? me.t[1] : me.t[0];
     g += walkerG(me, msg) + "</svg>";
     var box = D.createElement("div"); box.className = "sfm";

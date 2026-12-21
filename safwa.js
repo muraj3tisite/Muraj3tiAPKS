@@ -145,7 +145,10 @@
     root.innerHTML = "";
     var SM = window.SafwaMap;
     var h = el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>الطريق إلى صفوة الحفاظ</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>');
-    if (SM && SM.picker) { h.appendChild(SM.picker(function () { render(); })); h.appendChild(el("div", "sf-pl2", "اختر رفيق رحلتك على الخريطة")); }
+    var hb = el("button", "sf-help", "؟"); hb.type = "button"; hb.setAttribute("data-gdh", "1"); hb.setAttribute("data-gk", "how");
+    hb.title = "إعادة الشرح"; hb.setAttribute("aria-label", "إعادة الشرح");
+    hb.style.cssText = "position:absolute;top:10px;inset-inline-end:10px;width:38px;height:38px;min-width:0;padding:0;border-radius:50%;font-size:20px;font-weight:800";
+    h.style.position = "relative"; h.appendChild(hb);
     root.appendChild(h);
     if (view.ep == null) renderHome(); else renderEp(EPISODES[view.ep]);
     var r = el("div", "card sf-rights", 'جميع حقوق سلسلة «الطريق إلى صفوة الحفاظ» محفوظة لـ<a href="' + YT_CH + '" target="_blank" rel="noopener">أكاديمية الصفوة</a>. للمزيد من المحاضرات زوروا قناتهم على يوتيوب.');
@@ -316,10 +319,14 @@
     ask();
   }
 
+  window.SafwaHome = function () { if (view.ep != null) { view.ep = null; render(); } };
+
   /* ========== التشغيل ========== */
   function init() {
     root = D.getElementById("safwaRoot"); if (!root) return;
     load(); css(); render();
+    /* إعادة رسم الخريطة عند فتح الخانة حتى تطابق الشخصية الجنس الحالي */
+    D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('nav button[data-t="how"]')) setTimeout(render, 0); });
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
 })();
