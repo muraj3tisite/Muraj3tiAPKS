@@ -105,7 +105,7 @@
       ".sf-yt{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:700}",
       ".sf-rights{margin-top:14px;font-size:12.5px;line-height:1.9;color:var(--mut);text-align:center}.sf-rights a{color:var(--acc);font-weight:700}",
       /* مشغّل القصة */
-      ".sf-pl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;color:#eaf1ff;font-family:inherit;overflow:hidden;background:linear-gradient(180deg,#0a1a3c 0%,#07122a 58%,#050d20 100%);background:radial-gradient(130% 62% at 50% 16%,color-mix(in srgb,var(--c2) 52%,transparent) 0%,transparent 66%),linear-gradient(180deg,#0a1a3c 0%,#07122a 58%,#050d20 100%)}",
+      ".sf-pl{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;display:flex;flex-direction:column;color:#eaf1ff;font-family:inherit;overflow:hidden;background:linear-gradient(180deg,#0a1a3c 0%,#07122a 58%,#050d20 100%);background:radial-gradient(130% 62% at 50% 16%,color-mix(in srgb,var(--c2) 52%,transparent) 0%,transparent 66%),linear-gradient(180deg,#0a1a3c 0%,#07122a 58%,#050d20 100%)}",
       "@keyframes sfBg{0%,100%{background-position:0 0}50%{background-position:100% 100%}}",
       ".sf-top{position:relative;z-index:3;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;display:flex;align-items:center;gap:10px}",
       ".sf-prog{flex:1;height:5px;border-radius:5px;background:rgba(157,176,208,.22);overflow:hidden}.sf-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#63f2e4,#ffd84f 55%,#ff86b4);border-radius:5px}",
@@ -157,6 +157,7 @@
     var back = el("button", "sf-back", "→ كل الحلقات"); back.type = "button";
     back.addEventListener("click", function () { view.ep = null; render(); });
     root.appendChild(back);
+    if (window.SafwaMap) root.appendChild(window.SafwaMap(ep, state[ep.id]));
     ep.sections.forEach(function (s, i) {
       var ok = done(ep, i), open = unlocked(ep, i);
       var sc = state[ep.id] && state[ep.id][i] ? state[ep.id][i].s : null;
@@ -267,12 +268,15 @@
       box.appendChild(el("h3", "", "اختبار القسم · سؤال " + num(qi + 1) + " من " + num(sec.quiz.length)));
       box.appendChild(el("h2", "", esc(q.q)));
       var answered = false;
-      q.o.forEach(function (o, oi) {
-        var b = el("button", "sf-o", verse(esc(o))); b.type = "button";
+      var order = q.o.map(function (_, k) { return k; });
+      for (var m = order.length - 1; m > 0; m--) { var r = Math.floor(Math.random() * (m + 1)), tmp = order[m]; order[m] = order[r]; order[r] = tmp; }
+      order.forEach(function (oi) {
+        var o = q.o[oi];
+        var b = el("button", "sf-o", verse(esc(o))); b.type = "button"; b.setAttribute("data-i", oi);
         b.addEventListener("click", function () {
           if (answered) return; answered = true;
           var ok = oi === q.a; if (ok) score++;
-          [].forEach.call(box.querySelectorAll(".sf-o"), function (x, xi) { x.disabled = true; if (xi === q.a) x.classList.add("good"); else if (xi === oi) x.classList.add("bad"); });
+          [].forEach.call(box.querySelectorAll(".sf-o"), function (x) { var xi = +x.getAttribute("data-i"); x.disabled = true; if (xi === q.a) x.classList.add("good"); else if (xi === oi) x.classList.add("bad"); });
           box.appendChild(el("div", "sf-ex", (ok ? "<b>أحسنت.</b> " : "<b>الصواب ما تلوّن بالأخضر.</b> ") + verse(esc(q.e))));
           var nx = el("button", "sf-nx", qi + 1 < sec.quiz.length ? "السؤال التالي" : "إنهاء القسم"); nx.type = "button";
           nx.addEventListener("click", function () { qi++; if (qi < sec.quiz.length) ask(); else result(); });
@@ -294,6 +298,8 @@
       var re = el("button", "sf-nx", "إعادة هذا القسم"); re.type = "button"; re.style.cssText = "background:transparent;color:#eaf1ff;border:1.5px solid #223a68";
       re.addEventListener("click", function () { closePlayer(); play(ep, i); });
       box.appendChild(re);
+      var mp = el("button", "sf-nx", "شاهد تقدّمك على الخريطة"); mp.type = "button";
+      mp.addEventListener("click", closePlayer); box.appendChild(mp);
     }
     ask();
   }
