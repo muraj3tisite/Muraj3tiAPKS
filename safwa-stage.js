@@ -412,7 +412,8 @@
     var amb = [["8%", "12%", 90, "gT"], ["80%", "8%", 120, "gM"], ["70%", "62%", 70, "gG"], ["4%", "58%", 100, "gP"], ["46%", "4%", 60, "gO"]].map(function (b) {
       return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg,rgba(" + 0 + ",0,0,0)," + 'rgba(0,0,0,0));opacity:.0"></i>';
     }).join("");
-    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + IMG.body + '" draggable="false">' + handHTML('l', IMG.hl) + handHTML('r', IMG.hr) + '<i class="sf-mouth"></i></div></div><div class="sf-cards"></div>';
+    var art2 = o.ep.id === "ep01" && !!W.SafwaHands;   /* الرسم الجديد بيدين بمفاصل */
+    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + (art2 ? 'img/safwa/ep01-body.webp' : IMG.body) + '" draggable="false">' + (art2 ? '<canvas class="sf-shimg sf-hands"></canvas><i class="sf-mouth" style="left:47.6%;top:29.4%"></i>' : handHTML('l', IMG.hl) + handHTML('r', IMG.hr) + '<i class="sf-mouth"></i>') + '</div></div><div class="sf-cards"></div>';
     var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), mouth = stage.querySelector(".sf-mouth"), cards = stage.querySelector(".sf-cards");
     stage.classList.add("pre");
 
@@ -520,7 +521,7 @@
     var POSES = [[7, 1, 7, 1], [9, 1.3, 1, 0], [1, 0, 9, 1.3], [4, 2, 4, 2], [-3, 0, -3, 0], [0, 0, 0, 0]], hc = [0, 0, 0, 0], hp = 0, hT = 0, quiet = 0;
     /* ---- محرّك الأصابع: لكل إصبع نابض مستقل ----
        lift موجب = يرتفع طرف الإصبع، وسالب = ينضغط للأسفل. الإبهام يتحرك حركة فرك أبطأ. */
-    var FGL = [].slice.call(handL.querySelectorAll(".sf-fgr")), FGR = [].slice.call(handR.querySelectorAll(".sf-fgr"));
+    var FGL = (handL ? [].slice.call(handL.querySelectorAll(".sf-fgr")) : []), FGR = (handR ? [].slice.call(handR.querySelectorAll(".sf-fgr")) : []);
     var FS = { l: FGL.map(function () { return { a: 0, v: 0 }; }), r: FGR.map(function () { return { a: 0, v: 0 }; }) };
     var gMode = "rest", gT = 1.2, gK = 0, gPh = 0, FMODES = ["roll", "tap", "open", "press", "roll", "tap", "rub"];
     function pickMode(e) {
@@ -557,7 +558,9 @@
         els[i].style.transform = "rotate(" + (sg * o.a).toFixed(2) + "deg) scaleX(" + sc.toFixed(4) + ")";
       }
     }
+    var rig = art2 ? W.SafwaHands.make(stage.querySelector(".sf-hands")) : null;
     function hands(t, e, dt) {
+      if (rig) { rig.tick(t, e, dt, RM); return; }
       quiet = e > 0.25 ? 0 : quiet + dt; hT -= dt;
       if (hT <= 0 && quiet === 0) { hp = (hp + 1 + Math.floor(Math.random() * (POSES.length - 1))) % POSES.length; hT = 1.3 + Math.random() * 1.2; }
       var goal = quiet > 0.6 || RM ? POSES[5] : POSES[hp], k = 1 - Math.exp(-dt * 5);

@@ -191,7 +191,7 @@
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
   var OFF = "msafwa-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
-  function offFiles(ep) { return [ep.audio, "data/safwa/" + ep.id + ".sync.json?v=2", "img/safwa/sheikh2.webp", "img/safwa/aca.webp", "img/safwa/bird.webp"]; }
+  function offFiles(ep) { return [ep.audio, "data/safwa/" + ep.id + ".sync.json?v=2", "img/safwa/sheikh2.webp", "img/safwa/ep01-body.webp", "img/safwa/ep01-hl.webp", "img/safwa/ep01-hr.webp", "safwa-hands.js?v=1", "img/safwa/aca.webp", "img/safwa/bird.webp"]; }
   function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
     if (offUrl[ep.id]) return Promise.resolve(true);
     if (!window.caches) return Promise.resolve(false);
