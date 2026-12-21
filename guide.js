@@ -88,8 +88,10 @@
     ".fam-h{font-size:14px;color:var(--mut,#5a6b85);margin:0 0 8px;text-align:center}"
   ].join("\n");
   CSS += "\n" + [
-    ".gt-t{font-size:17.5px;line-height:1.95;white-space:pre-line;font-weight:600}",
-    ".gt-nav{gap:10px}.gt-nav button{min-height:50px;font-size:18px;font-weight:800;border-radius:14px}",
+    ".gt-t{font-size:16.5px;line-height:1.75;white-space:pre-line;font-weight:600}",
+    ".gt-nav{gap:10px;position:sticky;bottom:-12px;z-index:5;background:var(--card,#fff);padding:6px 0 10px;margin-bottom:-12px}",
+    ".gt-grp.bottom{padding-bottom:env(safe-area-inset-bottom,0px)}",
+    ".gt-nav{margin-top:6px}.gt-nav button{min-height:50px;font-size:18px;font-weight:800;border-radius:14px}",
     ".gt-nav .gt-prev{border:2px solid var(--line,#d5def0)}.gt-nav .gt-next{background:#1e8a3c;color:#fff;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}",
     ".gt-x{width:40px;height:40px;min-width:40px;min-height:40px;font-size:18px}",
     ".gt-hole{border-width:4px;border-color:#ffd54a}",
@@ -364,7 +366,7 @@
     if (!ov || !$("gtC") || !ov.querySelector(".gt-grp")) return;
     var grp = ov.querySelector(".gt-grp"), inn = ov.querySelector(".gt-in"), hole = ov.querySelector(".gt-hole"), arr = ov.querySelector(".gt-arr"),
       vw = G.innerWidth, vh = G.innerHeight, r = null, place = "bottom", tall = false, gh, below, above, avail, need, s = steps[idx] || {}, base, mq = $("mq");
-    if (mq && mq.classList.contains("on") && !mq.classList.contains("bars")) mq.classList.add("bars");
+    if (mq && mq.classList.contains("on") && !mq.classList.contains("bars")) { mq.classList.add("bars"); setTimeout(layout, 450); }   /* شريط القارئ ينزلق: نعيد القياس بعد ظهوره */
     if (curEl && visible(curEl)) r = curEl.getBoundingClientRect();
     base = r ? clamp(vh * .2, 100, Math.min(180, vw * .44)) : clamp(vh * .3, 140, Math.min(250, vw * .6));
     grp.style.setProperty("--cw", Math.round(base) + "px"); inn.style.maxHeight = "";
@@ -377,19 +379,31 @@
       return;
     }
     ov.classList.add("hasT");
-    gh = grp.offsetHeight; need = gh + 52; below = vh - r.bottom; above = r.top;
-    if (below >= need && above >= need) place = (r.top + r.height / 2 < vh / 2) ? "bottom" : "top";
-    else if (below >= need) place = "bottom";
-    else if (above >= need) place = "top";
-    else {
-      /* لا تتسع أي جهة للفقاعة (عنصر طويل): نقرّب العنصر من الأعلى ونضع الفقاعة أسفل الشاشة ونقصّ الإطار فوقها */
-      tall = true; place = "bottom";
-      if (!s.moved) { s.moved = 1; try { if (fixedAnc(curEl)) curEl.scrollIntoView({ block: "start" }); else G.scrollBy(0, r.top - 90); } catch (x) {} setTimeout(layout, 90); }
+    /* القاعدة: الفقاعة لا تغطي ما يُشرح. نجرّب مع الشخصية، ثم بدونها، ثم نحرّك الصفحة، ثم نقصّر الفقاعة */
+    below = vh - r.bottom; above = r.top;
+    if (!s.seen && (r.top < 0 || r.bottom > vh) && r.height < vh * .6) {   /* العنصر خارج الشاشة: نحضره أولًا */
+      s.seen = 1; try { curEl.scrollIntoView({ block: "center" }); } catch (x) {} setTimeout(layout, 120);
     }
-    avail = tall ? vh * .66 : (place === "bottom" ? below : above) - 48;
-    setPlace(grp, place, false); gh = grp.offsetHeight;
-    if (gh > avail) { setPlace(grp, place, true); gh = grp.offsetHeight; }
-    if (gh > avail) inn.style.maxHeight = Math.max(110, avail - (gh - inn.offsetHeight)) + "px";
+    var fits = function (nochar) {
+      setPlace(grp, "bottom", nochar); need = grp.offsetHeight + 40;
+      if (below >= need && (above < need || r.top + r.height / 2 < vh / 2)) return "bottom";
+      return above >= need ? "top" : (below >= need ? "bottom" : "");
+    };
+    var noch = false, fit = fits(false);
+    if (!fit) { noch = true; fit = fits(true); }
+    if (fit) { place = fit; setPlace(grp, place, noch); }
+    else {
+      if (!s.moved) {   /* نرفع العنصر إلى أعلى الشاشة لتتسع الفقاعة تحته */
+        s.moved = 1;
+        try { curEl.scrollIntoView({ block: "start" }); if (!fixedAnc(curEl)) G.scrollBy(0, -12); } catch (x) {}
+        setTimeout(layout, 120);
+      }
+      tall = r.height > vh * .45;
+      place = tall || below >= above ? "bottom" : "top";
+      avail = tall ? vh * .46 : Math.max(180, (place === "bottom" ? below : above) - 30);
+      setPlace(grp, place, true); gh = grp.offsetHeight;
+      if (gh > avail) inn.style.maxHeight = Math.max(130, avail - (gh - inn.offsetHeight)) + "px";
+    }
     /* إطار الإبراز، مقصوصًا إن كان أطول من المساحة المتاحة */
     var gr = grp.getBoundingClientRect(), pad = 6, hx = r.left - pad, hy = r.top - pad, hw = r.width + pad * 2, hh = r.height + pad * 2, top0 = place === "top" ? gr.bottom + 46 : 6, bot0 = place === "bottom" ? gr.top - 46 : vh - 6, oy = hy, oh = hh;
     if (hy < top0) { hh -= top0 - hy; hy = top0; }
@@ -424,7 +438,7 @@
   }
   function present() {
     var s = steps[idx], id = who(s.who), n = 0, last = idx === steps.length - 1 || s.last;
-    s.moved = 0; mountChar(id);
+    s.moved = 0; s.seen = 0; mountChar(id);
     var gh = ov.querySelector(".gt-gh"), lv = ov.querySelector(".gt-lv"), vs = ov.querySelector(".gt-vis"), nx = ov.querySelector(".gt-next"), pv = ov.querySelector(".gt-prev");
     s.t = String(s.t).replace(/([.!؟])\s+/g, "$1\n");   /* كل جملة في سطر */
     gh.textContent = s.t; lv.textContent = ""; ov.querySelector("#gtSr").textContent = s.t;
