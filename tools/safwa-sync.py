@@ -12,9 +12,25 @@ subprocess.check_call(["ffmpeg","-v","error","-y","-i",os.path.join(ROOT,"data/s
 subprocess.check_call(["node","-e","const fs=require('fs');const s=fs.readFileSync(%r,'utf8');const c=s.slice(s.indexOf('var EPISODES'),s.indexOf('/* ========== أدوات'));fs.writeFileSync(%r,JSON.stringify(new Function(c+';return EPISODES;')()))" % (os.path.join(ROOT,"safwa.js"), EPS)])
 import numpy as np, json, re, math
 x=np.fromfile(RAW,dtype=np.int16).astype(np.float32)/32768
+HI=os.path.join(TMP,"h.raw")
+subprocess.check_call(["ffmpeg","-v","error","-y","-i",os.path.join(ROOT,"data/safwa",EP+".mp3"),"-af","highpass=f=1800,highpass=f=1800,lowpass=f=4500","-ac","1","-ar","16000","-f","s16le",HI])
+xh=np.fromfile(HI,dtype=np.int16).astype(np.float32)/32768
 fr=160;n=len(x)//fr
-rms=np.sqrt((x[:n*fr].reshape(n,fr)**2).mean(1)); db=20*np.log10(rms+1e-6)
+rms=np.sqrt((xh[:n*fr].reshape(n,fr)**2).mean(1)); db=20*np.log10(rms+1e-6)
 thr=np.percentile(db,10)+6; sp=db>thr
+i=0
+while i<n:   # سدّ الفجوات الصغيرة داخل الكلمة أولًا
+    j=i
+    while j<n and sp[j]==sp[i]: j+=1
+    if not sp[i] and i>0 and j-i<16: sp[i:j]=True
+    i=j
+# حذف الأصوات القصيرة المعزولة (نَفَس أو طَقّة) حتى لا تُحسب بداية جملة
+i=0
+while i<n:
+    j=i
+    while j<n and sp[j]==sp[i]: j+=1
+    if sp[i] and j-i<50 and not sp[max(0,i-25):i].any() and not sp[j:j+25].any(): sp[i:j]=False
+    i=j
 MINP=16
 pauses=[];i=0
 while i<n:
@@ -61,6 +77,7 @@ for ep in eps:
     ctype=[2 if STRONG.search(toks[c[-1]]) else (1 if (WEAK.search(toks[c[-1]]) or toks[c[-1]]=='*') else 0) for c in cl]
     K=len(cl)
     s,e=sec['start'],sec['end']
+    s=max(s,sec.get('voice',s))   # بداية كلام الشيخ الفعلية (بعد موسيقى المقدمة)
     P=[p for p in pauses if p[0]>=s+0.05 and p[1]<=e-0.0]
     M=len(P)
     Vp=[Vt(s)]+[Vt(p[0]) for p in P]+[Vt(e)]
@@ -136,6 +153,7 @@ for ep in eps:
 fe=int(16000/20); ne=len(x)//fe
 e=np.sqrt((x[:ne*fe].reshape(ne,fe)**2).mean(1)); ed=20*np.log10(e+1e-6)
 env=np.clip((ed+42)/30,0,1)
+for ep in eps: env[:int(ep['sections'][0].get('voice',0)*20)]=0   # لا يتحرك الفم أثناء الموسيقى
 env=np.round(env*99).astype(int).tolist()
 out['env']=env;out['fps']=20
 json.dump(out,open(os.path.join(ROOT,'data/safwa',EP+'.sync.json'),'w'),separators=(',',':'))
