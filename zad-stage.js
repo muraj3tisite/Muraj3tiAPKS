@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   /* الصور مضمّنة هنا كي تظهر حتى لو لم يُرفع مجلد img/safwa */
-  var IMG = {body: "img/zad/body.webp", hl: "img/zad/hands.webp", hr: "img/zad/hands.webp"};
+  var IMG = {body: "img/zad/body.webp", hl: "img/zad/hands.webp", hr: "img/zad/hands.webp",
+    bird: "img/zad/logo-quran.webp", aca: "img/zad/logo-fahem.webp"};
   var W = typeof window !== "undefined" ? window : globalThis, D = W.document;
   var RM = false;   /* المؤثرات تعمل على كل الهواتف */
 
