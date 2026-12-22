@@ -14,12 +14,30 @@
   var YT = "https://www.youtube.com/watch?v=hK-9Be0prrA";
   EPISODES.forEach(function (ep) {
     ep.yt = YT;
-    ep.sections.forEach(function (s) {   /* نص موقّت حرفي: subs = [[بداية، نهاية، "السطر"]] فتتطابق الكلمات مع الصوت */
-      if (!s.subs) return; var w = [], t = [];
-      s.subs.forEach(function (l) { var x = l[2].trim().split(/\s+/), d = (l[1] - l[0]) / x.length; x.forEach(function (q, i) { t.push(q); w.push([l[0] + d * i, l[0] + d * (i + 1)]); }); });
-      s.text = t.join(" "); s.w = w;
-    });
+
   });
+  /* كلام الشيخ الحرفي: ضع نص يوتيوب مع الأوقات في data/zad/transcript.txt */
+  function applyText(raw) {
+    var L = [], norm = function (x) { return x.replace(/[^\u0621-\u064A0-9 ]/g, "").replace(/\s+/g, " ").trim(); };
+    raw.split(/\r?\n/).forEach(function (l) {
+      var m = l.match(/^\s*\[?(?:(\d+):)?(\d{1,2}):(\d{2})\]?\s*(.*)$/); if (!m) return;
+      var t = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3], x = m[4].replace(/from:0/g, "").replace("تدبرون القران ام", "يتدبرون القران ام").trim();
+      if (!x) return;
+      var p = L[L.length - 1];
+      if (p && norm(x).indexOf(norm(p[1])) === 0) p[1] = x; else L.push([t, x]);   /* حذف الأسطر المكررة */
+    });
+    EPISODES.forEach(function (ep) { ep.sections.forEach(function (s) {
+      var w = [], words = [], off = s.at[0] - s.start;
+      L.forEach(function (l, i) {
+        if (l[0] < s.at[0] || l[0] >= s.at[1]) return;
+        var end = Math.min(L[i + 1] ? L[i + 1][0] : l[0] + 3, s.at[1]), q = l[1].split(/\s+/);
+        var len = q.join("").length, from = l[0] - off, dur = Math.max(0.5, end - l[0]);
+        q.forEach(function (word) { var d = dur * word.length / len; words.push(word); w.push([from, from + d]); from += d; });
+      });
+      if (words.length) { s.text = words.join(" "); s.w = w; s.cues = s.cues2; }
+    }); });
+  }
+  fetch("data/zad/transcript.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(applyText).catch(function () {});
 
 
   /* ========== أدوات ========== */
@@ -186,7 +204,7 @@
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
   var OFF = "mzad-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
-  function offFiles(ep) { return [ep.audio, "data/zad/" + ep.id + ".json", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
+  function offFiles(ep) { return [ep.audio, "data/zad/transcript.txt", "data/zad/" + ep.id + ".json", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
   function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
     if (offUrl[ep.id]) return Promise.resolve(true);
     if (!window.caches) return Promise.resolve(false);
