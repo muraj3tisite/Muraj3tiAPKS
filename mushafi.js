@@ -365,7 +365,7 @@
   var TJD = { lazim: "#ff6b81", wajib: "#ff5a5f", jawaz: "#ff9a3c", madd2: "#e0b04a", ghunna: "#4fd47a", gray: "#a3a3a3", tafkhim: "#7da2ff", qalqala: "#5db5ff" };
   var PALIDX = { lazim: [3], wajib: [9], jawaz: [4], madd2: [5], ghunna: [6], gray: [1, 2, 15], tafkhim: [7], qalqala: [8] };
 
-  var S = { c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, y: 0, h: 1 };
+  var S = { fw: 0, c: 1, m: "full", i: 1, w: 0, k: 1, t: 1, y: 0, h: 1 };
   function loadSet() {
     try { var r = JSON.parse(localStorage.getItem("mshf_set") || "null"); if (r) { if (r.c === 0 || r.c === 1) S.c = r.c; if (r.m === "full" || r.m === "scroll") S.m = r.m; if (r.i === 0 || r.i === 1) S.i = r.i; if (r.w === 0 || r.w === 1) S.w = r.w; if (r.k === 0 || r.k === 1) S.k = r.k; if (r.t === 0 || r.t === 1) S.t = r.t; if (r.y === 0 || r.y === 1) S.y = r.y; if (r.h === 0 || r.h === 1) S.h = r.h; } } catch (e) {}
     var q = layoutQV(S.y); if (q !== QV) { QV = q; X = null; AU.eng = null; }
@@ -389,6 +389,9 @@
     ".mq-bd.sc{overflow-y:auto;align-items:flex-start;-webkit-overflow-scrolling:touch}",
     ".mq-pg{flex:none;display:grid;direction:rtl;font-family:var(--qf),'Amiri Quran',serif;font-palette:--mshf;color:var(--mq-ink);transition:opacity .15s}",
     ".mq-pg.ld{opacity:.35}",
+    ".mq{touch-action:pan-y}.mq-pg *{pointer-events:none}.mq-pg .mq-n,.mq-pg .mq-msg,.mq-pg .mq-msg *{pointer-events:auto}.mq .mq-cl,.mq .mq-cl *{pointer-events:none!important}",
+    ".mq.sliding{background:#4a4a4a}.mq.sliding .mq-st{background:var(--mq-bg);will-change:transform}",
+    ".mq #mqFw[aria-pressed=true]{background:var(--mq-line)}",
     ".mq-l{display:flex;justify-content:space-between;align-items:center;column-gap:.22em;white-space:nowrap;direction:rtl;height:100%;line-height:1}",
     ".mq-l.c{justify-content:center;column-gap:.3em}",
     ".mq-pg .aya-t{display:contents}.mq-pg .qw{display:block}",
@@ -533,6 +536,7 @@
       '<div class="mq-meta ft" id="mqMb"><span id="mqNum"></span></div></div>';
     h += '<div class="mq-bar mq-top" id="mqTop"><button type="button" class="mq-ic" id="mqX" aria-label="' + T.back + '">' + ICON.x + '</button>' +
       '<div class="mq-tt" id="mqTtl" role="button" tabindex="0" aria-label="' + T.goto + '"><b id="mqTt"></b><small id="mqTs"></small></div>' +
+      '<button type="button" class="mq-ic" id="mqFw" aria-pressed="false" aria-label="' + (EN ? "Full width" : "عرض بكامل الشاشة") + '" title="' + (EN ? "Full width" : "عرض بكامل الشاشة") + '"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>' +
       '<button type="button" class="mq-ic" id="mqTk" aria-label="' + T.today + '">' + ICON.list + '</button>' +
       '<button type="button" class="mq-ic" id="mqGd" aria-label="' + T.guide + '">' + ICON.guide + '</button>' +
       '<button type="button" class="mq-ic" id="mqSb" aria-label="' + T.search + '">' + ICON.search + '</button>' +
@@ -645,7 +649,8 @@
 
   /* ===== الخط والعرض ===== */
   var FF = {};
-  function font(pg, cb) {
+  function font(pg, done0) {
+    var cb = function (ok) { if (ok) FF[pg] = 1; done0(ok); };
     if (typeof G.tjFont === "function") { try { return G.tjFont(pg, cb); } catch (e) {} }
     var st = FF[pg]; if (st === 1) return cb(true); if (st && st.push) { st.push(cb); return; }
     FF[pg] = [cb];
@@ -658,6 +663,7 @@
 
   function go(pg, hl) {
     pg = Math.max(1, Math.min(604, Math.round(+pg) || 1));
+    if (DR) slideDone(true);
     var tok = ++req; if (pg !== cur) revSet = {}; cur = pg; hlKey = hl || null;
     meta(pg); trMeta();
     if (pageEl.firstChild) pageEl.classList.add("ld");
@@ -672,7 +678,7 @@
         render(pg);
       });
     });
-    [pg - 1, pg + 1].forEach(function (p) { if (p >= 1 && p <= 604) font(p, function (ok) { if (ok) FF[p] = 1; }); });
+    warm(pg);
   }
   function fontError(pg) {
     pageEl.classList.remove("ld"); pageEl.innerHTML = ""; pageEl.style.cssText = "";
@@ -700,8 +706,8 @@
   function fit() {
     if (!on || !pageEl.firstChild || !pageEl.querySelector(".mq-l")) return;
     var sc = 1, lf = 1; ZM.z = 1;
-    var z = ZM.z, trk = ov.classList.contains("tr"), scrollL = landShort();   /* في العرض أثناء التسميع: تخطيط بعرض الشاشة يُمرَّر معه */
-    var fill = !scrollL, W = (bodyEl.clientWidth - 14) * sc * z, H = bodyEl.clientHeight - (fill ? 0 : 6);   /* ملء الشاشة: الصفحة بكامل ارتفاع الشاشة بلا فراغ فوق ولا تحت */
+    var z = ZM.z, trk = ov.classList.contains("tr"), wide = wideOn(), scrollL = wide || landShort();   /* في العرض أثناء التسميع: تخطيط بعرض الشاشة يُمرَّر معه */
+    var fill = !scrollL, W = (bodyEl.clientWidth - (wide ? 48 : 14)) * sc * z, H = bodyEl.clientHeight - (fill ? 0 : 6);   /* ملء الشاشة: الصفحة بكامل ارتفاع الشاشة بلا فراغ فوق ولا تحت */
     if (W <= 0 || H <= 0) return;
     var rows = rowsOf(QV, cur).length, mx = 0;
     pageEl.style.width = W + "px"; pageEl.style.fontSize = "40px"; pageEl.style.height = "auto"; pageEl.style.gridTemplateRows = "";
@@ -718,7 +724,8 @@
       if (fill) { rowH = H / Math.max(rows, 15); need = false; }
       else if (lf > 1 && cur > 2) { rowH = fs * 2.15 * lf; need = rowH * rows > H + 1; }   /* التباعد الواسع يتجاوز الشاشة فتصير الصفحة قابلة للتمرير */
       else rowH = Math.min(H / rows, fs * 2.15 * Math.min(lf, 1));
-    } else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * 1.95 * lf; }
+    } else if (wide) { fs = fsW; rowH = fs * 1.95; }
+    else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * 1.95 * lf; }
     bodyEl.classList.toggle("sc", scrollL || need); bodyEl.classList.toggle("zm", z > 1); ov.classList.toggle("zoomed", z > 1); zoomChip();
     pageEl.style.fontSize = fs.toFixed(2) + "px";
     pageEl.style.width = Math.min(W, mx * fs / 40).toFixed(1) + "px";
@@ -783,62 +790,108 @@
   function menuOpen() { var m = g("mqMnl"); return !!m && m.classList.contains("on"); }
   function menuToggle(v) { var m = g("mqMnl"), b = g("mqMn"); if (!m) return; v = v === undefined ? !m.classList.contains("on") : !!v; m.classList.toggle("on", v); if (b) b.setAttribute("aria-expanded", v ? "true" : "false"); if (v) bars(true); }
   function closePanels() { menuToggle(false); [].forEach.call(ov.querySelectorAll(".mq-sh"), function (x) { x.classList.remove("on"); }); seaEl.classList.remove("on"); try { seaIn.blur(); } catch (e) {} }
-  var DR = null, busy = false, GAP = 14;
+  /* ===== قلب الصفحات: صفحتان متجاورتان تنزلقان مع الإصبع ===== */
+  var DR = null, GAP = 10;
   function ready(p) { return [p].concat(foreignPages(p)).every(function (f) { return FF[f] === 1; }); }
-  function slideStart(d) {
-    var n = cur + d, st = g("mqSt"); if (n < 1 || n > 604 || !ready(n)) return false;
-    var c = st.cloneNode(true); c.removeAttribute("id"); [].forEach.call(c.querySelectorAll("[id]"), function (x) { x.removeAttribute("id"); });
-    c.style.cssText = "position:absolute;margin:0;pointer-events:none;left:" + st.offsetLeft + "px;top:" + st.offsetTop + "px;width:" + st.offsetWidth + "px;height:" + st.offsetHeight + "px";
-    DR = { d: d, from: cur, st: st, c: c, w: st.offsetWidth + GAP, x: 0 };
-    st.parentNode.insertBefore(c, st.nextSibling); render.last = 0; cur = n; meta(n); render(n, true); slideMove(0); return true;
+  function warm(pg) {   /* تجهيز خطوط الصفحتين قبل وبعد */
+    [pg - 1, pg + 1, pg - 2, pg + 2].forEach(function (p) { if (p >= 1 && p <= 604) [p].concat(foreignPages(p)).forEach(function (f) { font(f, function () {}); }); });
   }
-  function slideMove(x) { DR.x = x; DR.c.style.transform = "translateX(" + x + "px)"; DR.st.style.transform = "translateX(" + (x - DR.d * DR.w) + "px)"; }
-  function slideEnd(ok) {
-    var r = DR; DR = null; busy = true;
-    r.c.style.transition = r.st.style.transition = "transform .26s cubic-bezier(.22,.8,.3,1)"; void r.st.offsetWidth;
-    r.c.style.transform = "translateX(" + (ok ? r.d * r.w : 0) + "px)"; r.st.style.transform = "translateX(" + (ok ? 0 : -r.d * r.w) + "px)";
-    setTimeout(function () {
-      r.c.remove(); r.st.style.transition = r.st.style.transform = ""; busy = false;
-      if (ok) { saveLast(cur); [cur - 1, cur + 1].forEach(function (p) { if (p >= 1 && p <= 604) font(p, function () {}); }); }
-      else { cur = r.from; meta(cur); render(cur); }
-    }, 280);
+  function draw(n) {   /* معاينة الصفحة المجاورة أثناء السحب: بلا حفظ ولا تغيير للحالة */
+    pageEl.style.cssText = ""; pageEl.classList.remove("ld"); bodyEl.scrollTop = 0;
+    if (!ready(n)) {
+      pageEl.innerHTML = '<div class="mq-msg">\u2026</div>'; pageEl.style.display = "block";
+      [n].concat(foreignPages(n)).forEach(function (f) { font(f, function () { if (DR && DR.n === n && ready(n)) draw(n); }); });
+      return;
+    }
+    palette(n); pageEl.style.setProperty("--qf", "QPC" + n); pageEl.innerHTML = pageHTML(QV, idx(), n); fit();
+  }
+  function slideStart(d) {
+    var n = cur + d; if (n < 1 || n > 604) return false;
+    var st = stage, top = bodyEl.scrollTop, c = st.cloneNode(true), keep = D.createDocumentFragment();
+    c.removeAttribute("id"); [].forEach.call(c.querySelectorAll("[id]"), function (x) { x.removeAttribute("id"); });
+    c.classList.add("mq-cl"); c.style.transform = "";
+    DR = { d: d, from: cur, n: n, c: c, top: top, css: pageEl.style.cssText, keep: keep, w: st.offsetWidth + GAP, anim: false, tm: 0 };
+    ov.classList.add("sliding");
+    st.parentNode.insertBefore(c, st.nextSibling); c.querySelector(".mq-bd").scrollTop = top;
+    while (pageEl.firstChild) keep.appendChild(pageEl.firstChild);
+    req++; cur = n; meta(n); draw(n); slideMove(0); return true;
+  }
+  function slideMove(x) { DR.x = x; DR.c.style.transform = "translate3d(" + x + "px,0,0)"; stage.style.transform = "translate3d(" + (x - DR.d * DR.w) + "px,0,0)"; }
+  function slideEnd(ok, v) {
+    var r = DR; if (!r || r.anim) return; r.anim = true; r.ok = ok;
+    var left = ok ? r.w - Math.abs(r.x) : Math.abs(r.x), ms = Math.round(Math.max(160, Math.min(320, left / Math.max(Math.abs(v || 0), 1.3) * 1.6)));
+    r.c.style.transition = stage.style.transition = "transform " + ms + "ms cubic-bezier(.22,.8,.3,1)"; void stage.offsetWidth;
+    slideMove(ok ? r.d * r.w : 0);
+    r.tm = setTimeout(slideDone, ms + 20);
+  }
+  function slideDone(abort) {
+    var r = DR; if (!r) return; DR = null; clearTimeout(r.tm);
+    var ok = !abort && r.ok;
+    r.c.remove(); stage.style.transition = stage.style.transform = ""; ov.classList.remove("sliding");
+    cur = r.from;
+    if (ok) { render.last = 0; go(r.n); if (ready(r.n)) saveLast(r.n); return; }
+    /* تراجع: نعيد عناصر الصفحة نفسها فلا يضيع ما كُشف من الآيات */
+    pageEl.innerHTML = ""; pageEl.appendChild(r.keep); pageEl.style.cssText = r.css; meta(cur); palette(cur); bodyEl.scrollTop = r.top;
+    if (!pageEl.querySelector(".mq-l")) go(cur, hlKey);
   }
   function flip(d) {
-    var n = cur + d; if (n < 1 || n > 604 || busy || DR) return;
-    if (M === "read" && slideStart(d)) { slideEnd(true); return; }
-    go(n);
+    if (DR) slideDone(!DR.anim);
+    var n = cur + d; if (n < 1 || n > 604) return;
+    if (slideStart(d)) slideEnd(true, 0);
+  }
+
+  /* ===== عرض الصفحة على كامل عرض الشاشة (للكمبيوتر فقط) ===== */
+  function isPC() { try { return !!G.matchMedia("(hover:hover) and (pointer:fine)").matches; } catch (e) { return false; } }
+  function wideOn() { return !!S.fw && isPC(); }
+  function wideBtn() {
+    var b = g("mqFw"); if (!b) return;
+    b.style.display = isPC() ? "" : "none"; b.setAttribute("aria-pressed", wideOn() ? "true" : "false");
   }
 
   function wire() {
     var down = null, lastTap = null, pinch = null, wz = 1, wp = null, wraf = 0;
-    stage.addEventListener("pointerdown", function (e) {
-      if (e.button > 0) return;
-      if (e.isPrimary === false || pinch) { down = null; return; }   /* إصبع ثانٍ: قرصة تقريب لا نقرة ولا قلب */
-      down = { x: e.clientX, y: e.clientY, t: Date.now() };
-    });
-    stage.addEventListener("pointerup", function (e) {
-      if (!down) return; var dx = e.clientX - down.x, dy = e.clientY - down.y, fast = Date.now() - down.t < 300; down = null;
-      if (DR) { slideEnd(dx * DR.d > (fast ? 40 : DR.w * 0.3)); return; }
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (ZM.z <= 1.02) flip(dx > 0 ? 1 : -1); return; }   /* مقرَّبة: السحب أفقيًا تنقّل داخل الصفحة لا قلب لها */
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-        var now = Date.now();
-        /* لا تقريب بالنقر المزدوج: التقريب بقرصة الإصبعين فقط (أو أزرار + و − في شريط التقريب) */
-        var nn = e.target.closest && e.target.closest(".mq-n");
-        if (nn && (M === "review" || M === "tasmee")) { toggleRev(nn.dataset.a); return; }
-        if (panelOpen()) { lastTap = null; closePanels(); }
-        else { var pb = ov.classList.contains("bars"); bars(!pb); }
+    function inPage(t) { return t === ov || !!(t.closest && t.closest(".mq-st")); }
+    function release(e, cancelled) {
+      if (!down || e.pointerId !== down.id) return;
+      var d0 = down, dx = e.clientX - d0.x, dy = e.clientY - d0.y; down = null;
+      if (DR && !DR.anim) {
+        var s0 = d0.s[0], v = (e.clientX - s0.x) / Math.max(16, Date.now() - s0.t), vd = v * DR.d;
+        slideEnd(!cancelled && (vd > 0.3 || (dx * DR.d > DR.w * 0.45 && vd > -0.3)), v); return;
       }
+      if (d0.drag) { stage.style.transition = "transform .2s ease"; stage.style.transform = ""; setTimeout(function () { if (!DR) stage.style.transition = ""; }, 220); return; }   /* أول المصحف أو آخره */
+      if (cancelled) return;
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        var nn = d0.el.closest && d0.el.closest(".mq-n");
+        if (nn && (M === "review" || M === "tasmee")) { toggleRev(nn.dataset.a); return; }
+        if (panelOpen()) closePanels(); else bars(!ov.classList.contains("bars"));
+      }
+    }
+    ov.addEventListener("pointerdown", function (e) {
+      if (e.button > 0 || !inPage(e.target)) return;
+      if (e.isPrimary === false) return;
+      if (DR) slideDone(!DR.anim);
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY, el: e.target, drag: false, s: [{ x: e.clientX, t: Date.now() }] };
     });
-    stage.addEventListener("pointercancel", function () { down = null; if (DR) slideEnd(false); });
+    ov.addEventListener("pointerup", function (e) { release(e, false); });
+    ov.addEventListener("pointercancel", function (e) { release(e, true); });
     /* لا تقريب: نمنع قرصة المتصفح وCtrl+العجلة */
     stage.addEventListener("touchmove", function (e) { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
     stage.addEventListener("wheel", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
-    /* قلب الصفحات: الصفحة تتبع الإصبع وتظهر المجاورة معها */
-    stage.addEventListener("pointermove", function (e) {
-      if (!down || M !== "read" || panelOpen() || busy) return;
-      var dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (!DR) { if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return; if (!slideStart(dx > 0 ? 1 : -1)) return; try { stage.setPointerCapture(e.pointerId); } catch (x) {} }
-      slideMove(DR.d > 0 ? Math.max(0, dx) : Math.min(0, dx));
+    /* قلب الصفحات: الصفحة تتبع الإصبع وتظهر المجاورة معها، في كل الأوضاع */
+    ov.addEventListener("pointermove", function (e) {
+      if (!down || e.pointerId !== down.id || panelOpen()) return;
+      if (e.pointerType === "mouse" && !e.buttons) { release(e, true); return; }
+      var dx = e.clientX - down.x, dy = e.clientY - down.y, now = Date.now();
+      if (!down.drag) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { down = null; return; }   /* تمرير رأسي */
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        down.drag = true; try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      down.s.push({ x: e.clientX, t: now }); while (down.s.length > 2 && now - down.s[0].t > 90) down.s.shift();
+      var d = dx > 0 ? 1 : -1;
+      if (DR && DR.d !== d && dx !== 0) slideDone(true);
+      if (!DR && dx !== 0 && !slideStart(d)) { stage.style.transform = "translate3d(" + dx * 0.22 + "px,0,0)"; return; }
+      if (DR) slideMove(d > 0 ? Math.max(0, Math.min(DR.w, dx)) : Math.min(0, Math.max(-DR.w, dx)));
     });
     g("mqZc").addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button"); if (!b) return;
@@ -847,6 +900,7 @@
     /* إن لمس المستخدم الصفحة ليمرّر بنفسه فلا ننازعه المتابعة الآلية لبضع ثوانٍ */
     ["touchmove", "wheel"].forEach(function (ev) { bodyEl.addEventListener(ev, function () { FL.hold = Date.now() + 3500; }, { passive: true }); });
     g("mqX").addEventListener("click", function () { close(); });
+    g("mqFw").addEventListener("click", function () { S.fw = wideOn() ? 0 : 1; saveSet(); wideBtn(); bodyEl.scrollTop = 0; fit(); });
     g("mqPv").addEventListener("click", function () { flip(-1); });
     g("mqNx").addEventListener("click", function () { flip(1); });
     selS.addEventListener("change", function () { go(idx().spage[+selS.value]); });
@@ -865,6 +919,7 @@
       if (e.key === "+" || e.key === "=") { zoomTo(ZM.z * 1.25); return; }
       if (e.key === "-" || e.key === "_") { zoomTo(ZM.z / 1.25); return; }
       if (e.key === "0") { zoomTo(1); return; }
+      if (wideOn() && (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === " ")) { e.preventDefault(); bodyEl.scrollBy({ top: (e.key === "ArrowUp" ? -1 : 1) * bodyEl.clientHeight * 0.6, behavior: "smooth" }); return; }
       if (e.key === "ArrowLeft") flip(1); else if (e.key === "ArrowRight") flip(-1);
     });
     G.addEventListener("popstate", function () { if (on) close(true); });
@@ -931,13 +986,13 @@
     build();
     var md = (opts && opts.mode) || "read";
     if (on) { if (pg >= 1 && pg <= 604) go(pg); setMode(md); return; }
-    loadSet(); applySet();
+    loadSet(); applySet(); wideBtn();
     on = true; ov.classList.add("on"); D.body.classList.add("mq-open");
     try { history.pushState({ mshf: 1 }, ""); } catch (e) {}
     closePanels(); go(pg >= 1 && pg <= 604 ? pg : lastPage()); setMode(md); if (S.w) wake(true);
   }
   function close(fromPop) {
-    if (!on) return; on = false; req++; clearTimeout(barTm);
+    if (!on) return; if (DR) slideDone(true); on = false; req++; clearTimeout(barTm);
     ov.classList.remove("on", "bars", "zoomed"); D.body.classList.remove("mq-open"); closePanels(); wake(false);
     ZM.z = 1; FL.hold = 0; bodyEl && bodyEl.classList.remove("zm"); pageEl && (pageEl.style.transform = "");
     autoStop(true); clearTimeout(AU.tm); AU.resume = false; AU.eng = null; AU.pg = 0; TASK = null; WR = null; M = "read"; revSet = {};
