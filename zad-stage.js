@@ -53,6 +53,7 @@
       return -1;
     }
     (cues || []).forEach(function (c) {
+      if (c.length > 4) { out.push({ i: c[4], e: c[1], l: c[2], g: c[3] }); return; }
       var ph = norm(c[0]).split(/\s+/), f = find(ph, from);
       if (f < 0) f = find(ph, 0);
       if (f < 0) { if (W.console) console.warn("cue not found:", c[0]); return; }

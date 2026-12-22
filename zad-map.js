@@ -27,10 +27,10 @@
     var g = !!(window.S && window.S.ch === "girl");
     return { k: g ? "girl" : "boy", n: "أنت", t: [g ? "هيّا نبدأ رحلتنا يا حافظة!" : "هيّا نبدأ رحلتنا يا حافظ!", "خطوة بعد خطوة نرتقي", "ما شاء الله! وصلنا، تقبّل الله"] };
   }
-  function kidFig() {
-    var c = kidCh();
-    return '<svg x="-30" y="-56" width="60" height="80" viewBox="0 0 120 160" aria-hidden="true">' + (window.chr ? window.chr(c.k, "cheer") : "") + "</svg>";
+  function kidFig() {   /* الشخصيتان معًا كما في خريطة الحصاد */
+    return ["boy", "girl"].map(function (k, n) { return '<svg x="' + (-48 + n * 44) + '" y="-56" width="52" height="70" viewBox="0 0 120 160" aria-hidden="true">' + (window.chr ? window.chr(k, "cheer") : "") + "</svg>"; }).join("");
   }
+
 
   /* ===== الأنماط ===== */
   function css() {
@@ -77,7 +77,13 @@
     return d + "Z";
   }
   /* صورة الشخصية داخل ميدالية دائرية */
-  function med(cx, cy, r, ch, o) {
+  function duo(cx, bottom, h) {
+    var w = h * 0.75; return ["boy", "girl"].map(function (k, i) {
+      return '<svg x="' + (cx - w + i * w * 0.95) + '" y="' + (bottom - h) + '" width="' + w + '" height="' + h + '" viewBox="0 0 120 160">' + window.chr(k, "cheer") + "</svg>";
+    }).join("");
+  }
+  function med(cx, cy, r) { return duo(cx, cy + r + 4, r * 2.7); }
+  function medOld(cx, cy, r, ch, o) {
     o = o || {}; var id = "mc" + (++uid);
     return '<g' + (o.cls ? ' class="' + o.cls + '"' : "") + (o.style ? ' style="' + o.style + '"' : "") + '><clipPath id="' + id + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 3) + '" fill="' + (o.ring || "url(#mY)") + '"/>' +
@@ -279,7 +285,7 @@
     g += walkerG(me, msg) + "</svg>";
     var box = D.createElement("div"); box.className = "sfm";
     box.innerHTML = "<h3>خريطة تذوّق القرآن</h3><p>ست حلقات، كل حلقة محطة. أكمل أقسام الحلقة لتتقدم، واضغط على المحطة لتفتحها.</p>" + g +
-      '<p class="sfm-cap">' + (lit ? "ما شاء الله! أتممت الحلقات الست. نسأل الله أن يجعلك من أهل القرآن." : "قطعت " + ar(Math.floor(v + 0.001)) + " من " + ar(TOTAL) + " حلقات · رفيقك " + me.n) + "</p>";
+      '<p class="sfm-cap">' + (lit ? "ما شاء الله! أتممت الحلقات الست. نسأل الله أن يجعلك من أهل القرآن." : "قطعت " + ar(Math.floor(v + 0.001)) + " من " + ar(TOTAL) + " حلقات") + "</p>";
     var cap = box.querySelector(".sfm-cap");
     [].forEach.call(box.querySelectorAll(".st"), function (s) {
       function go(ev) {
@@ -299,36 +305,34 @@
   window.ZadMap.getChar = getChar;
 })();
 
-/* خريطة أقسام الحلقة: «رحلة النور» تنزل من الأعلى إلى مصحف مفتوح مضيء (تختلف عن خريطة السلسلة) */
+/* خريطة أقسام الحلقة: «معراج النور» تصعد من الأسفل إلى المصحف المضيء */
 (function () {
   "use strict";
   var old = window.ZadMap;
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function map(ep, st) {
-    var n = ep.sections.length, H = 120 + n * 100 + 170, pts = [], done = 0, i, open = true;
-    for (i = 0; i < n; i++) pts.push([i % 2 ? 100 : 260, 80 + i * 100]);
-    var end = [180, 80 + n * 100 + 70];
-    var g = '<svg viewBox="0 0 360 ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="خريطة أقسام الحلقة"><defs><radialGradient id="zqL"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></radialGradient></defs>';
-    var path = "M180 10";
-    pts.concat([end]).forEach(function (p, k, a) { var q = k ? a[k - 1] : [180, 10], m = (q[1] + p[1]) / 2; path += "C" + q[0] + " " + m + " " + p[0] + " " + m + " " + p[0] + " " + p[1]; });
-    g += '<path d="' + path + '" fill="none" stroke="#e6c27a" stroke-width="16" stroke-linecap="round" opacity=".35"/><path d="' + path + '" fill="none" stroke="#8a5a1f" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/>';
+    var n = ep.sections.length, H = 250 + n * 105 + 120, pts = [[180, H - 70]], i, done = 0, g = "", open = true;
+    for (i = 0; i < n; i++) pts.push([i % 2 ? 250 : 110, H - 180 - i * 105]);
+    pts.push([180, 130]);
+    function path(k) { var d = "M" + pts[0]; for (var j = 1; j <= k; j++) { var a = pts[j - 1], b = pts[j], m = (a[1] + b[1]) / 2; d += "C" + a[0] + " " + m + " " + b[0] + " " + m + " " + b[0] + " " + b[1]; } return d; }
+    while (done < n && st && st[done] && st[done].d) done++;
+    for (i = 0; i < 40; i++) g += '<circle class="zs" style="animation-delay:' + (i % 9) * 0.3 + 's" cx="' + ((i * 83 + 17) % 350) + '" cy="' + ((i * 137 + 31) % H) + '" r="' + (i % 3 ? 1.1 : 2) + '" fill="#ffeaa7"/>';
+    g += '<g class="zr" style="transform-origin:180px 90px">'; for (i = 0; i < 12; i++) g += '<path d="M180 90L170 -20h20z" fill="#ffdf80" opacity=".13" transform="rotate(' + i * 30 + ' 180 90)"/>';
+    g += '</g><circle cx="180" cy="90" r="75" fill="url(#zg)"/><path d="M180 78q-30-20-66-5v42q34-14 66 5q32-19 66-5V73q-36-15-66 5z" fill="#fffaf0" stroke="url(#zm)" stroke-width="5" stroke-linejoin="round"/><path d="M180 78v42M128 85q22-6 40 4M128 98q22-6 40 4M232 85q-22-6-40 4M232 98q-22-6-40 4" stroke="#c9a227" stroke-width="2" fill="none"/>';
+    g += '<path d="' + path(n + 1) + '" fill="none" stroke="#ffffff22" stroke-width="10" stroke-linecap="round"/>';
+    if (done) g += '<path d="' + path(done === n ? n + 1 : done) + '" fill="none" stroke="url(#zm)" stroke-width="10" stroke-linecap="round"/>';
+    g += '<path class="zf" d="' + path(n + 1) + '" fill="none" stroke="#fff3c4" stroke-width="2.5" stroke-dasharray="2 16" stroke-linecap="round"/>';
     for (i = 0; i < n; i++) {
-      var p = pts[i], ok = !!(st && st[i] && st[i].d), x = p[0], y = p[1];
-      if (ok) done++;
-      g += '<g><path d="M' + x + " " + (y - 28) + "l25 14v28l-25 14-25-14v-28z\" fill=\"" + (ok ? "#1f7a5c" : open ? "#c9872b" : "#b9ac93") + '" stroke="#fff8e6" stroke-width="3"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" fill="#fff" style="font-size:19px;font-weight:800">' + (ok ? "✓" : ar(i + 1)) + "</text>";
-      g += '<text x="' + x + '" y="' + (y + 48) + '" text-anchor="middle" fill="#3d2a0f" stroke="#f6ead0" stroke-width="4" paint-order="stroke" style="font-size:13px;font-weight:800">' + ep.sections[i].title + "</text></g>";
-      open = ok;
+      var x = pts[i + 1][0], y = pts[i + 1][1], ok = i < done;
+      if (i === done) g += '<circle class="zp" cx="' + x + '" cy="' + y + '" r="34" fill="none" stroke="#ffe28a" stroke-width="3" style="transform-origin:' + x + "px " + y + 'px"/>';
+      g += '<circle cx="' + x + '" cy="' + y + '" r="28" fill="' + (ok || i === done ? "url(#zm)" : "#24405f") + '" stroke="#f7e3a1" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="21" fill="' + (ok ? "#0f6b4f" : "#0c2340") + '"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" fill="#ffe9a8" style="font-size:19px;font-weight:800">' + (ok ? "✓" : ar(i + 1)) + "</text>";
+      g += '<text x="' + x + '" y="' + (y + 48) + '" text-anchor="middle" fill="#fff6d8" stroke="#071a30" stroke-width="4" paint-order="stroke" style="font-size:13px;font-weight:800">' + ep.sections[i].title + "</text>";
     }
-    var ex = end[0], ey = end[1], lit = done === n;
-    g += '<circle cx="' + ex + '" cy="' + ey + '" r="' + (lit ? 95 : 60) + '" fill="url(#zqL)"/>';
-    g += '<path d="M' + (ex - 40) + " " + (ey + 48) + "L" + (ex + 30) + " " + (ey + 8) + "M" + (ex + 40) + " " + (ey + 48) + "L" + (ex - 30) + " " + (ey + 8) + '" stroke="#7a4a1c" stroke-width="9" stroke-linecap="round"/>';
-    g += '<path d="M' + ex + " " + (ey - 14) + "q-30-18-62-4v34q32-14 62 4q30-18 62-4v-34q-32-14-62 4z\" fill=\"#fffdf4\" stroke=\"#1f7a5c\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M" + ex + " " + (ey - 14) + "v34M" + (ex - 50) + " " + (ey - 6) + "q20-6 38 3M" + (ex + 50) + " " + (ey - 6) + "q-20-6-38 3\" fill=\"none\" stroke=\"#c9a227\" stroke-width=\"2\"/>";
-    var me = null, id = old.getChar(); old.chars.forEach(function (c) { if (c.id === id) me = c; });
-    var at = done === 0 ? [180, 34] : done >= n ? [ex + 100, ey] : pts[done - 1];
-    if (me) g += '<image href="' + me.img + '" x="' + (at[0] + (at[0] > 180 ? -86 : 28)) + '" y="' + (at[1] - 34) + '" width="58" height="72"/>';
+    var at = done === n ? [180, 215] : done ? [pts[done][0] + (pts[done][0] > 180 ? -88 : 88), pts[done][1] + 30] : [180, H - 14];
+    ["boy", "girl"].forEach(function (k, j) { g += '<svg x="' + (at[0] - 52 + j * 50) + '" y="' + (at[1] - 72) + '" width="54" height="72" viewBox="0 0 120 160">' + window.chr(k, "cheer") + "</svg>"; });
     var box = document.createElement("div"); box.className = "card";
-    box.style.cssText = "text-align:center;background:linear-gradient(#fbf3df,#f0dfb8);color:#3d2a0f";
-    box.innerHTML = '<h3 style="margin:4px 0">رحلة النور</h3><p style="margin:4px 0;font-size:14px">﴿قَدْ جَاءَكُم مِّنَ اللَّهِ نُورٌ وَكِتَابٌ مُّبِينٌ﴾</p>' + g + "</svg><p>" + (lit ? "ما شاء الله، أتممت الحلقة." : "أنجزت " + ar(done) + " من " + ar(n) + " أقسام") + "</p>";
+    box.style.cssText = "text-align:center;background:linear-gradient(#1b1446,#0b2a44 55%,#06231f);color:#ffe9a8;border:2px solid #d9b45a;box-shadow:0 0 24px #d9b45a55";
+    box.innerHTML = '<style>.zs{animation:zs 2.7s infinite}.zr{animation:zr 40s linear infinite}.zf{animation:zf 2s linear infinite}.zp{animation:zp 1.6s ease-out infinite}@keyframes zs{50%{opacity:.15}}@keyframes zr{to{transform:rotate(360deg)}}@keyframes zf{to{stroke-dashoffset:-36}}@keyframes zp{to{transform:scale(1.5);opacity:0}}@media(prefers-reduced-motion:reduce){.zs,.zr,.zf,.zp{animation:none}}</style><h3 style="margin:4px 0">معراج النور</h3><svg viewBox="0 0 360 ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="خريطة أقسام الحلقة"><defs><radialGradient id="zg"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient><linearGradient id="zm" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".5" stop-color="#d9a52f"/><stop offset="1" stop-color="#ffe083"/></linearGradient></defs>' + g + "</svg><p>" + (done === n ? "ما شاء الله، أتممت الحلقة." : "أنجزت " + ar(done) + " من " + ar(n) + " أقسام، واصل الصعود") + "</p>";
     return box;
   }
   for (var k in old) map[k] = old[k];

@@ -17,6 +17,20 @@
 
   });
   /* كلام الشيخ الحرفي: ضع نص يوتيوب مع الأوقات في data/zad/transcript.txt */
+  /* إيموجي إضافية من كلمات الشيخ نفسها */
+  var KW = [["قلب|قلوب","❤️","القلب"],["القرا?ن","📖","القرآن"],["صلا","🕌","الصلاة"],["دعا|يا رب","🤲","دعاء"],["نور","💡","نور"],["ايمان","🌱","الإيمان"],["بكا|يبك|تبك|دموع","💧","بكاء"],["النبي|رسول","🌙","النبي ﷺ"],["صحاب","🌟","الصحابة"],["سمع|استمع","👂","استمع"],["اقرا|قراء","📜","اقرأ"],["شيطان","⚠️","احذر"],["جنه","🌴","الجنة"],["النار","🔥","النار"],["علم|علما","🎓","العلم"],["وقت","⏰","الوقت"],["هدا|يهدي","🧭","الهداية"],["شفا","🌿","شفاء"],["رحم","🤍","رحمة"],["حب|محبه","💚","المحبة"],["يوم","☀️","كل يوم"],["جبل","⛰️","الجبل"],["حفظ","🧠","الحفظ"],["توبه|تاب","🌅","توبة"]];
+  function flat(x) { return x.replace(/[\u064B-\u065F]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/[^\u0621-\u064A ]/g, ""); }
+  function moreCues(words, base) {
+    var F = words.map(flat), out = [], last = -99, lastE = "";
+    var keys = KW.map(function (k) { return [new RegExp("^(و|ف)?(ب|ل)?(ال|لل)?(" + k[0] + ")"), k[1], k[2]]; });
+    (base || []).forEach(function (c) { var ph = flat(c[0]), i = F.join(" ").indexOf(ph); if (i >= 0) { var n = F.join(" ").slice(0, i).split(" ").length - 1; out.push([words[n], c[1], c[2], c[3], n]); } });
+    var taken = out.map(function (c) { return c[4]; });
+    F.forEach(function (w, i) {
+      if (i - last < 14 || taken.some(function (n) { return Math.abs(n - i) < 9; })) return;
+      for (var j = 0; j < keys.length; j++) if (keys[j][0].test(w) && keys[j][1] !== lastE) { out.push([words[i], keys[j][1], keys[j][2], i % 2 ? "openB" : "chest", i]); last = i; lastE = keys[j][1]; return; }
+    });
+    return out.sort(function (a, b) { return a[4] - b[4]; });
+  }
   function applyText(raw) {
     var L = [], norm = function (x) { return x.replace(/[^\u0621-\u064A0-9 ]/g, "").replace(/\s+/g, " ").trim(); };
     raw.split(/\r?\n/).forEach(function (l) {
@@ -29,12 +43,12 @@
     EPISODES.forEach(function (ep) { ep.sections.forEach(function (s) {
       var w = [], words = [], off = s.at[0] - s.start;
       L.forEach(function (l, i) {
-        if (l[0] < s.at[0] || l[0] >= s.at[1]) return;
+        if (l[0] < s.at[0] - 0.8 || l[0] >= s.at[1] - 0.8) return;
         var end = Math.min(L[i + 1] ? L[i + 1][0] : l[0] + 3, s.at[1]), q = l[1].split(/\s+/);
         var len = q.join("").length, from = l[0] - off, dur = Math.max(0.5, end - l[0]);
         q.forEach(function (word) { var d = dur * word.length / len; words.push(word); w.push([from, from + d]); from += d; });
       });
-      if (words.length) { s.text = words.join(" "); s.w = w; s.cues = s.cues2; }
+      if (words.length) { s.text = words.join(" "); s.w = w; s.cues = moreCues(words, s.cues2); }
     }); });
   }
   fetch("data/zad/transcript.txt").then(function (r) { return r.ok ? r.text() : ""; }).then(applyText).catch(function () {});
@@ -204,11 +218,11 @@
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
   var OFF = "mzad-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
-  function offFiles(ep) { return [ep.audio, "data/zad/transcript.txt", "data/zad/" + ep.id + ".json", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
+  function offFiles(ep) { return [ep.audio + "?v=2", "data/zad/transcript.txt", "data/zad/" + ep.id + ".json?v=2", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
   function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
     if (offUrl[ep.id]) return Promise.resolve(true);
     if (!window.caches) return Promise.resolve(false);
-    return caches.open(OFF).then(function (c) { return c.match(ep.audio); }).then(function (r) {
+    return caches.open(OFF).then(function (c) { return c.match(ep.audio + "?v=2"); }).then(function (r) {
       if (!r) return false;
       return r.blob().then(function (b) { offUrl[ep.id] = URL.createObjectURL(b); return true; });
     }).catch(function () { return false; });
@@ -301,7 +315,7 @@
       bar.style.width = Math.min(100, Math.max(0, (t - sec.start) / (sec.end - sec.start) * 100)) + "%";
       tm.textContent = fmt(t - sec.start) + " / " + fmt(sec.end - sec.start);
     }
-    var ready = SS ? SS.load(ep, "data/zad/" + ep.id + ".json") : Promise.resolve(null);
+    var ready = SS ? SS.load(ep, "data/zad/" + ep.id + ".json?v=2") : Promise.resolve(null);
     ready.then(function (sync) {
       if (!pl || pl.node !== node) return;
       try {
@@ -387,3 +401,6 @@
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* أزرار التقديم: الرجوع يسارًا والتقديم يمينًا */
+(function(){var c=document.createElement("style");c.textContent=".sf-bot{direction:ltr}";document.head.appendChild(c)})();
