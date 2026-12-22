@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   /* الصور مضمّنة هنا كي تظهر حتى لو لم يُرفع مجلد img/safwa */
-  var IMG = {body: "img/zad/body.webp", hl: "img/zad/hands.webp", hr: "img/zad/hands.webp",
+  var IMG = {body: "img/zad/sh-body.webp",
     bird: "img/zad/logo-quran.webp", aca: "img/zad/logo-fahem.webp"};
   var W = typeof window !== "undefined" ? window : globalThis, D = W.document;
   var RM = false;   /* المؤثرات تعمل على كل الهواتف */
@@ -303,7 +303,7 @@
       ".sf-stage.pre .sf-fig{opacity:0;transform:translate(-50%,40px) scale(.97)}",
       ".sf-halo{position:absolute;left:50%;top:6%;width:84%;height:84%;margin-left:-42%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,150,.34),rgba(255,210,120,0) 66%);opacity:.6;pointer-events:none}",
       ".sf-shk{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 95%;will-change:transform;filter:drop-shadow(0 12px 22px rgba(0,0,0,.42))}",
-      ".sf-hnd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}.sf-hl{transform-origin:27% 85%}.sf-hr{transform-origin:73% 85%}.sf-fgr{will-change:transform}",
+      ".sf-hnd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}.sf-hl{transform-origin:20% 84%}.sf-hr{transform-origin:80% 84%}.sf-head{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 39%;will-change:transform}.sf-fgr{will-change:transform}",
       ".sf-shimg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}",
       ".sf-mouth{display:none;position:absolute;left:47.6%;top:27.3%;width:5%;height:4.37%;pointer-events:none}.sf-mouth svg{display:block;width:100%;height:100%;overflow:visible}.sf-hnd{filter:drop-shadow(0 2px 2px rgba(20,12,6,.38))}.sf-pl.sf-lite .sf-hnd{filter:none}",
       ".sf-cards{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;pointer-events:none}",
@@ -371,30 +371,6 @@
   function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); }
 
 
-  /* ===== أصابع الشيخ: كل يد تُقسَّم إلى راحة ثابتة + شرائح أصابع تدور كلٌّ حول مفصلها (المفصل الأصلي للإصبع)،
-     فتتحرك الأصابع بشكل مستقل وناعم: تموّج، نقر، تباعد، ضغط، وفرك الإبهام. الإحداثيات بكسلات الصورة 818×702 ===== */
-  var IW = 818, IH = 702;
-  var HANDS={l:{sgn:-1,palm:[[172, 448], [196, 448], [215, 492], [228, 512], [262, 540], [262, 575], [240, 595], [205, 598], [195, 560], [190, 500]],fg:[{p:[[222, 510], [252, 500], [266, 508], [236, 532]],o:[226, 524],k:1},{p:[[234, 532], [290, 511], [302, 524], [248, 552]],o:[238, 545],k:1.05},{p:[[248, 552], [308, 522], [322, 535], [258, 566]],o:[250, 562],k:0.95},{p:[[256, 566], [318, 536], [326, 548], [264, 584]],o:[256, 576],k:0.85}]},r:{sgn:1,palm:[[650, 452], [630, 520], [622, 560], [610, 598], [580, 598], [556, 585], [556, 560], [590, 530], [604, 505], [630, 455]],fg:[{p:[[608, 500], [632, 455], [650, 455], [630, 520]],o:[612, 515],k:0.7,th:1},{p:[[596, 510], [566, 502], [555, 512], [590, 534]],o:[594, 524],k:1},{p:[[586, 532], [528, 512], [516, 524], [572, 552]],o:[580, 545],k:1.05},{p:[[572, 552], [510, 524], [496, 538], [562, 566]],o:[570, 562],k:0.95},{p:[[562, 566], [500, 536], [492, 548], [556, 584]],o:[560, 576],k:0.85}]}};
-  function pc(n, m) { return (n / m * 100).toFixed(3) + "%"; }
-  function poly(pts) { return "polygon(" + pts.map(function (q) { return pc(q[0], IW) + " " + pc(q[1], IH); }).join(",") + ")"; }
-  function handHTML(side, src) {
-    var H = HANDS[side], h = '<div class="sf-hnd sf-h' + side + '"><img class="sf-shimg" alt="" draggable="false" src="' + src + '" style="clip-path:' + poly(H.palm) + '">';
-    H.fg.forEach(function (f) {
-      h += '<img class="sf-shimg sf-fgr' + (f.th ? " th" : "") + '" alt="" draggable="false" src="' + src + '" style="clip-path:' + poly(f.p) + ";transform-origin:" + pc(f.o[0], IW) + " " + pc(f.o[1], IH) + '">';
-    });
-    return h + "</div>";
-  }
-
-  var PA = null;
-  function puppetAssets() {
-    if (PA) return PA;
-    var dir = "img/zad/sh/", A = PA = { fr: [], mouths: new Image(), meta: null };
-    for (var i = 0; i < 96; i++) { var im = new Image(); im.src = dir + "f" + (i < 10 ? "0" : "") + i + ".webp"; A.fr.push(im); }
-    A.mouths.src = dir + "mouths.webp";
-    fetch(dir + "meta.json").then(function (r) { return r.json(); }).then(function (m) { A.meta = m; }).catch(function () { PA = null; });
-    return A;
-  }
-
   function create(node, o) {
     css();
     if (!D.getElementById("sfDefs")) D.body.appendChild(el("div", "", defsSVG()).firstChild);
@@ -407,8 +383,8 @@
     var amb = [["8%", "12%", 90, "gT"], ["80%", "8%", 120, "gM"], ["70%", "62%", 70, "gG"], ["4%", "58%", 100, "gP"], ["46%", "4%", 60, "gO"]].map(function (b) {
       return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg,rgba(" + 0 + ",0,0,0)," + 'rgba(0,0,0,0));opacity:.0"></i>';
     }).join("");
-    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><canvas class="sf-shimg sf-cv" width="640" height="650" role="img" aria-label="الشيخ يشرح"></canvas></div></div><div class="sf-cards"></div>';
-    var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), cards = stage.querySelector(".sf-cards");
+    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg " alt="" draggable="false" src="img/zad/sh-body.webp"><div class="sf-head"><img class="sf-shimg " alt="" draggable="false" src="img/zad/sh-head.webp"><img class="sf-shimg sf-mf" alt="" draggable="false" src="img/zad/sh-m0.webp"><img class="sf-shimg sf-mf" alt="" draggable="false" src="img/zad/sh-m1.webp"><img class="sf-shimg sf-mf" alt="" draggable="false" src="img/zad/sh-m2.webp"><img class="sf-shimg sf-mf" alt="" draggable="false" src="img/zad/sh-m3.webp"></div><div class="sf-hnd sf-hl"><img class="sf-shimg " alt="" draggable="false" src="img/zad/sh-hand-l.webp"></div><div class="sf-hnd sf-hr"><img class="sf-shimg " alt="" draggable="false" src="img/zad/sh-hand-r.webp"></div></div></div><div class="sf-cards"></div>';
+    var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), mouth = stage.querySelector(".sf-mouth"), cards = stage.querySelector(".sf-cards");
     stage.classList.add("pre");
 
     /* زر ملء الشاشة */
@@ -442,7 +418,7 @@
     }
 
     /* ---- التخطيط: الشيخ في الأسفل بحجم كامل، والبطاقات بعيدة عنه في الأعلى أو على الجانبين ---- */
-    var AR = 640 / 650, lay = { cs: 110 };
+    var AR = 668 / 706, lay = { cs: 110 };
     function layout() {
       var Wd = stage.clientWidth, Hd = stage.clientHeight; if (!Wd || !Hd) return;
       var land = Wd > Hd * 1.2, figH, figW, cs, lx, rx, ty;
@@ -518,68 +494,29 @@
       for (var k = p.a; k <= p.b; k++) { var s = el("span", "sf-w fu"); s.textContent = a.toks[k] === "*" ? "•" : verse(a.toks[k]); spans.push(s); cap.appendChild(s); cap.appendChild(D.createTextNode(" ")); }
       void cap.offsetWidth; cap.classList.add("in");
     }
-    /* ---- الشيخ: إطارات من الفيديو المرجعي تُختار بحسب الكلام، والفم يُستبدل داخل الرسم ---- */
-    var cv = stage.querySelector(".sf-cv"), cx = cv.getContext("2d"), P8 = puppetAssets();
-    var cur = 4, prev = 4, fade = 0, goal = 4, path = [], acc = 0, hold = 0, quiet = 1, gN = 0, lastPg = -1;
-    var vis = 0, visT = 0, clock = 0;
-    var ANCH = { rest: 4, settle: 8, openL: 30, openR: 50, openB: 44, chest: 92, pointR: 72, upR: 68, count: 86, dua: 36, verse: 56 };
-    var TALK = [30, 72, 50, 92, 44, 86, 56, 8];
-    function route(from, to) {
-      var G = P8.meta.g, back = {}, q = [from]; back[from] = from;
-      for (var h = 0; h < q.length && back[to] === undefined; h++)
-        G[q[h]].forEach(function (n) { if (back[n] === undefined) { back[n] = q[h]; q.push(n); } });
-      var r = []; for (var x = to; x !== from && back[x] !== undefined; x = back[x]) r.unshift(x);
-      return r;
-    }
-    function aim(f) { if (!P8.meta || f === goal) return; goal = f; path = route(cur, f); hold = 0; }
-    function step(n) { if (n === cur) return; if (Math.abs(n - cur) > 3) { prev = cur; fade = 1; } cur = n; }
-    function viseme(t, e) {
-      if (e < 0.1) return 0;
-      var k = -1; for (var i = 0; i < T.length && T[i][0] <= t; i++) k = i;
-      if (k < 0 || t > T[k][1] + 0.05 || a.toks[k] === "*") return 0;
-      var u = (a.toks[k].match(/[\u0621-\u064A][\u064B-\u0652\u0670]*/g) || []);
-      if (!u.length) return 0;
-      var c = u[Math.min(u.length - 1, Math.floor((t - T[k][0]) / Math.max(0.05, T[k][1] - T[k][0]) * u.length))];
-      if (/^[بم]/.test(c)) return 0;
-      if (/^ف/.test(c)) return 1;
-      if (/^و|\u064F/.test(c)) return 4;
-      if (/^[اأآىعح]|\u064E/.test(c)) return e > 0.4 ? 3 : 2;
-      if (/^[يإسشصزتدثذ]|\u0650/.test(c)) return 5;
-      return e > 0.5 ? 2 : 1;
-    }
-    function puppet(t, playing, e, raw, dt) {
-      var M8 = P8.meta; if (!M8) return;
-      clock += dt; quiet = e > 0.14 ? 0 : quiet + dt;
-      if (!playing || quiet > 0.7) aim(4);
-      else {
-        hold += dt;
-        if (pi !== lastPg || hold > 2.8 || (goal === 4 && quiet === 0)) {
-          if (hold > 0.9 || goal === 4) { aim(shown && ANCH[shown.ev.c.g] != null ? ANCH[shown.ev.c.g] : TALK[gN++ % TALK.length]); }
-          lastPg = pi;
+    /* الفم: أربعة أشكال من صورة الفم نفسها، يظهر واحد فقط في كل لحظة */
+    var MF = [].slice.call(stage.querySelectorAll(".sf-mf")), mk = -1;
+    function drawMouth(k) { if (k === mk) return; mk = k; MF.forEach(function (m, i) { m.style.visibility = i === k ? "visible" : "hidden"; }); }
+    drawMouth(0);
+    /* اليدان: لكل يد إيماءة مستقلة تدور حول المعصم، ثم تهدأ عند السكوت */
+    var head = stage.querySelector(".sf-head"), quiet = 0;
+    function mkHand(s, dir) { return { el: stage.querySelector(".sf-h" + s), dir: dir, x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, r: { x: 0, v: 0 }, g: [0, 0, 0], t: dir > 0 ? 1.4 : 0.4 }; }
+    var HD = [mkHand("l", -1), mkHand("r", 1)];
+    function spring(o, goal, k, d, dt) { var h = Math.min(dt, 0.04); o.v += (k * (goal - o.x) - d * o.v) * h; o.x += o.v * h; }
+    function hands(t, e, dt) {
+      quiet = e > 0.22 ? 0 : quiet + dt;
+      var still = quiet > 0.7 || RM, unit = fig.clientWidth / 668 || 0.5;
+      HD.forEach(function (h) {
+        h.t -= dt;
+        if (h.t <= 0) {
+          var up = Math.random() < 0.6;
+          h.g = up ? [h.dir * (2 + Math.random() * 6), -(4 + Math.random() * 8), h.dir * (2 + Math.random() * 4)] : [0, 0, 0];
+          h.t = 1.2 + Math.random() * 2;
         }
-      }
-      acc += dt;
-      var dur = path.length ? 1 / (22 + e * 10) : 0.16 - Math.min(e, 1) * 0.07;
-      if (acc >= dur) {
-        acc = 0;
-        if (path.length) step(path.shift());
-        else if (playing && quiet < 0.7) { /* حركة خفيفة حول وضع الإشارة */
-          var want = Math.max(0, Math.min(95, goal + Math.round(3 * Math.sin(clock * 2.3) + 1.5 * Math.sin(clock * 3.9))));
-          if (want !== cur) step(cur + (want > cur ? 1 : -1));
-        }
-      }
-      var v = playing ? viseme(t, raw) : 0; visT += dt;
-      if (v !== vis && (visT > 0.075 || !playing)) { vis = v; visT = 0; }
-      fade = Math.max(0, fade - dt / 0.14);
-      paint(cur, 1); if (fade > 0) paint(prev, fade);
-    }
-    function paint(f, alpha) {
-      var img = P8.fr[f], mo = P8.mouths, M8 = P8.meta, m = M8.mouth, o = M8.off[f];
-      if (!img.complete || !img.naturalWidth) return;
-      if (alpha === 1) cx.clearRect(0, 0, 640, 650);
-      cx.globalAlpha = alpha; cx.drawImage(img, 0, 0);
-      if (mo.complete && mo.naturalWidth) cx.drawImage(mo, vis * m[2], 0, m[2], m[3], m[0] + o[0], m[1] + o[1], m[2], m[3]);
-      cx.globalAlpha = 1;
+        var g = still ? [0, 0, 0] : h.g;
+        spring(h.x, g[0], 22, 9, dt); spring(h.y, g[1] + (still ? 0 : e * 3 * Math.sin(t * 4.6 + h.dir)), 22, 9, dt); spring(h.r, g[2], 18, 8, dt);
+        h.el.style.transform = "translate(" + (h.x.x * unit).toFixed(2) + "px," + (h.y.x * unit).toFixed(2) + "px) rotate(" + h.r.x.toFixed(2) + "deg)";
+      });
     }
     function seek(t) { wi = -2; pi = -1; ec_ = 0; while (ec_ < EV.length && EV[ec_].tc <= t) ec_++; clearCards(); }
     var tFirst = T[0][0], tLast = T[T.length - 1][1];
@@ -621,14 +558,20 @@
       if (beatP < 1.6) beatP += dt * 3.4;
       bump += (0 - bump) * (1 - Math.exp(-dt * 3));
 
-      puppet(real, playing, sm, e, dt);
+      hands(t, sm, dt);
+
+      /* الفم يتبع شدة الصوت: يفتح سريعًا ويُغلق بنعومة */
+      var target = playing ? clamp((sm - 0.12) / 0.55, 0, 1) * (0.65 + 0.35 * Math.abs(Math.sin(t * 8.5))) : 0;
+      moo += (target - moo) * (1 - Math.exp(-dt * (target > moo ? 28 : 18)));
+      drawMouth(moo > 0.62 ? 3 : moo > 0.34 ? 2 : moo > 0.1 ? 1 : 0);
 
       /* حركة الجسم الهادئة: تنفّس وميل خفيف وتأكيد */
       lookUp += ((p && p.v ? 1 : 0) - lookUp) * (1 - Math.exp(-dt * 2.2));
       var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 0.35 + Math.sin(t * 0.23 + 1) * 0.25 - lookUp * 0.5;
       var beat = beatP < 1 ? Math.sin(Math.PI * beatP) : 0;
-      var sc = 1 + sm * 0.006 + beat * 0.007 + bump * 0.004 + br * 0.0015;
-      shk.style.transform = "translateY(" + (br * 1.2 - lookUp * 2 - beat * 1.5).toFixed(2) + "px) rotate(" + hr.toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
+      /* تنفّس خفيف للجسم، وللرأس إيماءة وميل مستقلان */
+      shk.style.transform = "translateY(" + (br * 0.8).toFixed(2) + "px) scale(" + (1 + br * 0.0018).toFixed(4) + ")";
+      head.style.transform = "translate(" + (hr * 1.6).toFixed(2) + "px," + (beat * 3 + sm * 1.2 - lookUp * 2.5).toFixed(2) + "px) rotate(" + (hr * 1.7 + Math.sin(t * 1.15) * sm * 0.9).toFixed(3) + "deg)";
       halo.style.opacity = (0.5 + sm * 0.5 + (p && p.v ? 0.25 : 0)).toFixed(2);
     }
     return { tick: tick, seek: seek, setPose: function () {}, introDone: function () { return introDone; }, skipIntro: function (byTap) { finishIntro(byTap); }, destroy: function () { timers.forEach(clearTimeout); try { if (ro) ro.disconnect(); } catch (e) {} W.removeEventListener("resize", layout); if (introEl && introEl.parentNode) introEl.parentNode.removeChild(introEl); } };
