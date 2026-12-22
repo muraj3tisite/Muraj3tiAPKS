@@ -263,7 +263,7 @@
     /* المحطات */
     var cur = -1; for (i = 0; i < TOTAL; i++) if (fr[i] < 1 && eps[i]) { cur = i; break; }
     for (i = 0; i < TOTAL; i++) {
-      var p = pts[i + 1], e2 = eps[i], f2 = fr[i], dn2 = f2 >= 0.999, open = !!e2, isCur = i === cur, C = 2 * Math.PI * 24;
+      var p = pts[i + 1], e2 = eps[i], f2 = fr[i], dn2 = f2 >= 0.999, open = !!e2 && (i === 0 || fr[i - 1] >= 0.999), isCur = i === cur, C = 2 * Math.PI * 24;
       g += '<g class="st" data-ep="' + i + '" role="button" tabindex="0" aria-label="' + (e2 ? "الحلقة " + ar(i + 1) + ": " + esc(e2.title) : "الحلقة " + ar(i + 1) + " قريبًا") + '">';
       if (isCur) g += '<circle class="pu" cx="' + p[0] + '" cy="' + p[1] + '" r="30" fill="none" stroke="#8ff6ea" stroke-width="3"/>';
       g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="22" fill="' + (dn2 ? "url(#mY)" : open ? "#1b4a6e" : "#17325c") + '" stroke="' + (open ? "#e9c977" : "#4a6a9a") + '" stroke-width="3"/>';
@@ -271,7 +271,7 @@
       if (dn2) g += '<path d="M' + (p[0] - 8) + " " + p[1] + "l5.5 6 11-12\" fill=\"none\" stroke=\"#3a2600\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
       else if (open) g += '<text x="' + p[0] + '" y="' + (p[1] + 6) + '" text-anchor="middle" style="font-size:17px">' + AR[i + 1] + "</text>";
       else g += lock(p[0], p[1] - 1);
-      var lab = open ? esc(e2.title) : "قريبًا";
+      var lab = e2 ? esc(e2.title) : "قريبًا";
       g += '<text x="' + p[0] + '" y="' + (p[1] + 42) + '" text-anchor="middle" paint-order="stroke" stroke="#0b1f3d" stroke-width="3" style="font-size:11px;' + (open ? "" : "fill:#9db0d0") + '">الحلقة ' + ar(i + 1) + "</text>";
       g += '<text x="' + p[0] + '" y="' + (p[1] + 56) + '" text-anchor="middle" paint-order="stroke" stroke="#0b1f3d" stroke-width="3" style="font-size:10.5px;font-weight:600;' + (open ? "fill:#ffe9a0" : "fill:#9db0d0") + '">' + lab + "</text></g>";
     }
@@ -285,7 +285,7 @@
       function go(ev) {
         if (ev && ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return;
         var k = +s.getAttribute("data-ep");
-        if (eps[k]) { if (onOpen) onOpen(k); } else cap.textContent = "الحلقة " + ar(k + 1) + " تُضاف قريبًا بإذن الله";
+        if (k > 0 && fr[k - 1] < 0.999) cap.textContent = "أنهِ الحلقة " + ar(k) + " لتفتح هذه الحلقة"; else if (eps[k]) { if (onOpen) onOpen(k); } else cap.textContent = "الحلقة " + ar(k + 1) + " تُضاف قريبًا بإذن الله";
       }
       s.addEventListener("click", go); s.addEventListener("keydown", go);
     });
@@ -297,4 +297,40 @@
   window.ZadMap.logo = logo;
   window.ZadMap.chars = CH;
   window.ZadMap.getChar = getChar;
+})();
+
+/* خريطة أقسام الحلقة: «رحلة النور» تنزل من الأعلى إلى مصحف مفتوح مضيء (تختلف عن خريطة السلسلة) */
+(function () {
+  "use strict";
+  var old = window.ZadMap;
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function map(ep, st) {
+    var n = ep.sections.length, H = 120 + n * 100 + 170, pts = [], done = 0, i, open = true;
+    for (i = 0; i < n; i++) pts.push([i % 2 ? 100 : 260, 80 + i * 100]);
+    var end = [180, 80 + n * 100 + 70];
+    var g = '<svg viewBox="0 0 360 ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="خريطة أقسام الحلقة"><defs><radialGradient id="zqL"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></radialGradient></defs>';
+    var path = "M180 10";
+    pts.concat([end]).forEach(function (p, k, a) { var q = k ? a[k - 1] : [180, 10], m = (q[1] + p[1]) / 2; path += "C" + q[0] + " " + m + " " + p[0] + " " + m + " " + p[0] + " " + p[1]; });
+    g += '<path d="' + path + '" fill="none" stroke="#e6c27a" stroke-width="16" stroke-linecap="round" opacity=".35"/><path d="' + path + '" fill="none" stroke="#8a5a1f" stroke-width="3" stroke-dasharray="3 10" stroke-linecap="round"/>';
+    for (i = 0; i < n; i++) {
+      var p = pts[i], ok = !!(st && st[i] && st[i].d), x = p[0], y = p[1];
+      if (ok) done++;
+      g += '<g><path d="M' + x + " " + (y - 28) + "l25 14v28l-25 14-25-14v-28z\" fill=\"" + (ok ? "#1f7a5c" : open ? "#c9872b" : "#b9ac93") + '" stroke="#fff8e6" stroke-width="3"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" fill="#fff" style="font-size:19px;font-weight:800">' + (ok ? "✓" : ar(i + 1)) + "</text>";
+      g += '<text x="' + x + '" y="' + (y + 48) + '" text-anchor="middle" fill="#3d2a0f" stroke="#f6ead0" stroke-width="4" paint-order="stroke" style="font-size:13px;font-weight:800">' + ep.sections[i].title + "</text></g>";
+      open = ok;
+    }
+    var ex = end[0], ey = end[1], lit = done === n;
+    g += '<circle cx="' + ex + '" cy="' + ey + '" r="' + (lit ? 95 : 60) + '" fill="url(#zqL)"/>';
+    g += '<path d="M' + (ex - 40) + " " + (ey + 48) + "L" + (ex + 30) + " " + (ey + 8) + "M" + (ex + 40) + " " + (ey + 48) + "L" + (ex - 30) + " " + (ey + 8) + '" stroke="#7a4a1c" stroke-width="9" stroke-linecap="round"/>';
+    g += '<path d="M' + ex + " " + (ey - 14) + "q-30-18-62-4v34q32-14 62 4q30-18 62-4v-34q-32-14-62 4z\" fill=\"#fffdf4\" stroke=\"#1f7a5c\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M" + ex + " " + (ey - 14) + "v34M" + (ex - 50) + " " + (ey - 6) + "q20-6 38 3M" + (ex + 50) + " " + (ey - 6) + "q-20-6-38 3\" fill=\"none\" stroke=\"#c9a227\" stroke-width=\"2\"/>";
+    var me = null, id = old.getChar(); old.chars.forEach(function (c) { if (c.id === id) me = c; });
+    var at = done === 0 ? [180, 34] : done >= n ? [ex + 100, ey] : pts[done - 1];
+    if (me) g += '<image href="' + me.img + '" x="' + (at[0] + (at[0] > 180 ? -86 : 28)) + '" y="' + (at[1] - 34) + '" width="58" height="72"/>';
+    var box = document.createElement("div"); box.className = "card";
+    box.style.cssText = "text-align:center;background:linear-gradient(#fbf3df,#f0dfb8);color:#3d2a0f";
+    box.innerHTML = '<h3 style="margin:4px 0">رحلة النور</h3><p style="margin:4px 0;font-size:14px">﴿قَدْ جَاءَكُم مِّنَ اللَّهِ نُورٌ وَكِتَابٌ مُّبِينٌ﴾</p>' + g + "</svg><p>" + (lit ? "ما شاء الله، أتممت الحلقة." : "أنجزت " + ar(done) + " من " + ar(n) + " أقسام") + "</p>";
+    return box;
+  }
+  for (var k in old) map[k] = old[k];
+  window.ZadMap = map;
 })();

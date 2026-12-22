@@ -303,7 +303,7 @@
       ".sf-shk{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:50% 95%;will-change:transform;filter:drop-shadow(0 12px 22px rgba(0,0,0,.42))}",
       ".sf-hnd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}.sf-hl{transform-origin:27% 85%}.sf-hr{transform-origin:73% 85%}.sf-fgr{will-change:transform}",
       ".sf-shimg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}",
-      ".sf-mouth{position:absolute;left:47.6%;top:27.3%;width:5%;height:4.37%;pointer-events:none}.sf-mouth svg{display:block;width:100%;height:100%;overflow:visible}.sf-hnd{filter:drop-shadow(0 2px 2px rgba(20,12,6,.38))}.sf-pl.sf-lite .sf-hnd{filter:none}",
+      ".sf-mouth{display:none;position:absolute;left:47.6%;top:27.3%;width:5%;height:4.37%;pointer-events:none}.sf-mouth svg{display:block;width:100%;height:100%;overflow:visible}.sf-hnd{filter:drop-shadow(0 2px 2px rgba(20,12,6,.38))}.sf-pl.sf-lite .sf-hnd{filter:none}",
       ".sf-cards{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;pointer-events:none}",
       ".sf-ec{position:absolute;top:var(--ty);width:var(--cs);padding:calc(var(--cs)*.09) calc(var(--cs)*.06) calc(var(--cs)*.08);border-radius:calc(var(--cs)*.24);background:linear-gradient(160deg,rgba(18,40,84,.82),rgba(8,20,48,.78));border:1.5px solid rgba(255,255,255,.26);box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(255,214,120,.18);text-align:center;animation:ecIn .6s cubic-bezier(.2,1.4,.35,1) both,ecFl 3.2s ease-in-out .7s infinite;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}",
       ".sf-ec.l{left:var(--lx)}.sf-ec.r{right:var(--rx)}",
@@ -395,7 +395,7 @@
     var amb = [["8%", "12%", 90, "gT"], ["80%", "8%", 120, "gM"], ["70%", "62%", 70, "gG"], ["4%", "58%", 100, "gP"], ["46%", "4%", 60, "gO"]].map(function (b) {
       return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg,rgba(" + 0 + ",0,0,0)," + 'rgba(0,0,0,0));opacity:.0"></i>';
     }).join("");
-    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + IMG.body + '" draggable="false">' + handHTML('l', IMG.hl) + handHTML('r', IMG.hr) + '<i class="sf-mouth"><svg viewBox="-20 -12 40 30" aria-hidden="true"><path class="m-in" fill="#3d1a18"/><path class="m-te" fill="#f3e9df"/><path class="m-tg" fill="#a8504a"/><path class="m-up" fill="#b06a55"/><path class="m-lo" fill="#c57e66"/><path class="m-ln" fill="none" stroke="#6b3529" stroke-width="1.1" stroke-linecap="round"/></svg></i></div></div><div class="sf-cards"></div>';
+    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + IMG.body + '" draggable="false">' + '<img class="sf-shimg sf-m1" alt="" src="img/zad/mouth1.webp" style="opacity:0"><img class="sf-shimg sf-m2" alt="" src="img/zad/mouth2.webp" style="opacity:0">' + handHTML('l', IMG.hl) + handHTML('r', IMG.hr) + '<i class="sf-mouth"><svg viewBox="-20 -12 40 30" aria-hidden="true"><path class="m-in" fill="#3d1a18"/><path class="m-te" fill="#f3e9df"/><path class="m-tg" fill="#a8504a"/><path class="m-up" fill="#b06a55"/><path class="m-lo" fill="#c57e66"/><path class="m-ln" fill="none" stroke="#6b3529" stroke-width="1.1" stroke-linecap="round"/></svg></i></div></div><div class="sf-cards"></div>';
     var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), mouth = stage.querySelector(".sf-mouth"), cards = stage.querySelector(".sf-cards");
     stage.classList.add("pre");
 
@@ -509,22 +509,12 @@
     /* رسم الفم: شفتان وأسنان ولسان، ومغلقًا يظهر خط شفاه هادئ */
     var MP = {}; ["in", "te", "tg", "up", "lo", "ln"].forEach(function (k) { MP[k] = mouth.querySelector(".m-" + k); });
     var mLast = "";
-    function drawMouth(o, shape) {
-      var w = 12.5 + shape * 1.6 * o - o * 1.2, h = o * 6.2, key = w.toFixed(1) + "," + h.toFixed(1);
-      if (key === mLast) return; mLast = key;
-      function f(v) { return v.toFixed(2); }
-      var top = "M" + f(-w) + " 0C" + f(-w * 0.55) + " " + f(-1.2 - h * 0.15) + " " + f(w * 0.55) + " " + f(-1.2 - h * 0.15) + " " + f(w) + " 0";
-      var bot = "C" + f(w * 0.55) + " " + f(h * 1.32) + " " + f(-w * 0.55) + " " + f(h * 1.32) + " " + f(-w) + " 0Z";
-      MP["in"].setAttribute("d", top + bot);
-      var th = Math.min(2.1, Math.max(0, h - 1) * 0.6);
-      MP.te.setAttribute("d", th > 0.2 ? "M" + f(-w * 0.6) + " -0.6Q0 -1.4 " + f(w * 0.6) + " -0.6Q0 " + f(th * 1.7) + " " + f(-w * 0.6) + " -0.6Z" : "");
-      MP.tg.setAttribute("d", h > 3 ? "M" + f(-w * 0.45) + " " + f(h * 0.82) + "Q0 " + f(h * 0.38) + " " + f(w * 0.45) + " " + f(h * 0.82) + "Q0 " + f(h * 1.12) + " " + f(-w * 0.45) + " " + f(h * 0.82) + "Z" : "");
-      var u = -0.9 - h * 0.11;
-      MP.up.setAttribute("d", "M" + f(-w) + " 0C" + f(-w * 0.6) + " " + f(u - 2) + " " + f(-w * 0.25) + " " + f(u - 2.2) + " 0 " + f(u - 1.3) + "C" + f(w * 0.25) + " " + f(u - 2.2) + " " + f(w * 0.6) + " " + f(u - 2) + " " + f(w) + " 0C" + f(w * 0.55) + " " + f(u) + " " + f(-w * 0.55) + " " + f(u) + " " + f(-w) + " 0Z");
-      var y = h * 0.99;
-      MP.lo.setAttribute("d", "M" + f(-w * 0.78) + " " + f(y * 0.55 + 0.35) + "C" + f(-w * 0.35) + " " + f(y + 0.2) + " " + f(w * 0.35) + " " + f(y + 0.2) + " " + f(w * 0.78) + " " + f(y * 0.55 + 0.35) + "C" + f(w * 0.45) + " " + f(y + 3.6) + " " + f(-w * 0.45) + " " + f(y + 3.6) + " " + f(-w * 0.78) + " " + f(y * 0.55 + 0.35) + "Z");
-      MP.ln.setAttribute("d", "M" + f(-w - 0.6) + " -0.3Q" + f(-w) + " 0.2 " + f(-w + 0.8) + " 0C" + f(-w * 0.45) + " " + f(0.7 - h * 0.15) + " " + f(w * 0.45) + " " + f(0.7 - h * 0.15) + " " + f(w - 0.8) + " 0Q" + f(w) + " 0.2 " + f(w + 0.6) + " -0.3");
+    function drawMouth(o) {
+      if (!m1) return;
+      var k = o > 0.55 ? 2 : o > 0.18 ? 1 : 0;
+      m1.style.opacity = k === 1 ? 1 : 0; m2.style.opacity = k === 2 ? 1 : 0;
     }
+    var m1 = stage.querySelector(".sf-m1"), m2 = stage.querySelector(".sf-m2");
     drawMouth(0, 0);
 
     /* حركة اليدين: الأصابع متلامسة غالبًا وتتحرك اليدان معًا، وأحيانًا تنفتحان للتوضيح ثم تعودان */

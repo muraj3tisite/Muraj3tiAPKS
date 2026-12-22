@@ -11,6 +11,15 @@
   /* ========== بيانات الحلقات ========== */
   /* start/end بالثواني داخل ملف الصوت. النص يُقسَّم إلى جمل تظهر تباعًا بالتناسب مع مدة القسم. */
   var EPISODES = window.ZAD_EPS;
+  var YT = "https://www.youtube.com/watch?v=hK-9Be0prrA";
+  EPISODES.forEach(function (ep) {
+    ep.yt = YT;
+    ep.sections.forEach(function (s) {   /* نص موقّت حرفي: subs = [[بداية، نهاية، "السطر"]] فتتطابق الكلمات مع الصوت */
+      if (!s.subs) return; var w = [], t = [];
+      s.subs.forEach(function (l) { var x = l[2].trim().split(/\s+/), d = (l[1] - l[0]) / x.length; x.forEach(function (q, i) { t.push(q); w.push([l[0] + d * i, l[0] + d * (i + 1)]); }); });
+      s.text = t.join(" "); s.w = w;
+    });
+  });
 
 
   /* ========== أدوات ========== */
@@ -139,16 +148,17 @@
     var h = el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>تذوّق القرآن</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>');
     root.appendChild(h);
     if (view.ep == null) renderHome(); else renderEp(EPISODES[view.ep]);
-    root.appendChild(el("div", "card sf-rights", "المادة من بودكاست «فاهم»، الحلقة ٣٧، مع د. أحمد العربي. النص المعروض تلخيص لا نقل حرفي."));
+    root.appendChild(el("div", "card sf-rights", 'جميع الحقوق محفوظة لبودكاست «فاهم».<br><a href="' + YT + '" target="_blank" rel="noopener">شاهد البودكاست كاملًا</a><br><a href="https://www.youtube.com/channel/UCuIayeub56xP83u7u-_d-SQ" target="_blank" rel="noopener">قناة فاهم على يوتيوب</a>'));
   }
 
-  function openEp(i) { view.ep = i; render(); try { root.scrollIntoView({ block: "start" }); } catch (e) {} }
+  function epOpen(i) { return i === 0 || doneCount(EPISODES[i - 1]) === EPISODES[i - 1].sections.length; }
+  function openEp(i) { if (!epOpen(i)) return; view.ep = i; render(); try { root.scrollIntoView({ block: "start" }); } catch (e) {} }
   function renderHome() {
     if (window.ZadMap && window.ZadMap.home) root.appendChild(window.ZadMap.home(EPISODES, state, openEp));
     EPISODES.forEach(function (ep, i) {
       var n = doneCount(ep), t = ep.sections.length, sg = starsOf(ep);
       var b = el("button", "sf-ep", '<span class="sf-no">' + num(ep.no) + '</span><span style="flex:1"><b>الحلقة ' + num(ep.no) + ": " + esc(ep.title) + "</b><small>" + num(n) + " من " + num(t) + ' أقسام · ★ ' + num(sg[0]) + " من " + num(sg[1]) + '</small><span class="sf-bar" style="display:block"><i style="width:' + Math.round(n / t * 100) + '%"></i></span></span>');
-      b.type = "button";
+      b.type = "button"; if (!epOpen(i)) { b.disabled = true; b.style.opacity = ".55"; b.querySelector(".sf-no").textContent = "🔒"; }
       b.addEventListener("click", function () { view.ep = i; render(); try { root.scrollIntoView({ block: "start" }); } catch (e) {} });
       root.appendChild(b);
     });
@@ -169,14 +179,14 @@
       b.addEventListener("click", function () { play(ep, i); });
       root.appendChild(b);
     });
-    var a = el("a", "sf-yt", "شاهد الحلقة كاملة على يوتيوب"); a.href = ep.yt; if (!ep.yt) a.style.display = "none"; a.target = "_blank"; a.rel = "noopener";
+    var a = el("a", "sf-yt", "شاهد البودكاست كاملًا على يوتيوب"); a.href = ep.yt; if (!ep.yt) a.style.display = "none"; a.target = "_blank"; a.rel = "noopener";
     root.appendChild(a);
   }
 
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
   var OFF = "mzad-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
-  function offFiles(ep) { return [ep.audio, "data/zad/" + ep.id + ".json", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp"]; }
+  function offFiles(ep) { return [ep.audio, "data/zad/" + ep.id + ".json", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
   function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
     if (offUrl[ep.id]) return Promise.resolve(true);
     if (!window.caches) return Promise.resolve(false);
@@ -277,7 +287,7 @@
     ready.then(function (sync) {
       if (!pl || pl.node !== node) return;
       try {
-        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, quick: i > 0, sync: sync && sync.sections && sync.sections[i], env: sync && sync.env, fps: sync && sync.fps, onReady: function () { introOk = true; go(); } });
+        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, quick: i > 0, sync: sec.w ? { w: sec.w } : null, env: sync && sync.env, fps: sync && sync.fps, onReady: function () { introOk = true; go(); } });
         else { introOk = true; }
       } catch (e) { stage = null; introOk = true; go(); }
       pl.raf = requestAnimationFrame(loop);
