@@ -385,6 +385,16 @@
     return h + "</div>";
   }
 
+  var PA = null;
+  function puppetAssets() {
+    if (PA) return PA;
+    var dir = "img/zad/sh/", A = PA = { fr: [], mouths: new Image(), meta: null };
+    for (var i = 0; i < 96; i++) { var im = new Image(); im.src = dir + "f" + (i < 10 ? "0" : "") + i + ".webp"; A.fr.push(im); }
+    A.mouths.src = dir + "mouths.webp";
+    fetch(dir + "meta.json").then(function (r) { return r.json(); }).then(function (m) { A.meta = m; }).catch(function () { PA = null; });
+    return A;
+  }
+
   function create(node, o) {
     css();
     if (!D.getElementById("sfDefs")) D.body.appendChild(el("div", "", defsSVG()).firstChild);
@@ -397,8 +407,8 @@
     var amb = [["8%", "12%", 90, "gT"], ["80%", "8%", 120, "gM"], ["70%", "62%", 70, "gG"], ["4%", "58%", 100, "gP"], ["46%", "4%", 60, "gO"]].map(function (b) {
       return '<i style="left:' + b[0] + ";top:" + b[1] + ";width:" + b[2] + "px;height:" + b[2] + 'px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),' + "linear-gradient(135deg,rgba(" + 0 + ",0,0,0)," + 'rgba(0,0,0,0));opacity:.0"></i>';
     }).join("");
-    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><img class="sf-shimg" alt="" src="' + IMG.body + '" draggable="false">' + '<img class="sf-shimg sf-m1" alt="" src="img/zad/mouth1.webp" style="opacity:0"><img class="sf-shimg sf-m2" alt="" src="img/zad/mouth2.webp" style="opacity:0">' + handHTML('l', IMG.hl) + handHTML('r', IMG.hr) + '<i class="sf-mouth"><svg viewBox="-20 -12 40 30" aria-hidden="true"><path class="m-in" fill="#3d1a18"/><path class="m-te" fill="#f3e9df"/><path class="m-tg" fill="#a8504a"/><path class="m-up" fill="#b06a55"/><path class="m-lo" fill="#c57e66"/><path class="m-ln" fill="none" stroke="#6b3529" stroke-width="1.1" stroke-linecap="round"/></svg></i></div></div><div class="sf-cards"></div>';
-    var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), mouth = stage.querySelector(".sf-mouth"), cards = stage.querySelector(".sf-cards");
+    stage.innerHTML = '<div class="sf-amb"></div><div class="sf-fig"><div class="sf-halo"></div><div class="sf-shk"><canvas class="sf-shimg sf-cv" width="640" height="650" role="img" aria-label="الشيخ يشرح"></canvas></div></div><div class="sf-cards"></div>';
+    var fig = stage.querySelector(".sf-fig"), shk = stage.querySelector(".sf-shk"), halo = stage.querySelector(".sf-halo"), cards = stage.querySelector(".sf-cards");
     stage.classList.add("pre");
 
     /* زر ملء الشاشة */
@@ -432,7 +442,7 @@
     }
 
     /* ---- التخطيط: الشيخ في الأسفل بحجم كامل، والبطاقات بعيدة عنه في الأعلى أو على الجانبين ---- */
-    var AR = 818 / 702, lay = { cs: 110 };
+    var AR = 640 / 650, lay = { cs: 110 };
     function layout() {
       var Wd = stage.clientWidth, Hd = stage.clientHeight; if (!Wd || !Hd) return;
       var land = Wd > Hd * 1.2, figH, figW, cs, lx, rx, ty;
@@ -508,99 +518,68 @@
       for (var k = p.a; k <= p.b; k++) { var s = el("span", "sf-w fu"); s.textContent = a.toks[k] === "*" ? "•" : verse(a.toks[k]); spans.push(s); cap.appendChild(s); cap.appendChild(D.createTextNode(" ")); }
       void cap.offsetWidth; cap.classList.add("in");
     }
-    /* رسم الفم: شفتان وأسنان ولسان، ومغلقًا يظهر خط شفاه هادئ */
-    var MP = {}; ["in", "te", "tg", "up", "lo", "ln"].forEach(function (k) { MP[k] = mouth.querySelector(".m-" + k); });
-    var mLast = "";
-    function drawMouth(o) {
-      if (!m1) return;
-      var k = o > 0.55 ? 2 : o > 0.18 ? 1 : 0;
-      m1.style.opacity = k === 1 ? 1 : 0; m2.style.opacity = k === 2 ? 1 : 0;
+    /* ---- الشيخ: إطارات من الفيديو المرجعي تُختار بحسب الكلام، والفم يُستبدل داخل الرسم ---- */
+    var cv = stage.querySelector(".sf-cv"), cx = cv.getContext("2d"), P8 = puppetAssets();
+    var cur = 4, prev = 4, fade = 0, goal = 4, path = [], acc = 0, hold = 0, quiet = 1, gN = 0, lastPg = -1;
+    var vis = 0, visT = 0, clock = 0;
+    var ANCH = { rest: 4, settle: 8, openL: 30, openR: 50, openB: 44, chest: 92, pointR: 72, upR: 68, count: 86, dua: 36, verse: 56 };
+    var TALK = [30, 72, 50, 92, 44, 86, 56, 8];
+    function route(from, to) {
+      var G = P8.meta.g, back = {}, q = [from]; back[from] = from;
+      for (var h = 0; h < q.length && back[to] === undefined; h++)
+        G[q[h]].forEach(function (n) { if (back[n] === undefined) { back[n] = q[h]; q.push(n); } });
+      var r = []; for (var x = to; x !== from && back[x] !== undefined; x = back[x]) r.unshift(x);
+      return r;
     }
-    var m1 = stage.querySelector(".sf-m1"), m2 = stage.querySelector(".sf-m2");
-    drawMouth(0, 0);
-
-    /* حركة اليدين: الأصابع متلامسة غالبًا وتتحرك اليدان معًا، وأحيانًا تنفتحان للتوضيح ثم تعودان */
-    var handL = stage.querySelector(".sf-hnd.sf-hl"), handR = stage.querySelector(".sf-hnd.sf-hr");
-    var open = { x: 0, v: 0 }, mv = { x: 0, y: 0 }, goalOpen = 0, hT = 2.5, quiet = 0, gx = 0, gy = 0, mT = 0;
-    /* ---- محرّك الأصابع: لكل إصبع نابض مستقل ----
-       lift موجب = يرتفع طرف الإصبع، وسالب = ينضغط للأسفل. الإبهام يتحرك حركة فرك أبطأ. */
-    var FGL = [].slice.call(handL.querySelectorAll(".sf-fgr")), FGR = [].slice.call(handR.querySelectorAll(".sf-fgr"));
-    var FS = { l: FGL.map(function () { return { a: 0, v: 0 }; }), r: FGR.map(function () { return { a: 0, v: 0 }; }) };
-    var gMode = "rest", gT = 1.2, gK = 0, gPh = 0, FMODES = ["roll", "tap", "open", "press", "roll", "tap", "rub"];
-    function pickMode(e) {
-      if (e < 0.2) { gMode = "rest"; gT = 0.9 + Math.random() * 0.8; return; }
-      var m; do { m = FMODES[Math.floor(Math.random() * FMODES.length)]; } while (m === gMode && FMODES.length > 1);
-      gMode = m; gT = 1.4 + Math.random() * 1.8; gK = Math.floor(Math.random() * 4); gPh = Math.random() * 6.28;
+    function aim(f) { if (!P8.meta || f === goal) return; goal = f; path = route(cur, f); hold = 0; }
+    function step(n) { if (n === cur) return; if (Math.abs(n - cur) > 3) { prev = cur; fade = 1; } cur = n; }
+    function viseme(t, e) {
+      if (e < 0.1) return 0;
+      var k = -1; for (var i = 0; i < T.length && T[i][0] <= t; i++) k = i;
+      if (k < 0 || t > T[k][1] + 0.05 || a.toks[k] === "*") return 0;
+      var u = (a.toks[k].match(/[\u0621-\u064A][\u064B-\u0652\u0670]*/g) || []);
+      if (!u.length) return 0;
+      var c = u[Math.min(u.length - 1, Math.floor((t - T[k][0]) / Math.max(0.05, T[k][1] - T[k][0]) * u.length))];
+      if (/^[بم]/.test(c)) return 0;
+      if (/^ف/.test(c)) return 1;
+      if (/^و|\u064F/.test(c)) return 4;
+      if (/^[اأآىعح]|\u064E/.test(c)) return e > 0.4 ? 3 : 2;
+      if (/^[يإسشصزتدثذ]|\u0650/.test(c)) return 5;
+      return e > 0.5 ? 2 : 1;
     }
-    function lifts(side, t, e) {
-      var n = FS[side].length, th = side === "r", out = [], i, w = 3.4 + e * 1.8, A = 3.2 + e * 4.2;
-      for (i = 0; i < n; i++) {
-        var fi = th ? i - 1 : i, v = 0;           /* fi: رقم الإصبع بلا الإبهام، والإبهام -1 */
-        /* ارتعاش حيّ دائم: حركة خفيفة جدًّا لكل إصبع بتوقيت مختلف كأنها نبض اليد */
-        var tr = 0.55 * Math.sin(1.1 * t + i * 1.9 + (side === "r" ? 1.3 : 0)) + 0.3 * Math.sin(2.3 * t + i * 0.7);
-        if (gMode === "roll" && fi >= 0) v = A * (0.5 + 0.5 * Math.sin(w * t - fi * 0.85 + (side === "r" ? 1.6 : 0) + gPh));
-        else if (gMode === "tap" && fi >= 0) { var q = Math.sin(w * 1.5 * t + gPh); var on = fi === gK || (side === "r" && fi === (gK + 2) % 4) ? 1 : (Math.abs(fi - gK) === 1 ? 0.28 : 0); v = on * A * 1.15 * Math.max(0, q) * Math.max(0, q); }
-        else if (gMode === "open" && fi >= 0) v = (1.5 - fi) * (2.2 + e * 3.2) + (A * 0.15) * Math.sin(t * 2.2 + fi);
-        else if (gMode === "press" && fi >= 0) v = -2.8 - 1.6 * Math.sin(w * 0.9 * t + fi * 0.6);
-        else if (gMode === "rub" && th && fi < 0) v = 6.5 * Math.sin(2.2 * t + gPh);
-        else if (gMode === "rub" && fi >= 0) v = 1.2 * Math.sin(2.2 * t + fi);
-        out.push(v + tr);
+    function puppet(t, playing, e, raw, dt) {
+      var M8 = P8.meta; if (!M8) return;
+      clock += dt; quiet = e > 0.14 ? 0 : quiet + dt;
+      if (!playing || quiet > 0.7) aim(4);
+      else {
+        hold += dt;
+        if (pi !== lastPg || hold > 2.8 || (goal === 4 && quiet === 0)) {
+          if (hold > 0.9 || goal === 4) { aim(shown && ANCH[shown.ev.c.g] != null ? ANCH[shown.ev.c.g] : TALK[gN++ % TALK.length]); }
+          lastPg = pi;
+        }
       }
-      /* ارتباط خفيف بين الأصابع المتجاورة: لا يتحرك إصبع منفردًا تمامًا كما في اليد الحقيقية */
-      var sm2 = out.slice();
-      for (i = 0; i < n; i++) { var a1 = out[i - 1] != null ? out[i - 1] : out[i], a2 = out[i + 1] != null ? out[i + 1] : out[i]; sm2[i] = out[i] * 0.74 + (a1 + a2) * 0.13; }
-      return sm2;
+      acc += dt;
+      var dur = path.length ? 1 / (22 + e * 10) : 0.16 - Math.min(e, 1) * 0.07;
+      if (acc >= dur) {
+        acc = 0;
+        if (path.length) step(path.shift());
+        else if (playing && quiet < 0.7) { /* حركة خفيفة حول وضع الإشارة */
+          var want = Math.max(0, Math.min(95, goal + Math.round(3 * Math.sin(clock * 2.3) + 1.5 * Math.sin(clock * 3.9))));
+          if (want !== cur) step(cur + (want > cur ? 1 : -1));
+        }
+      }
+      var v = playing ? viseme(t, raw) : 0; visT += dt;
+      if (v !== vis && (visT > 0.075 || !playing)) { vis = v; visT = 0; }
+      fade = Math.max(0, fade - dt / 0.14);
+      paint(cur, 1); if (fade > 0) paint(prev, fade);
     }
-    function fingers(side, els, t, e, dt) {
-      var o0 = clamp(open.x, 0, 1), own = RM ? [] : lifts(side, t, e), sg = HANDS[side].sgn, st2 = FS[side];
-      var tg = els.map(function (_, i) {
-        if (RM) return 0;
-        var fi = side === "r" ? i - 1 : i;                 /* الإصبعان المتقابلان يتحركان معًا فلا ينفصلان */
-        var pair = fi < 0 ? 0 : (0.35 + e * 1.5) * Math.sin(2.6 * t - fi * 0.9) * Math.max(0, Math.sin(0.8 * t + fi));
-        return pair * (1 - o0) + own[i] * 0.6 * o0;
-      });
-      var k = 95, c = 2 * 0.72 * Math.sqrt(k);
-      for (var i = 0; i < els.length; i++) {
-        var o = st2[i], sub = Math.min(dt, 0.04);
-        o.v += (k * (tg[i] - o.a) - c * o.v) * sub; o.a += o.v * sub;
-        var f = HANDS[side].fg[i], sc = 1 - 0.011 * Math.abs(o.a) * (f.k || 1);
-        els[i].style.transform = "rotate(" + (sg * o.a).toFixed(2) + "deg) scaleX(" + sc.toFixed(4) + ")";
-      }
-    }
-    function spring(o, goal, k, d, dt) { var h = Math.min(dt, 0.04); o.v += (k * (goal - o.x) - d * o.v) * h; o.x += o.v * h; }
-    /* إيماءات مرتبطة بالكلام: [يسار س، يسار ص، دوران، يمين س، يمين ص، دوران، انفتاح] */
-    var POSES = [
-      [-14, -16, -7, 14, -16, 7, 1],      /* شرح باليدين */
-      [-3, -3, -1, 12, -20, 9, 0.7],      /* اليمنى توضّح */
-      [-12, -20, -9, 3, -3, 1, 0.7],      /* اليسرى توضّح */
-      [6, -10, 4, -6, -10, -4, 0.15],     /* ضمّ اليدين */
-      [-18, -8, -10, 18, -8, 10, 0.85]    /* بسط واسع */
-    ];
-    var REST = [0, 0, 0, 0, 0, 0, 0], GS = REST.map(function () { return { x: 0, v: 0 }; }), pose = REST, pn = -1, hold = 0, stroke = { x: 0, v: 0 }, seen = -9;
-    function hands(t, e, dt) {
-      var wasStill = quiet > 0.45;
-      quiet = e > 0.22 ? 0 : quiet + dt; hold -= dt;
-      var still = quiet > 0.45 || RM;
-      if (still) pose = REST;
-      /* إيماءة جديدة مع بداية كل جملة، أو عند تأكيد صوتي بعد مدة كافية */
-      else if (wasStill || pose === REST || hold <= 0 || (lastBeat !== seen && hold < 0.8)) {
-        pn = (pn + 1 + Math.floor(Math.random() * (POSES.length - 1))) % POSES.length;
-        pose = POSES[pn]; hold = 1.5 + Math.random() * 1.4;
-      }
-      if (lastBeat !== seen) { seen = lastBeat; if (!still) stroke.v += 75; }   /* نبرة: حركة معصم للأسفل */
-      spring(stroke, 0, 130, 15, dt);
-      for (var i = 0; i < 7; i++) spring(GS[i], pose[i], still ? 14 : 30, still ? 7.5 : 9, dt);
-      spring(open, GS[6].x, 26, 9.5, dt);
-      var unit = fig.clientWidth / 818 || 0.45, talk = still ? 0 : e;
-      function put(h, o, ph) {
-        var x = GS[o].x + Math.sin(t * 2.3 + ph) * 1.8 * talk;
-        var y = GS[o + 1].x + stroke.x + Math.sin(t * 4.1 + ph) * 2.2 * talk;
-        var r = GS[o + 2].x + Math.sin(t * 2.9 + ph) * 1.2 * talk;
-        h.style.transform = "translate(" + (x * unit).toFixed(2) + "px," + (y * unit).toFixed(2) + "px) rotate(" + r.toFixed(2) + "deg)";
-      }
-      put(handL, 0, 0); put(handR, 3, 1.7);
-      gT -= dt; if (gT <= 0) pickMode(e);
-      fingers("l", FGL, t, e, dt); fingers("r", FGR, t, e, dt);
+    function paint(f, alpha) {
+      var img = P8.fr[f], mo = P8.mouths, M8 = P8.meta, m = M8.mouth, o = M8.off[f];
+      if (!img.complete || !img.naturalWidth) return;
+      if (alpha === 1) cx.clearRect(0, 0, 640, 650);
+      cx.globalAlpha = alpha; cx.drawImage(img, 0, 0);
+      if (mo.complete && mo.naturalWidth) cx.drawImage(mo, vis * m[2], 0, m[2], m[3], m[0] + o[0], m[1] + o[1], m[2], m[3]);
+      cx.globalAlpha = 1;
     }
     function seek(t) { wi = -2; pi = -1; ec_ = 0; while (ec_ < EV.length && EV[ec_].tc <= t) ec_++; clearCards(); }
     var tFirst = T[0][0], tLast = T[T.length - 1][1];
@@ -642,16 +621,11 @@
       if (beatP < 1.6) beatP += dt * 3.4;
       bump += (0 - bump) * (1 - Math.exp(-dt * 3));
 
-      hands(t, sm, dt);
-
-      /* الفم: ينفتح مع شدة الصوت، ويتبدّل بين واسع ومدوّر مع المقاطع */
-      var target = clamp((sm - 0.16) / 0.55, 0, 1) * (0.4 + 0.6 * Math.abs(Math.sin(t * 9.2) * 0.75 + Math.sin(t * 5.3 + 1) * 0.25));
-      moo += (target - moo) * (1 - Math.exp(-dt * (target > moo ? 26 : 17)));
-      drawMouth(moo, playing ? Math.sin(t * 3.7) * 0.6 + Math.sin(t * 6.1 + 2) * 0.4 : 0);
+      puppet(real, playing, sm, e, dt);
 
       /* حركة الجسم الهادئة: تنفّس وميل خفيف وتأكيد */
       lookUp += ((p && p.v ? 1 : 0) - lookUp) * (1 - Math.exp(-dt * 2.2));
-      var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 0.35 + Math.sin(t * 0.23 + 1) * 0.25 - lookUp * 0.5 + (GS[1].x - GS[4].x) * 0.035;
+      var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 0.35 + Math.sin(t * 0.23 + 1) * 0.25 - lookUp * 0.5;
       var beat = beatP < 1 ? Math.sin(Math.PI * beatP) : 0;
       var sc = 1 + sm * 0.006 + beat * 0.007 + bump * 0.004 + br * 0.0015;
       shk.style.transform = "translateY(" + (br * 1.2 - lookUp * 2 - beat * 1.5).toFixed(2) + "px) rotate(" + hr.toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
