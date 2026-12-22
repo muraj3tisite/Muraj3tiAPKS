@@ -568,20 +568,37 @@
       }
     }
     function spring(o, goal, k, d, dt) { var h = Math.min(dt, 0.04); o.v += (k * (goal - o.x) - d * o.v) * h; o.x += o.v * h; }
+    /* إيماءات مرتبطة بالكلام: [يسار س، يسار ص، دوران، يمين س، يمين ص، دوران، انفتاح] */
+    var POSES = [
+      [-14, -16, -7, 14, -16, 7, 1],      /* شرح باليدين */
+      [-3, -3, -1, 12, -20, 9, 0.7],      /* اليمنى توضّح */
+      [-12, -20, -9, 3, -3, 1, 0.7],      /* اليسرى توضّح */
+      [6, -10, 4, -6, -10, -4, 0.15],     /* ضمّ اليدين */
+      [-18, -8, -10, 18, -8, 10, 0.85]    /* بسط واسع */
+    ];
+    var REST = [0, 0, 0, 0, 0, 0, 0], GS = REST.map(function () { return { x: 0, v: 0 }; }), pose = REST, pn = -1, hold = 0, stroke = { x: 0, v: 0 }, seen = -9;
     function hands(t, e, dt) {
-      quiet = e > 0.22 ? 0 : quiet + dt; hT -= dt; mT -= dt;
-      var still = quiet > 0.7 || RM;
-      /* انفتاح قصير للتوضيح كل بضع ثوانٍ أثناء الكلام فقط */
-      if (still) { goalOpen = 0; hT = Math.max(hT, 1.2); }
-      else if (hT <= 0) { goalOpen = goalOpen ? 0 : 0.6 + Math.random() * 0.4; hT = goalOpen ? 1.1 + Math.random() * 0.9 : 2.4 + Math.random() * 2.4; }
-      spring(open, goalOpen, 26, 9.5, dt);
-      if (mT <= 0 && !still) { gx = (Math.random() - 0.5) * 8; gy = -Math.random() * 7; mT = 0.8 + Math.random(); }
-      var k = 1 - Math.exp(-dt * 3.5); mv.x += ((still ? 0 : gx) - mv.x) * k; mv.y += ((still ? 0 : gy) - mv.y) * k;
-      var o = Math.max(0, open.x), unit = fig.clientWidth / 818 || 0.45;
-      var beatY = still ? 0 : Math.sin(t * 5.2) * 1.6 * e;
-      var y = (mv.y + beatY - o * 7) * unit, sep = o * 17 * unit, rot = o * 6 + (still ? 0 : 0.5 * Math.sin(t * 2.1) * e);
-      handL.style.transform = "translate(" + (mv.x * unit - sep).toFixed(2) + "px," + y.toFixed(2) + "px) rotate(" + (-rot).toFixed(2) + "deg)";
-      handR.style.transform = "translate(" + (mv.x * unit + sep).toFixed(2) + "px," + y.toFixed(2) + "px) rotate(" + rot.toFixed(2) + "deg)";
+      var wasStill = quiet > 0.45;
+      quiet = e > 0.22 ? 0 : quiet + dt; hold -= dt;
+      var still = quiet > 0.45 || RM;
+      if (still) pose = REST;
+      /* إيماءة جديدة مع بداية كل جملة، أو عند تأكيد صوتي بعد مدة كافية */
+      else if (wasStill || pose === REST || hold <= 0 || (lastBeat !== seen && hold < 0.8)) {
+        pn = (pn + 1 + Math.floor(Math.random() * (POSES.length - 1))) % POSES.length;
+        pose = POSES[pn]; hold = 1.5 + Math.random() * 1.4;
+      }
+      if (lastBeat !== seen) { seen = lastBeat; if (!still) stroke.v += 75; }   /* نبرة: حركة معصم للأسفل */
+      spring(stroke, 0, 130, 15, dt);
+      for (var i = 0; i < 7; i++) spring(GS[i], pose[i], still ? 14 : 30, still ? 7.5 : 9, dt);
+      spring(open, GS[6].x, 26, 9.5, dt);
+      var unit = fig.clientWidth / 818 || 0.45, talk = still ? 0 : e;
+      function put(h, o, ph) {
+        var x = GS[o].x + Math.sin(t * 2.3 + ph) * 1.8 * talk;
+        var y = GS[o + 1].x + stroke.x + Math.sin(t * 4.1 + ph) * 2.2 * talk;
+        var r = GS[o + 2].x + Math.sin(t * 2.9 + ph) * 1.2 * talk;
+        h.style.transform = "translate(" + (x * unit).toFixed(2) + "px," + (y * unit).toFixed(2) + "px) rotate(" + r.toFixed(2) + "deg)";
+      }
+      put(handL, 0, 0); put(handR, 3, 1.7);
       gT -= dt; if (gT <= 0) pickMode(e);
       fingers("l", FGL, t, e, dt); fingers("r", FGR, t, e, dt);
     }
@@ -634,7 +651,7 @@
 
       /* حركة الجسم الهادئة: تنفّس وميل خفيف وتأكيد */
       lookUp += ((p && p.v ? 1 : 0) - lookUp) * (1 - Math.exp(-dt * 2.2));
-      var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 0.35 + Math.sin(t * 0.23 + 1) * 0.25 - lookUp * 0.5;
+      var br = Math.sin(t * 1.5), hr = Math.sin(t * 0.55) * 0.35 + Math.sin(t * 0.23 + 1) * 0.25 - lookUp * 0.5 + (GS[1].x - GS[4].x) * 0.035;
       var beat = beatP < 1 ? Math.sin(Math.PI * beatP) : 0;
       var sc = 1 + sm * 0.006 + beat * 0.007 + bump * 0.004 + br * 0.0015;
       shk.style.transform = "translateY(" + (br * 1.2 - lookUp * 2 - beat * 1.5).toFixed(2) + "px) rotate(" + hr.toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
