@@ -1,4 +1,4 @@
-/* تذوّق القرآن — حلقات مقسّمة إلى أقسام بنمط القصص، وبعد كل قسم اختبار.
+/* لذّة القرآن — حلقات مقسّمة إلى أقسام بنمط القصص، وبعد كل قسم اختبار.
    لإضافة حلقة جديدة: أضف كائنًا جديدًا إلى EPISODES (الصوت + الأقسام + الأسئلة + cues المؤثرات داخل كل قسم) ولا حاجة لتعديل أي كود آخر.
    الأسئلة: من ٣ إلى ٥ في كل قسم، من السهل إلى الصعب، ولكل إجابة صحيحة نجمة، وموضع الصحيحة موزّع عشوائيًا (ويُخلط أيضًا عند العرض).
    حقوق السلسلة محفوظة لبودكاست فاهم. */
@@ -171,13 +171,24 @@
   }
 
   /* ========== واجهة القائمة ========== */
-  var root, view = { ep: null };
+  var root, view = { ep: null, open: false };
 
   function render() {
     if (!root) return;
     root.innerHTML = "";
     var SM = window.ZadMap;
-    var h = el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>تذوّق القرآن</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>');
+    if (!view.open && view.ep == null) {
+      var sb = el("button", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>سلسلة لذّة القرآن</h2><p>اضغط لفتح السلسلة</p>');
+      sb.type = "button"; sb.style.cssText = "display:block;width:100%;cursor:pointer;font-family:inherit";
+      sb.addEventListener("click", function () { view.open = true; render(); });
+      root.appendChild(sb); return;
+    }
+    if (view.ep == null) {
+      var bk = el("button", "sf-back", "→ زاد الحافظ"); bk.type = "button";
+      bk.addEventListener("click", function () { view.open = false; render(); });
+      root.appendChild(bk);
+    }
+    var h = el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>سلسلة لذّة القرآن</h2><p>حلقات قصيرة بنمط القصص، في كل قسم اختبار بسيط تتأكد به من فهمك. القسم التالي يُفتح بعد إنهاء السابق.</p>');
     root.appendChild(h);
     if (view.ep == null) renderHome(); else renderEp(EPISODES[view.ep]);
     root.appendChild(el("div", "card sf-rights", 'جميع الحقوق محفوظة لبودكاست «فاهم».<br><a href="' + YT + '" target="_blank" rel="noopener">شاهد البودكاست كاملًا</a><br><a href="https://www.youtube.com/channel/UCuIayeub56xP83u7u-_d-SQ" target="_blank" rel="noopener">قناة فاهم على يوتيوب</a>'));
@@ -218,7 +229,7 @@
   /* ========== مشغّل القسم + الاختبار ========== */
   var pl = null;
   var OFF = "mzad-v1", offUrl = {};   /* مخزن دائم لا يُمسح عند تحديث التطبيق */
-  function offFiles(ep) { return [ep.audio + "?v=2", "data/zad/transcript.txt", "data/zad/" + ep.id + ".json?v=2", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
+  function offFiles(ep) { return [ep.audio + "?v=2", "data/zad/intro.mp3", "data/zad/transcript.txt", "data/zad/" + ep.id + ".json?v=2", "img/zad/body.webp", "img/zad/hands.webp", "img/zad/fahem.webp", "img/zad/mouth1.webp", "img/zad/mouth2.webp"]; }
   function offReady(ep) {   /* يجهّز الصوت المحفوظ إن وُجد */
     if (offUrl[ep.id]) return Promise.resolve(true);
     if (!window.caches) return Promise.resolve(false);
@@ -244,7 +255,7 @@
   }
   function closePlayer() {
     if (!pl) return;
-    try { cancelAnimationFrame(pl.raf); if (pl.stage) pl.stage.destroy(); pl.audio.pause(); pl.audio.removeAttribute("src"); pl.audio.load(); } catch (e) {}
+    try { cancelAnimationFrame(pl.raf); if (pl.stage) pl.stage.destroy(); if (pl.intro) pl.intro.pause(); pl.audio.pause(); pl.audio.removeAttribute("src"); pl.audio.load(); } catch (e) {}
     if (pl.node.parentNode) pl.node.parentNode.removeChild(pl.node);
     D.body.style.overflow = pl.prevOv; pl = null; render();
   }
@@ -261,13 +272,21 @@
     /* فتح الصوت داخل لمسة المستخدم (صامتًا)، ثم لا يُسمَع إلا بعد انتهاء المقدمة وظهور الشيخ */
     audio.muted = true; try { var un = audio.play(); if (un && un.catch) un.catch(function () {}); } catch (e) {}
     var started = false, introOk = false, metaOk = false;
-    pl = { node: node, audio: audio, prevOv: D.body.style.overflow, raf: 0, stage: null };
+    var intro = null, introOver = false;
+    function introCue() { if (stage && intro && (introOver || intro.ended || intro.currentTime >= (intro.duration || 6.2) - 2)) stage.skipIntro(); }
+    {
+      intro = new Audio("data/zad/intro.mp3");
+      intro.addEventListener("timeupdate", introCue); intro.addEventListener("ended", introCue);
+      intro.addEventListener("error", function () { introOver = true; introCue(); });
+      var ip = intro.play(); if (ip && ip.catch) ip.catch(function () { introOver = true; introCue(); });
+    }
+    pl = { node: node, audio: audio, intro: intro, prevOv: D.body.style.overflow, raf: 0, stage: null };
     D.body.style.overflow = "hidden"; D.body.appendChild(node);
 
     var cap = node.querySelector(".sf-cap"), bar = node.querySelector(".sf-prog i"), pp = node.querySelector(".sf-pp"), tm = node.querySelector(".sf-tm"), cur = -1, ended = false, stage = null, last = 0;
     node.querySelector(".sf-x").addEventListener("click", closePlayer);
     function fmt(t) { t = Math.max(0, Math.round(t)); return num(Math.floor(t / 60)) + ":" + num(("0" + (t % 60)).slice(-2)); }
-    function togg() { if (ended) return; if (!started) { if (stage) stage.skipIntro(); return; } if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
+    function togg() { if (ended) return; if (!started) { if (stage) stage.skipIntro(true); return; } if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
     pp.addEventListener("click", function (e) { e.stopPropagation(); togg(); });
     node.querySelector(".sf-stage").addEventListener("click", togg);
     [].forEach.call(node.querySelectorAll(".sf-sk"), function (b) {
@@ -319,7 +338,7 @@
     ready.then(function (sync) {
       if (!pl || pl.node !== node) return;
       try {
-        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, quick: i > 0, sync: sec.w ? { w: sec.w } : null, env: sync && sync.env, fps: sync && sync.fps, onReady: function () { introOk = true; go(); } });
+        if (SS) stage = pl.stage = SS.create(node, { ep: ep, sec: sec, idx: i, quick: false, sync: sec.w ? { w: sec.w } : null, env: sync && sync.env, fps: sync && sync.fps, introMs: intro ? 8000 : 0, onReady: function () { if (!intro) { introOk = true; go(); } else introCue(); }, onIntroEnd: function (byTap) { if (byTap && intro) intro.pause(); introOk = true; go(); } });
         else { introOk = true; }
       } catch (e) { stage = null; introOk = true; go(); }
       pl.raf = requestAnimationFrame(loop);
@@ -389,7 +408,7 @@
     ask();
   }
 
-  window.ZadHome = function () { if (view.ep != null) { view.ep = null; render(); } };
+  window.ZadHome = function () { if (view.ep != null || view.open) { view.ep = null; view.open = false; render(); } };
 
   /* ========== التشغيل ========== */
   function init() {

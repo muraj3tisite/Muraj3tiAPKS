@@ -1,4 +1,4 @@
-/* مشهد «تذوّق القرآن»: شيخ متحرك (2D) يتحرك فمه مع صوته، وكلمات تظهر بتوقيت الصوت، ومؤثرات وإيموجي تعبّر عن كل جملة.
+/* مشهد «لذّة القرآن»: شيخ متحرك (2D) يتحرك فمه مع صوته، وكلمات تظهر بتوقيت الصوت، ومؤثرات وإيموجي تعبّر عن كل جملة.
    التوقيت والمؤثرات من data/zad. */
 (function () {
   "use strict";
@@ -485,14 +485,14 @@
         '<div class="sf-ix-core"><div class="sf-ix-stack"><svg class="sf-ix-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/></svg>' +
         '<div class="sf-ix-row"><div class="sf-ix-lg bird"><img alt="مراجعتي" src="' + (o.logoApp || IMG.bird) + '"></div><div class="sf-ix-sep"><i></i></div><div class="sf-ix-lg aca"><img alt="بودكاست فاهم" src="' + (o.logoAca || IMG.aca) + '"><span class="sf-ix-sheen"></span></div></div>' +
         '<div class="sf-ix-names"><b>مراجعتي</b><b>بودكاست فاهم</b></div>' +
-        '<div class="sf-ix-line"></div><div class="sf-ix-t1">تذوّق القرآن</div><div class="sf-ix-t2">' + esc(o.ep.title) + " · الحلقة " + num2(o.ep.no || 1) + '</div></div></div><div class="sf-ix-flash"></div>');
+        '<div class="sf-ix-line"></div><div class="sf-ix-t1">لذّة القرآن</div><div class="sf-ix-t2">' + esc(o.ep.title) + " · الحلقة " + num2(o.ep.no || 1) + '</div></div></div><div class="sf-ix-flash"></div>');
       node.appendChild(introEl);
-      introStarted = true; later(function () { finishIntro(); }, 3500);
+      introStarted = true; later(function () { finishIntro(); }, o.introMs || 3500);
       introEl.addEventListener("click", function (ev) { ev.stopPropagation(); finishIntro(true); });
     }
     function num2(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
-    function finishIntro() {
-      if (introDone) return; introDone = true; stage.classList.remove("pre");
+    function finishIntro(byTap) {
+      if (introDone) return; introDone = true; if (o.onIntroEnd) later(function () { o.onIntroEnd(byTap === true); }, 0); stage.classList.remove("pre");
       if (introEl) { introEl.classList.add("out"); var ie = introEl; later(function () { if (ie.parentNode) ie.parentNode.removeChild(ie); }, 1000); }
     }
     if (!hasIntro) later(function () { stage.classList.remove("pre"); }, 30);
@@ -639,7 +639,7 @@
       shk.style.transform = "translateY(" + (br * 1.2 - lookUp * 2 - beat * 1.5).toFixed(2) + "px) rotate(" + hr.toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
       halo.style.opacity = (0.5 + sm * 0.5 + (p && p.v ? 0.25 : 0)).toFixed(2);
     }
-    return { tick: tick, seek: seek, setPose: function () {}, introDone: function () { return introDone; }, skipIntro: function () { finishIntro(true); }, destroy: function () { timers.forEach(clearTimeout); try { if (ro) ro.disconnect(); } catch (e) {} W.removeEventListener("resize", layout); if (introEl && introEl.parentNode) introEl.parentNode.removeChild(introEl); } };
+    return { tick: tick, seek: seek, setPose: function () {}, introDone: function () { return introDone; }, skipIntro: function (byTap) { finishIntro(byTap); }, destroy: function () { timers.forEach(clearTimeout); try { if (ro) ro.disconnect(); } catch (e) {} W.removeEventListener("resize", layout); if (introEl && introEl.parentNode) introEl.parentNode.removeChild(introEl); } };
   }
 
   W.ZadStage = { create: create, load: load, CUES: {}, _resolve: function (text, cues) { return resolveCues(analyze(text), cues); }, _svg: sheikhSVG, _icons: IC, _emo: EMO, _glyph: glyph, _defs: defsSVG };

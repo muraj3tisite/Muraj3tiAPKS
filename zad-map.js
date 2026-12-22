@@ -1,4 +1,4 @@
-/* خرائط «زاد الحافظ — تذوّق القرآن»
+/* خرائط «زاد الحافظ — لذّة القرآن»
    ١) ZadMap.home(...)  الخريطة العامة لـ١٠ حلقات (خارج الحلقات).
    ٢) ZadMap(ep, st)    خريطة تقدّم داخل كل حلقة: طريق صاعد إلى باب الجنة، ويتقدّم رفيقك بقدر إجاباتك الصحيحة.
    ٣) ZadMap.picker(cb) اختيار الشخصية (بيان · مازن · ربيع · معين)، وZadMap.logo() شعار القسم. */
@@ -14,7 +14,7 @@
   var CH = [
     { id: "bayan", n: "بيان", img: "img/guide/bayan.webp", bg: "#34402b", t: ["هيّا نبدأ رحلتنا معًا يا حافظ!", "خطوة بعد خطوة نصل بإذن الله", "ما شاء الله! ثبّتك الله على القرآن"] },
     { id: "mazen", n: "مازن", img: "img/guide/mazen.webp", bg: "#5a4a2a", t: ["أنا جاهز، ننطلق؟", "ممتاز! الطريق يقصر مع المراجعة", "ما شاء الله! بلغنا القمة"] },
-    { id: "rabee", n: "ربيع", img: "img/guide/rabee.webp", bg: "#3c4a2e", t: ["فكرة جميلة: نمشي مع القرآن!", "استمر، كل إجابة ترفعك درجة", "الحمد لله! وصلنا تذوّق القرآن"] },
+    { id: "rabee", n: "ربيع", img: "img/guide/rabee.webp", bg: "#3c4a2e", t: ["فكرة جميلة: نمشي مع القرآن!", "استمر، كل إجابة ترفعك درجة", "الحمد لله! وصلنا لذّة القرآن"] },
     { id: "moeen", n: "معين", img: "img/guide/moeen.webp", bg: "#2f4a58", t: ["أنا معك من أول خطوة", "أحسنت! كمّل الطريق", "هنيئًا لك! أتممت الرحلة"] }
   ];
   function chOf(id) { for (var i = 0; i < CH.length; i++) if (CH[i].id === id) return CH[i]; return CH[0]; }
@@ -23,12 +23,13 @@
   function others(id) { return CH.filter(function (c) { return c.id !== id; }); }
 
   /* رفيق الخريطة: نفس شخصيتي «خريطة الحصاد»، ويُختار تلقائيًا بحسب الجنس */
+  function gk() { return ((window.S && window.S.ch) || (window.MPROF && window.MPROF.ch())) === "girl" ? "girl" : "boy"; }
   function kidCh() {
-    var g = !!(window.S && window.S.ch === "girl");
-    return { k: g ? "girl" : "boy", n: "أنت", t: [g ? "هيّا نبدأ رحلتنا يا حافظة!" : "هيّا نبدأ رحلتنا يا حافظ!", "خطوة بعد خطوة نرتقي", "ما شاء الله! وصلنا، تقبّل الله"] };
+    var g = gk() === "girl";
+    return { k: gk(), n: "أنت", t: [g ? "هيّا نبدأ رحلتنا يا حافظة!" : "هيّا نبدأ رحلتنا يا حافظ!", "خطوة بعد خطوة نرتقي", "ما شاء الله! وصلنا، تقبّل الله"] };
   }
   function kidFig() {   /* الشخصيتان معًا كما في خريطة الحصاد */
-    return ["boy", "girl"].map(function (k, n) { return '<svg x="' + (-48 + n * 44) + '" y="-56" width="52" height="70" viewBox="0 0 120 160" aria-hidden="true">' + (window.chr ? window.chr(k, "cheer") : "") + "</svg>"; }).join("");
+    return [gk()].map(function (k) { return '<svg x="' + (-26) + '" y="-56" width="52" height="70" viewBox="0 0 120 160" aria-hidden="true">' + (window.chr ? window.chr(k, "cheer") : "") + "</svg>"; }).join("");
   }
 
 
@@ -78,8 +79,8 @@
   }
   /* صورة الشخصية داخل ميدالية دائرية */
   function duo(cx, bottom, h) {
-    var w = h * 0.75; return ["boy", "girl"].map(function (k, i) {
-      return '<svg x="' + (cx - w + i * w * 0.95) + '" y="' + (bottom - h) + '" width="' + w + '" height="' + h + '" viewBox="0 0 120 160">' + window.chr(k, "cheer") + "</svg>";
+    var w = h * 0.75; return [gk()].map(function (k) {
+      return '<svg x="' + (cx - w / 2) + '" y="' + (bottom - h) + '" width="' + w + '" height="' + h + '" viewBox="0 0 120 160">' + window.chr(k, "cheer") + "</svg>";
     }).join("");
   }
   function med(cx, cy, r) { return duo(cx, cy + r + 4, r * 2.7); }
@@ -122,7 +123,7 @@
   function logo(size) {
     var id = "lg" + (++uid), s = size || 96, i, rays = "";
     for (i = 0; i < 12; i++) rays += '<path d="M60 31V10" transform="rotate(' + i * 30 + ' 60 31)"/>';
-    return '<svg class="sf-logo" viewBox="0 0 120 120" width="' + s + '" height="' + s + '" role="img" aria-label="شعار تذوّق القرآن">' +
+    return '<svg class="sf-logo" viewBox="0 0 120 120" width="' + s + '" height="' + s + '" role="img" aria-label="شعار لذّة القرآن">' +
       '<defs><radialGradient id="' + id + 'b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#2a9d8f"/><stop offset=".6" stop-color="#145a63"/><stop offset="1" stop-color="#0a2540"/></radialGradient>' +
       '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".55" stop-color="#e9c977"/><stop offset="1" stop-color="#c8921f"/></linearGradient>' +
       '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe6df"/></linearGradient>' +
@@ -284,7 +285,7 @@
     var msg = lit ? me.t[2] : v > 0 ? me.t[1] : me.t[0];
     g += walkerG(me, msg) + "</svg>";
     var box = D.createElement("div"); box.className = "sfm";
-    box.innerHTML = "<h3>خريطة تذوّق القرآن</h3><p>ست حلقات، كل حلقة محطة. أكمل أقسام الحلقة لتتقدم، واضغط على المحطة لتفتحها.</p>" + g +
+    box.innerHTML = "<h3>خريطة لذّة القرآن</h3><p>ست حلقات، كل حلقة محطة. أكمل أقسام الحلقة لتتقدم، واضغط على المحطة لتفتحها.</p>" + g +
       '<p class="sfm-cap">' + (lit ? "ما شاء الله! أتممت الحلقات الست. نسأل الله أن يجعلك من أهل القرآن." : "قطعت " + ar(Math.floor(v + 0.001)) + " من " + ar(TOTAL) + " حلقات") + "</p>";
     var cap = box.querySelector(".sfm-cap");
     [].forEach.call(box.querySelectorAll(".st"), function (s) {
@@ -329,7 +330,7 @@
       g += '<text x="' + x + '" y="' + (y + 48) + '" text-anchor="middle" fill="#fff6d8" stroke="#071a30" stroke-width="4" paint-order="stroke" style="font-size:13px;font-weight:800">' + ep.sections[i].title + "</text>";
     }
     var at = done === n ? [180, 215] : done ? [pts[done][0] + (pts[done][0] > 180 ? -88 : 88), pts[done][1] + 30] : [180, H - 14];
-    ["boy", "girl"].forEach(function (k, j) { g += '<svg x="' + (at[0] - 52 + j * 50) + '" y="' + (at[1] - 72) + '" width="54" height="72" viewBox="0 0 120 160">' + window.chr(k, "cheer") + "</svg>"; });
+    [((window.S && window.S.ch) || (window.MPROF && window.MPROF.ch())) === "girl" ? "girl" : "boy"].forEach(function (k) { g += '<svg x="' + (at[0] - 27) + '" y="' + (at[1] - 72) + '" width="54" height="72" viewBox="0 0 120 160">' + window.chr(k, "cheer") + "</svg>"; });
     var box = document.createElement("div"); box.className = "card";
     box.style.cssText = "text-align:center;background:linear-gradient(#1b1446,#0b2a44 55%,#06231f);color:#ffe9a8;border:2px solid #d9b45a;box-shadow:0 0 24px #d9b45a55";
     box.innerHTML = '<style>.zs{animation:zs 2.7s infinite}.zr{animation:zr 40s linear infinite}.zf{animation:zf 2s linear infinite}.zp{animation:zp 1.6s ease-out infinite}@keyframes zs{50%{opacity:.15}}@keyframes zr{to{transform:rotate(360deg)}}@keyframes zf{to{stroke-dashoffset:-36}}@keyframes zp{to{transform:scale(1.5);opacity:0}}@media(prefers-reduced-motion:reduce){.zs,.zr,.zf,.zp{animation:none}}</style><h3 style="margin:4px 0">معراج النور</h3><svg viewBox="0 0 360 ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="خريطة أقسام الحلقة"><defs><radialGradient id="zg"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient><linearGradient id="zm" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".5" stop-color="#d9a52f"/><stop offset="1" stop-color="#ffe083"/></linearGradient></defs>' + g + "</svg><p>" + (done === n ? "ما شاء الله، أتممت الحلقة." : "أنجزت " + ar(done) + " من " + ar(n) + " أقسام، واصل الصعود") + "</p>";
