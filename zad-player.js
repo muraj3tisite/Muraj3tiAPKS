@@ -178,8 +178,9 @@
     root.innerHTML = "";
     var SM = window.ZadMap;
     if (!view.open && view.ep == null) {
-      var sb = el("button", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><small>زاد الحافظ</small><h2>سلسلة لذّة القرآن</h2><p>اضغط لفتح السلسلة</p>');
-      sb.type = "button"; sb.style.cssText = "display:block;width:100%;cursor:pointer;font-family:inherit";
+      root.appendChild(el("div", "card sf-hero", '<div class="sf-lg">' + (SM && SM.logo ? SM.logo(104) : "") + '</div><h2>زاد الحافظ</h2>'));
+      var sb = el("button", "", '<img src="img/zad/series-card.webp" width="1000" height="887" alt="سلسلة لذّة القرآن، الشيخ أحمد العربي" style="display:block;width:100%;height:auto">');
+      sb.type = "button"; sb.style.cssText = "display:block;width:100%;min-height:0;margin:12px 0;padding:0;border:0;border-radius:22px;overflow:hidden;background:none;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.3)";
       sb.addEventListener("click", function () { view.open = true; render(); });
       root.appendChild(sb); return;
     }
