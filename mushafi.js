@@ -486,7 +486,8 @@ G.MushafiCore.layout = function () {
     ".mq-l{display:flex;justify-content:space-between;align-items:center;column-gap:.22em;white-space:nowrap;direction:rtl;height:100%;line-height:1}",
     ".mq-l.c{justify-content:center;column-gap:.3em}",
     ".mq-pg .aya-t{display:contents}.mq-pg .qw{display:block}",
-    ".mq-pg .qw[data-tj]::after{content:attr(data-tj);position:absolute;bottom:100%;left:50%;transform:translate(-50%,.55em);white-space:pre;text-align:center;font:700 .27em/1.05 Cairo,Tahoma,sans-serif;color:var(--tjl);-webkit-text-stroke:0;pointer-events:none}",
+    ".mq-pg .qw[data-tj]::after{content:attr(data-tj);position:absolute;bottom:100%;left:50%;transform:translate(-50%,-.45em);white-space:pre;text-align:center;font:700 .27em/1.05 Cairo,Tahoma,sans-serif;color:var(--tjl);-webkit-text-stroke:0;pointer-events:none}",
+    ".mq-pg.mq-tjm .mq-l{align-items:flex-end;box-sizing:border-box;padding-bottom:.08em}",
     ".mq-pg .qw{position:relative}.mq-pg .mq-tj{position:absolute;bottom:88%;left:50%;transform:translateX(-50%);font:700 .22em/1.2 Cairo,Tahoma,sans-serif;font-style:normal;white-space:nowrap;color:var(--mq-ink);opacity:.8;-webkit-text-stroke:0}",
     ".mq-pg .mq-hlw{background:var(--mq-hl);box-shadow:0 0 0 .11em var(--mq-hl);border-radius:.15em}",
     ".mq-ban{display:flex;align-items:center;justify-content:center;align-self:center;height:80%;border:2px solid var(--mq-fr,var(--mq-acc));border-radius:.3em;background:linear-gradient(90deg,transparent,var(--mq-hl) 50%,transparent);font-family:'Amiri Quran','Amiri',serif;font-size:.62em;line-height:1}",
@@ -930,6 +931,7 @@ function tjPaint() {
   function fit() {
     if (!on || !pageEl.firstChild || !pageEl.querySelector(".mq-l")) return;
     var sc = 1, lf = 1; ZM.z = 1;
+    var tjm = S.y === 2; pageEl.classList.toggle("mq-tjm", tjm);
     var z = ZM.z, trk = ov.classList.contains("tr"), wide = wideOn(), scrollL = wide || landShort();   /* في العرض أثناء التسميع: تخطيط بعرض الشاشة يُمرَّر معه */
     var fill = !scrollL, W = (bodyEl.clientWidth - (wide ? 48 : 14)) * sc * z, H = bodyEl.clientHeight - (fill ? 0 : 6);   /* ملء الشاشة: الصفحة بكامل ارتفاع الشاشة بلا فراغ فوق ولا تحت */
     if (W <= 0 || H <= 0) return;
@@ -946,12 +948,12 @@ function tjPaint() {
     var fsW = 40 * W / mx, fs, rowH;
     var need = false;
     if (!scrollL) {
-      fs = Math.min(fsW, (H / Math.max(rows, 15)) / 1.45, 90);
+      fs = Math.min(fsW, (H / Math.max(rows, 15)) / (tjm ? 1.95 : 1.45), 90);
       if (fill) { rowH = H / Math.max(rows, 15); need = false; }
       else if (lf > 1 && cur > 2) { rowH = fs * 2.15 * lf; need = rowH * rows > H + 1; }   /* التباعد الواسع يتجاوز الشاشة فتصير الصفحة قابلة للتمرير */
       else rowH = Math.min(H / rows, fs * 2.15 * Math.min(lf, 1));
-    } else if (wide) { fs = fsW; rowH = fs * 1.95; }
-    else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * 1.95 * lf; }
+    } else if (wide) { fs = fsW; rowH = fs * (tjm ? 2.3 : 1.95); }
+    else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * (tjm ? 2.3 : 1.95) * lf; }
     bodyEl.classList.toggle("sc", scrollL || need); bodyEl.classList.toggle("zm", z > 1); ov.classList.toggle("zoomed", z > 1); zoomChip();
     pageEl.style.fontSize = fs.toFixed(2) + "px";
     pageEl.style.width = Math.min(W, mx * fs / 40).toFixed(1) + "px";
@@ -1030,7 +1032,7 @@ function tjPaint() {
       [n].concat(foreignPages(n)).forEach(function (f) { font(f, function () { if (DR && DR.n === n && ready(n)) draw(n); }); });
       return;
     }
-    palette(n); pageEl.style.setProperty("--qf", "QPC" + n); pageEl.innerHTML = pageHTML(QV, idx(), n); fit();
+    palette(n); pageEl.style.setProperty("--qf", "QPC" + n); pageEl.innerHTML = pageHTML(QV, idx(), n); fit(); tjLabels(n); tjPaint();
   }
   function slideStart(d) {
     var n = cur + d; if (n < 1 || n > 604) return false;
@@ -1058,7 +1060,7 @@ function tjPaint() {
     cur = r.from;
     if (ok) {
       if (!ready(r.n) || !pageEl.querySelector(".mq-l")) { render.last = 0; go(r.n); return; }
-      req++; cur = render.last = r.n; revSet = {}; hlKey = null; meta(cur); trMeta(); hlApply(); trRender(); saveLast(cur);
+      req++; cur = render.last = r.n; revSet = {}; hlKey = null; meta(cur); trMeta(); hlApply(); trRender(); tjLabels(cur); tjPaint(); saveLast(cur);
       setTimeout(function () { warm(cur); }, 60); return;
     }
     /* تراجع: نعيد عناصر الصفحة نفسها فلا يضيع ما كُشف من الآيات */
