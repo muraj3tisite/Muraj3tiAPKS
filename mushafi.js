@@ -486,10 +486,8 @@ G.MushafiCore.layout = function () {
     ".mq-l{display:flex;justify-content:space-between;align-items:center;column-gap:.22em;white-space:nowrap;direction:rtl;height:100%;line-height:1}",
     ".mq-l.c{justify-content:center;column-gap:.3em}",
     ".mq-pg .aya-t{display:contents}.mq-pg .qw{display:block}",
-    ".mq-pg .qw[data-tj]::after{content:attr(data-tj);position:absolute;bottom:100%;left:50%;transform:translate(-50%,-.45em);white-space:pre;text-align:center;font:700 .27em/1.05 Cairo,Tahoma,sans-serif;color:var(--tjl);-webkit-text-stroke:0;pointer-events:none}",
-    ".mq-pg.mq-tjm .mq-l{height:auto;align-items:flex-end;flex-wrap:wrap;row-gap:.3em;column-gap:.3em;padding:.2em 0 .25em;border-bottom:1px solid var(--mq-line)}",
-    ".mq-pg.mq-tjm .qw{display:flex;flex-direction:column;align-items:center}",
-    ".mq-pg.mq-tjm .qw[data-tj]::after{position:static;order:-1;transform:none;margin-bottom:.9em;font-size:max(.36em,11px);line-height:1.3}",
+    ".mq-pg .qw[data-tj]::after{content:attr(data-tj);position:absolute;bottom:100%;left:50%;transform:translate(-50%,-.9em);white-space:pre;text-align:center;font:700 .27em/1.05 Cairo,Tahoma,sans-serif;color:var(--tjl);-webkit-text-stroke:0;pointer-events:none}",
+    ".mq-pg.mq-tjm .mq-l{align-items:flex-end;box-sizing:border-box;padding-bottom:.08em}",
     ".mq-pg .qw{position:relative}.mq-pg .mq-tj{position:absolute;bottom:88%;left:50%;transform:translateX(-50%);font:700 .22em/1.2 Cairo,Tahoma,sans-serif;font-style:normal;white-space:nowrap;color:var(--mq-ink);opacity:.8;-webkit-text-stroke:0}",
     ".mq-pg .mq-hlw{background:var(--mq-hl);box-shadow:0 0 0 .11em var(--mq-hl);border-radius:.15em}",
     ".mq-ban{display:flex;align-items:center;justify-content:center;align-self:center;height:80%;border:2px solid var(--mq-fr,var(--mq-acc));border-radius:.3em;background:linear-gradient(90deg,transparent,var(--mq-hl) 50%,transparent);font-family:'Amiri Quran','Amiri',serif;font-size:.62em;line-height:1}",
@@ -734,7 +732,7 @@ function tjNames(words) {
 function tjPaint() {
   if (!pageEl) return;
   [].forEach.call(pageEl.querySelectorAll(".mq-tj"), function (e) { e.remove(); });
-  if (!S.tj || S.y === 2) return;
+  if (!S.tj) return;
   var pg = cur;
   loadText(function (ok) {
     if (!ok || pg !== cur || !S.tj || pageEl.querySelector(".mq-tj")) return;
@@ -925,10 +923,9 @@ function tjPaint() {
       if (!(key in TJCACHE)) TJCACHE[key] = tajweedForGlyphs(TJQ[key], key, QV.AY[x.keys[key]] - 1);
       r = TJCACHE[key]; names = r && r[w - a];
       if (!names || !names.length) continue;
-      els[i].setAttribute("data-tj", names.join("\n").replace(/ /g, "\n"));
+      els[i].setAttribute("data-tj", names.join("\n"));
       els[i].style.setProperty("--tjl", cols[TJCOL[names[0]]] || "inherit");
     }
-    fit();
   }
   var MX = {};
   function fit() {
@@ -940,7 +937,7 @@ function tjPaint() {
     if (W <= 0 || H <= 0) return;
     var rows = rowsOf(QV, cur).length, mx = 0;
     pageEl.style.width = W + "px"; pageEl.style.fontSize = "40px"; pageEl.style.height = "auto"; pageEl.style.gridTemplateRows = "";
-    var mk = (S.y || 0) + ":" + cur; mx = tjm ? 0 : MX[mk] || 0;
+    var mk = (S.y || 0) + ":" + cur; mx = MX[mk] || 0;
     if (!mx) [].forEach.call(pageEl.querySelectorAll(".mq-l"), function (l) {
       var w = 0, n = 0; [].forEach.call(l.querySelectorAll(".qw"), function (x) { w += x.getBoundingClientRect().width; n++; });
       if (n) { w += (n - 1) * 0.22 * 40; if (w > mx) mx = w; }
@@ -951,21 +948,17 @@ function tjPaint() {
     var fsW = 40 * W / mx, fs, rowH;
     var need = false;
     if (!scrollL) {
-      fs = Math.min(fsW, (H / Math.max(rows, 15)) / (tjm ? 1.95 : 1.45), 90);
+      fs = Math.min(fsW, (H / Math.max(rows, 15)) / (tjm ? 2.1 : 1.45), 90);
       if (fill) { rowH = H / Math.max(rows, 15); need = false; }
       else if (lf > 1 && cur > 2) { rowH = fs * 2.15 * lf; need = rowH * rows > H + 1; }   /* التباعد الواسع يتجاوز الشاشة فتصير الصفحة قابلة للتمرير */
       else rowH = Math.min(H / rows, fs * 2.15 * Math.min(lf, 1));
-    } else if (wide) { fs = fsW; rowH = fs * (tjm ? 2.3 : 1.95); }
-    else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * (tjm ? 2.3 : 1.95) * lf; }
+    } else if (wide) { fs = fsW; rowH = fs * (tjm ? 2.4 : 1.95); }
+    else { fs = Math.min(fsW, (trk && landShort() && z === 1 ? 54 : 70) * z); rowH = fs * (tjm ? 2.4 : 1.95) * lf; }
     bodyEl.classList.toggle("sc", scrollL || need); bodyEl.classList.toggle("zm", z > 1); ov.classList.toggle("zoomed", z > 1); zoomChip();
     pageEl.style.fontSize = fs.toFixed(2) + "px";
     pageEl.style.width = Math.min(W, mx * fs / 40).toFixed(1) + "px";
     pageEl.style.gridTemplateRows = "repeat(" + rows + "," + rowH.toFixed(1) + "px)";
     pageEl.style.height = (rows * rowH).toFixed(1) + "px";
-    if (tjm) {   /* كل سطر يتّسع لأسمائه، والصفحة تُمرَّر */
-      pageEl.style.gridTemplateRows = "repeat(" + rows + ",minmax(" + (fs * 1.7).toFixed(1) + "px,auto))";
-      pageEl.style.height = "auto"; pageEl.style.alignContent = "start"; bodyEl.classList.add("sc");
-    }
     if (AU.active) followSoon();
   }
   function hlClear() { [].forEach.call(pageEl.querySelectorAll(".mq-hlw"), function (w) { w.classList.remove("mq-hlw"); }); }
