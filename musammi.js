@@ -157,7 +157,11 @@
   G.MusammiAC = function () { return ac(); };
   G.MusammiDbg = function () { return st; };
   G.MusammiDbgW = function () { return W.map(function (w) { return w.t; }); };   /* للاختبار فقط */
-  var TOL = .72, STOL = .4;   /* حدّ التشابه */
+  /* مستوى التدقيق (١ متساهل، ٢ متوازن، ٣ صارم) كما يختاره المستخدم في الإعدادات.
+     tol: حدّ التشابه لقبول الكلمة. soft: قبول كلمة مشوّهة إن صحّت التي بعدها. conf: ما دون هذه الثقة لا يُحكم عليه بالخطأ.
+     حتى الصارم يتجاوز عن تقارب الأصوات الذي يخلط فيه التعرّف (wsim)، فلا تُعلَّم القراءة الصحيحة خطأً */
+  var LVS = { 1: { tol: .66, soft: .34, conf: .7 }, 2: { tol: .74, soft: .42, conf: .6 }, 3: { tol: .8, soft: .55, conf: .5 } };
+  function lvs() { var v = G.MTilawa && G.MTilawa.level ? G.MTilawa.level() : 2; return LVS[v] || LVS[2]; }
   function beep() {
     var n = Date.now(); if (n - st.beepT < 600) return; st.beepT = n;
     var r = $("msRobot"); if (r) { r.classList.remove("rb-err"); void r.offsetWidth; r.classList.add("rb-err"); }
@@ -222,8 +226,8 @@
 
   /* ===== المطابقة كلمةً كلمة ===== */
   function toks(s) { var n = norm(s); return n ? n.split(" ") : []; }
-  function wm(a, b) { return !!a && !!b && wsim(a, b) >= TOL; }
-  function soft(a, b) { return !!a && !!b && a.length >= 3 && b.length >= 2 && (wsim(a, b) >= STOL || sim(a, b) >= STOL); }
+  function wm(a, b) { return !!a && !!b && wsim(a, b) >= lvs().tol; }
+  function soft(a, b) { return !!a && !!b && a.length >= 3 && b.length >= 2 && (wsim(a, b) >= lvs().soft || sim(a, b) >= lvs().soft); }
   /* كلمة قصيرة (من، ما، لا، ثم، إن، أو ...) كثيرًا ما يُسقطها التعرّف الصوتي */
   function shortW(w) { return w && !w.loose && !w.names && (w.t.length <= 3 || sk0(w.t).length <= 2); }
   /* هل تُطابق الكلمة المتوقعة في الموضع p الكلمات المنطوقة من T[j]؟ تُرجع {tok: كلمات منطوقة مستهلكة، adv: كلمات صفحة متقدَّم بها} أو null */
@@ -296,7 +300,7 @@
   function buildIndex() {
     if (GX) return GX;
     var V = G.QV4; if (!Q || !V || !V.AY || !V.L || !V.SU) return null;
-    var pst = [0], i, s, a, k = 0, c = 0, p = 1, Wd = [], Pg = [], idx = {}, as, g, tx, tk, n, j, gw, t, key;
+    var pst = [0], i, s, a, k = 0, c = 0, p = 1, Wd = [], Pg = [], Ay = [], idx = {}, as, g, tx, tk, n, j, gw, t, key;
     for (i = 0; i < V.L.length; i++) pst.push(pst[i] + V.L[i].reduce(function (x, y) { return x + (y > 0 ? y : 0); }, 0));
     for (s = 1; s <= V.SU.length; s++) for (a = 1; a <= V.SU[s - 1]; a++, k++) {
       as = c; g = V.AY[k] - 1; c += V.AY[k];                 /* كلمات الآية في خط الصفحة (آخرها علامة الرقم) */
@@ -306,10 +310,20 @@
         gw = as + (g <= 0 ? 0 : (n === g ? j : Math.min(g - 1, Math.floor((j + .5) * g / n))));
         while (p < V.L.length && gw >= pst[p]) p++;
         t = tk[j]; key = sk(t);
-        Wd.push(t); Pg.push(p); (idx[key] || (idx[key] = [])).push(Wd.length - 1);
+        Wd.push(t); Pg.push(p); Ay.push(k); (idx[key] || (idx[key] = [])).push(Wd.length - 1);
       }
     }
-    return (GX = { W: Wd, P: Pg, idx: idx });
+    return (GX = { W: Wd, P: Pg, A: Ay, idx: idx });
+  }
+  /* المتشابهات: هل يشترك الموضع البعيد (وما حوله من آيته) مع الصفحة المفتوحة في ثلاث كلمات متتالية؟ */
+  function likePage(X, a, run) {
+    var here = {}, i, lo = a, hi = a + run - 1;
+    var P = W.filter(function (w) { return w.t; }).map(function (w) { return sk(norm(w.t)); });
+    for (i = 0; i + 2 < P.length; i++) here[P[i] + " " + P[i + 1] + " " + P[i + 2]] = 1;
+    while (lo > 0 && X.A[lo - 1] === X.A[a]) lo--;
+    while (hi + 1 < X.W.length && X.A[hi + 1] === X.A[a + run - 1]) hi++;
+    for (i = lo; i + 2 <= hi; i++) if (here[sk(X.W[i]) + " " + sk(X.W[i + 1]) + " " + sk(X.W[i + 2])]) return true;
+    return false;
   }
   /* يُرجع {pg, j}: صفحة الموضع المطابق لأول كلماتٍ نطقها القارئ، وj موضع أول كلمة منها في الكلام. وإلا null */
   function farFind(T, stable, final) {
@@ -342,13 +356,14 @@
       if (cur && top[m].pg <= cur && cur <= top[m].pe) return null;   /* الموضع في الصفحة الحالية: يتولاه التحديد المحلي */
       if (!pages[top[m].pg]) { pages[top[m].pg] = 1; np++; }
     }
-    if (np > 1 && !final && mx < 8) return null;              /* عبارة مكرّرة في صفحات عدّة: ننتظر كلامًا أكثر لنتبيّن */
+    if (np > 1 || top.some(function (h) { return likePage(X, h.a, h.run); })) { st.sim = true; return null; }   /* متشابه: لا ننقل القارئ أبدًا */
     top.forEach(function (h) { var dd = Math.abs(h.pg - cur); if (dd < bd) { bd = dd; pick = h; } });
     return pick ? { pg: pick.pg, j: pick.s } : null;
   }
   function farJump(T, stable, final) {
     if (!st.on || st.wait || !G.tjFetchPage) return false;
     var now = Date.now(); if (now - (st.farT || 0) < 1500) return false;
+    st.sim = false;
     var f = farFind(T, stable, final), cur = (G.tjState && G.tjState.pg) || 0;
     if (!f || !f.pg || f.pg === cur) return false;
     st.farT = now; st.j = f.j; st.wait = true; st.far = true; st.peek = null; st.pos = -1;   /* نحتفظ بالكلام المنطوق ونحدّد الموضع في الصفحة الجديدة */
@@ -458,7 +473,7 @@
       if (stable <= 0) { if (!final) peek(T); break; }
       if (st.pos < 0) {
         if (stable >= 4 && bsmAt(T, st.j) && !pageHasBsm()) { st.j += 4; continue; }
-        if (!tryLock(T, stable, final)) { if (farJump(T, stable, final)) return; break; }   /* ليس في هذه الصفحة: نبحث في المصحف كله */
+        if (!tryLock(T, stable, final)) { if (farJump(T, stable, final)) return; if (st.sim && final && stable >= 4) { st.sim = false; st.j++; continue; } break; }   /* ليس في هذه الصفحة: نبحث في المصحف كله */
         if (st.pos >= W.length) return end();
         continue;
       }
@@ -549,6 +564,14 @@
       }
       /* آخر كلمة في الصفحة تشبه المتوقعة وانتهى الكلام ← نقبلها (لا كلمة بعدها نتأكد بها) */
       if (final && st.pos === W.length - 1 && !w.loose && !w.names && soft(w.t, T[st.j])) { reveal(st.pos); st.pos++; st.j++; adv(); return end(); }
+      /* مسار سريع: أخطأ في كلمة وأكمل، وسُمعت الكلمة التالية لها صحيحة ← نعلّم الخطأ فورًا ونجاريه دون انتظار تحديث آخر */
+      if (!w.loose && !w.names && T[st.j + 1] !== undefined && (st.j >= st.fin.length || (st.fc[st.j] || 1) >= lvs().conf)) {
+        var nw = W[st.pos + 1];
+        if (nw && !nw.loose && !nw.names && sk(nw.t).length >= 3 && tryAt(st.pos + 1, T, st.j + 1)) {
+          if (errW(st.pos, st.pos + 1) && !st.erred) beep();
+          st.pos++; st.j++; st.erred = false; adv(); continue;
+        }
+      }
       /* كلمة واحدة غير مطابقة في آخر الكلام: قد تكون زائدة من التعرّف، فلا نحكم حتى نسمع ما بعدها */
       if (T[st.j + 1] === undefined && !resync(T, st.j, final)) break;
       /* آخر كلمة في الصفحة خاطئة والقارئ أكمل: نعلّمها خطأً وننتقل للصفحة التالية بدل التوقف عندها */
@@ -558,7 +581,7 @@
       /* وقفة قصيرة وسط القراءة: آخر كلمة قد يكون التعرّف ناقصًا فيها، فننتظر النتيجة النهائية قبل الحكم */
       if (quiet && avail < 2) break;
       /* كلام لم يتأكد منه التعرّف (ثقة منخفضة) لا نحكم عليه بالخطأ، نتجاوزه بصمت */
-      if ((st.j < st.fin.length ? (st.fc[st.j] || 1) : 1) < .6) { st.j++; continue; }
+      if ((st.j < st.fin.length ? (st.fc[st.j] || 1) : 1) < lvs().conf) { st.j++; continue; }
       /* في النتائج المؤقتة: لا بد أن يثبت الاختلاف نفسه في تحديثين متتاليين، فقد يصحّح التعرّف نفسه */
       if (!final) { var key = st.pos + "|" + T[st.j]; if (st.sus !== key) { st.sus = key; break; } }
       var rs = resync(T, st.j, final);
@@ -587,7 +610,7 @@
     remapJ(tk);
     if (fin) { tk.forEach(function () { st.fc.push(c); }); st.fin = st.fin.concat(tk); st.itx = []; } else st.itx = tk;
     step(fin);
-    clearTimeout(st.tm); st.tm = setTimeout(function () { step(true, true); }, st.tmo || 700);
+    clearTimeout(st.tm); st.tm = setTimeout(function () { step(true, true); }, st.tmo || 500);
   }
   /* التعرّف يعدّل كلماته المؤقتة (يدمج أو يفصل أو يصحّح). نعيد ضبط موضعنا في الكلام حسب عدد الحروف المستهلكة، حتى لا نتخطّى كلمة فنحكم بخطأ كاذب */
   function remapJ(tk) {
@@ -807,7 +830,7 @@
     /* بعد الانتقال التلقائي: القارئ يكمل من أول الصفحة الجديدة، فلا حاجة لتحديد موضعه من جديد */
     if (carry && st.on && W.length && !far) { st.pos = 0; st.s0 = 0; }   /* بعد القفز لصفحة بعيدة نحدّد الموضع من كلام القارئ */
     if (st.on) prefetchNext();
-    if (carry && st.on && !st.useT) { step(false); st.tm = setTimeout(function () { step(true, true); }, st.tmo || 700); }
+    if (carry && st.on && !st.useT) { step(false); st.tm = setTimeout(function () { step(true, true); }, st.tmo || 500); }
     if (st.on && st.useT) tBegin();
   }
   /* تحميل خط الصفحة التالية مسبقًا، فيكون الانتقال إليها فوريًّا */
@@ -841,7 +864,7 @@
       st.useT = false;
       var en = engine(); if (!en) { tClose(); toast(isApp() ? NONATIVE : NOSR, "", 8000); weakTip(); return; }
       toast("");
-      st.tmo = 700; st.rec = en; st.on = true; setLive(true);
+      st.tmo = 500; st.rec = en; st.on = true; setLive(true);
       resetPage(); lock();
       setTimeout(buildIndex, 600);   /* فهرس المصحف للبحث عن الصفحة البعيدة، يُبنى بعد بدء الإصغاء فلا يؤخّره */
       var run = function () {
