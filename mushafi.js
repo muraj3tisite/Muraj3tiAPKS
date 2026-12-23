@@ -486,7 +486,7 @@ G.MushafiCore.layout = function () {
     ".mq-l{display:flex;justify-content:space-between;align-items:center;column-gap:.22em;white-space:nowrap;direction:rtl;height:100%;line-height:1}",
     ".mq-l.c{justify-content:center;column-gap:.3em}",
     ".mq-pg .aya-t{display:contents}.mq-pg .qw{display:block}",
-    ".mq-pg .qw[data-tj]::after{content:attr(data-tj);position:absolute;bottom:100%;left:50%;transform:translate(-50%,-.9em);white-space:pre;text-align:center;font:700 .27em/1.05 Cairo,Tahoma,sans-serif;color:var(--tjl);-webkit-text-stroke:0;pointer-events:none}",
+    ".mq-pg .qw[data-tj]::after{content:attr(data-tj);position:absolute;bottom:100%;left:50%;transform:translate(-50%,-1.5em);white-space:pre;text-align:center;font:700 .27em/1.05 Cairo,Tahoma,sans-serif;color:var(--tjl);-webkit-text-stroke:0;pointer-events:none}",
     ".mq-pg.mq-tjm .mq-l{align-items:flex-end;box-sizing:border-box;padding-bottom:.08em}",
     ".mq-pg .qw{position:relative}.mq-pg .mq-tj{position:absolute;bottom:88%;left:50%;transform:translateX(-50%);font:700 .22em/1.2 Cairo,Tahoma,sans-serif;font-style:normal;white-space:nowrap;color:var(--mq-ink);opacity:.8;-webkit-text-stroke:0}",
     ".mq-pg .mq-hlw{background:var(--mq-hl);box-shadow:0 0 0 .11em var(--mq-hl);border-radius:.15em}",
