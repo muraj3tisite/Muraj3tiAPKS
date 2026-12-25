@@ -466,7 +466,8 @@
   }
   function newKhatma() {
     var c = cur0(); if (!c || !c.hv) return;
-    restart(c.S, "cu", { k: 1, len: Math.min(30, c.S.days.length - c.S.ti), m: 1 });
+    /* الختمة كاملة على ما بقي من أيام الشهر الحالي (مع اليوم) */
+    restart(c.S, "cu", { k: 1, len: c.S.mo[c.S.m].filter(function (x) { return x.i >= c.S.ti; }).length, m: 1 });
     refresh();
     var w = todayWird(cur0());
     toast(H("بسم الله، بدأت ختمة جديدة", "A new khatma has started") + (w && !w.fin ? H(" — وردك اليوم ", " — today's portion: ") + pgTxt(w.lo, w.hi) : ""));
