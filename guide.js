@@ -7,7 +7,7 @@
    أعلام التخزين: mtour1 (الجولة الكاملة)، mintro1 (مقدّمة «الجديد» للمستخدمين القدامى)، mgender1 (سؤال الجنس). */
 (function (G) {
   "use strict";
-  var D = document, EN = G.LANG === "en", KEY = "mintro1", TKEY = "mtour1", NKEY = "mnews8", ZKEY = "mzad1";
+  var D = document, EN = G.LANG === "en", KEY = "mintro1", TKEY = "mtour1", NKEY = "mnews8", ZKEY = "mzad1", UKEY = "mupd1";
   function H(a, e) { return EN ? e : a; }
   function $(i) { return D.getElementById(i); }
   function girl() { return !!(G.S && G.S.ch === "girl"); }
@@ -250,6 +250,21 @@
     ];
 
     var TS = { tab: "test", stg: false, reader: false };
+    /* إضافات: سماع الآيات في «مصحفي»، والورد الإضافي والخطة الخاصة في «خريطة الحصاد» */
+    var RD = { reader: true, stg: false }, HM = { tab: "map", hv: true, reader: false, stg: false };
+    var newM = [
+      st("mush", "جديد: سماع الآيات! تحت اسم السورة والجزء زر «سماع الآية»، " + GN("اضغطه", "اضغطيه") + " فتُتلى آيات الصفحة بالترتيب، واضغط مرة أخرى للإيقاف.", "New: listening! Under the surah and juz, “Listen” plays the verses of the page in order. Tap again to stop.", { sel: "#mqAuB", ctx: RD, wait: 700 }),
+      st("mush", "ومن هذه القائمة " + GN("تختار", "تختارين") + " الشيخ، وهم شيوخ «اختباري» أنفسهم، ويُحفظ اختيارك. والصوت يحتاج إلى الإنترنت.", "Pick the reciter from this list, the same reciters as in “Test”. Your choice is saved. Audio needs an internet connection.", { sel: "#mqAuR", ctx: RD }),
+      st("mush", "ولسماع آية واحدة: " + GN("اضغط", "اضغطي") + " عليها مطولًا ثم " + GN("اختر", "اختاري") + " «▶ استمع للآية».", "To hear one verse: press and hold it, then choose “Listen to verse”.", { sel: "#mqBd", ctx: RD })
+    ];
+    var newH = [
+      st("main", "جديد في «خريطة الحصاد»: بعد إنهاء ورد اليوم يظهر زر «اقرأ وردًا آخر اليوم»، فتزيد في قراءتك متى شئت، ويمكنك إلغاء الورد الإضافي.", "New in the Harvest map: after finishing today's portion, “Read another portion today” appears. You can also cancel the extra portion.", { sel: "#t-map .hv-top", ctx: HM, wait: 600 }),
+      st("main", "وفي نافذة اختيار الخطة تجد «خطة خاصة بي»: " + GN("حدّد", "حدّدي") + " شهرًا واحدًا أو الأشهر الثلاثة وعدد الختمات، وأنا أحسب لك ورد كل يوم.", "In the plan window you'll find “My own plan”: choose one month or three, and the number of khatmas, and I'll work out your daily portion.", { sel: "#t-map .hv-top", ctx: HM })
+    ];
+    S.mushaf.splice.apply(S.mushaf, [S.mushaf.length - 1, 0].concat(newM));
+    S.upd = [st("mush", "🔔 عندنا إضافات جديدة! تنقّل بالأسهم لترى شرحها.", "🔔 We have new features! Use the arrows to see them.", { ctx: RD, wait: 700 })]
+      .concat(newM.map(function (x) { return Object.assign({}, x); }), hvActive() ? newH.map(function (x) { return Object.assign({}, x); }) : []);
+
     S.news = [
       st("mush", "🔔 جديد في «مصحفي»! تنقّل بالأسهم لترى الإضافات.", "🔔 New in “Mushaf”! Use the arrows to see what's new.", { ctx: { reader: true, stg: false }, wait: 700 })
     ].concat(fresh.map(function (x) { return Object.assign({}, x); }), [
@@ -286,6 +301,8 @@
         act ? "This feature only appears in these three months, then disappears and the app returns to normal. May Allah accept from you! Shall we pick your plan now?" : "This feature only appears in Rajab, Sha'ban and Ramadan, then disappears. You'll find it here when Rajab arrives, God willing.",
         { ctx: TDH, last: true, plan: act, lastLabel: act ? H("اختر خطتي 🌱", "Choose my plan 🌱") : H("تم", "Done") })
     ];
+
+    if (act) S.harvest.splice.apply(S.harvest, [S.harvest.length - 1, 0].concat(newH));
 
     S.home = [
       st("main", "هذه الشاشة الأولى: أحاديث وآثار في فضل أهل القرآن تتبدّل تلقائيًا، واسحبها يمينًا أو يسارًا (أو استعمل الأسهم) لتتنقل بينها.", "This is the first screen: hadiths and sayings about the people of the Quran that change automatically. Swipe left or right (or use the arrow keys) to move between them.", { sel: "#slide" }),
@@ -509,6 +526,7 @@
     if (back) { applyCtx(mode === "full" ? { tab: "today", stg: false, reader: false, hv: false } : back); }
     if (mode === "full" || mode === "harvest") { try { localStorage.setItem(TKEY, "1"); localStorage.setItem(KEY, "1"); } catch (e) {} }
     if (mode === "full" || mode === "zad") { try { localStorage.setItem(ZKEY, "1"); } catch (e) {} }
+    if (mode === "full" || mode === "upd") { try { localStorage.setItem(UKEY, "1"); } catch (e) {} }
     if (mode === "full" || mode === "news") { try { localStorage.setItem(NKEY, "1"); } catch (e) {} }
     if (plan) { setTimeout(function () { try { G.MHarvest.open(); } catch (e) {} }, 380); }
     fin = false; steps = []; curEl = null; auto = false;
@@ -570,6 +588,7 @@
   function newsSeen() { try { return !!localStorage.getItem(NKEY); } catch (e) { return true; } }
   function introSeen() { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } }
   function zadSeen() { try { return !!localStorage.getItem(ZKEY); } catch (e) { return true; } }
+  function updSeen() { try { return !!localStorage.getItem(UKEY); } catch (e) { return true; } }
   function busy() {
     if (ov) return true;
     if (D.querySelector(".sf-pl, .zn-ov, .ikbg")) return true;
@@ -595,6 +614,8 @@
       autoTm = setTimeout(function () { autoTm = 0; if (!ov && !tourSeen() && !busy()) startFull(true); }, 900);
     } else if (!introSeen() && hvActive()) {
       autoTm = setTimeout(function () { autoTm = 0; if (!ov && !introSeen() && !busy() && hvActive()) { try { localStorage.setItem(KEY, "1"); } catch (e) {} run(LISTS.harvest, "harvest", true); } }, 900);
+    } else if (!updSeen()) {
+      autoTm = setTimeout(function () { autoTm = 0; if (!ov && !updSeen() && !busy()) { try { localStorage.setItem(UKEY, "1"); } catch (e) {} run(["upd"], "upd", false); } }, 900);
     } else if (!newsSeen() && (introSeen() || !hvActive())) {
       /* مازن ينبّه المستخدم القديم إلى الجديد في المسمّع الآلي مرة واحدة */
       autoTm = setTimeout(function () { autoTm = 0; if (!ov && !newsSeen() && !busy()) { try { localStorage.setItem(NKEY, "1"); } catch (e) {} run(LISTS.news, "news", false); } }, 900);

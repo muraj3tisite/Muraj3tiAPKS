@@ -1235,6 +1235,35 @@
     if ((id === "ikA" || id === "ikB") && e.target.closest("#t-test")) setRange(id === "ikA" ? 0 : 1, e.target.value);
   });
 
+  /* مشغّل آية مستقل يستعمله «مصحفي» بقرّاء «اختباري» أنفسهم */
+  var PA = null, PT = 0, PIV = 0;
+  function ayStop() { PT++; clearInterval(PIV); if (PA) { PA.onended = PA.onerror = PA.onloadedmetadata = null; PA.pause(); } }
+  function ayPlay(id, s, a, done) {
+    ayStop();
+    var R = recOf(id), tok = PT, sura = R.kind === "sura", url = sura ? R.url(s) : R.base + pad3(s) + pad3(a) + ".mp3", last = -1, still = 0, en = 0;
+    function fin(ok) { if (tok !== PT) return; ayStop(); if (done) done(ok); }
+    if (!PA) { PA = new Audio(); PA.setAttribute("playsinline", ""); }
+    PA.muted = sura;   /* نشغّل داخل اللمسة نفسها ثم ننتقل إلى موضع الآية */
+    PA.onerror = function () { fin(false); };
+    PA.onended = function () { fin(true); };
+    if (PA.getAttribute("src") !== url) PA.src = url;
+    else try { if (!sura) PA.currentTime = 0; } catch (e) {}
+    var p = PA.play(); if (p && p.catch) p.catch(function () { fin(false); });
+    PIV = setInterval(function () {
+      if (en && !PA.muted && !PA.seeking && PA.currentTime >= en - .02) return fin(true);
+      if (PA.currentTime === last) { if (++still > 500) fin(false); } else { still = 0; last = PA.currentTime; }
+    }, 40);
+    if (sura) loadTimings(R).then(function (tm) {
+      if (tok !== PT) return;
+      var t = tm[s], st = t && t[a - 1], e2 = t && t[a];
+      if (tm._e && tm._e[s + ":" + a] > st) e2 = tm._e[s + ":" + a];
+      if (!(st >= 0) || !(e2 > st)) return fin(false);
+      function go() { PA.onloadedmetadata = null; PA.currentTime = st; en = e2; PA.muted = false; var q = PA.play(); if (q && q.catch) q.catch(function () { fin(false); }); }
+      if (PA.readyState >= 1) go(); else PA.onloadedmetadata = go;
+    }).catch(function () { fin(false); });
+  }
+  G.IkAudio = { play: ayPlay, stop: ayStop, list: function () { return RECS.map(function (r) { return { id: r.id, name: r.name }; }); } };
+
   G.Ikhtibar = {
     /* لهدية الشيوخ الجدد: قائمتهم، واعتماد من يختاره المستخدم */
     reciters: function (ids) { return ids.map(function (id) { var r = recOf(id); return { id: r.id, name: r.name, sub: r.sub, img: r.img }; }); },
