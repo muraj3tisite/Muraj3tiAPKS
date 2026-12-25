@@ -649,7 +649,7 @@ G.MushafiCore.layout = function () {
       '<div class="mq-bd" id="mqBd"><div class="mq-pg" id="mqPg" dir="rtl"></div></div>' +
       '<div class="mq-meta ft" id="mqMb"><span id="mqNum"></span></div></div>';
     h += '<div class="mq-bar mq-top" id="mqTop"><button type="button" class="mq-ic" id="mqX" aria-label="' + T.back + '">' + ICON.x + '</button>' +
-      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center"><div class="mq-tt" id="mqTtl" role="button" tabindex="0" aria-label="' + T.goto + '"><b id="mqTt"></b><small id="mqTs"></small></div><div class="mq-au"><button type="button" id="mqAuB"></button><select id="mqAuR"></select></div></div>' +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center"><div class="mq-tt" id="mqTtl" role="button" tabindex="0" aria-label="' + T.goto + '"><b id="mqTt"></b><small id="mqTs"></small></div></div>' +
       '<button type="button" class="mq-ic" id="mqFw" aria-pressed="false" aria-label="' + (EN ? "Full width" : "عرض بكامل الشاشة") + '" title="' + (EN ? "Full width" : "عرض بكامل الشاشة") + '"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>' +
       '<button type="button" class="mq-ic" id="mqTk" aria-label="' + T.today + '">' + ICON.list + '</button>' +
       '<button type="button" class="mq-ic" id="mqSb" aria-label="' + T.search + '">' + ICON.search + '</button>' +
@@ -659,6 +659,7 @@ G.MushafiCore.layout = function () {
       [["read", T.mRead, ICON.read], ["study", T.mStudy, ICON.study], ["review", T.mReview, ICON.review], ["tasmee", T.mTasmee, ICON.tasmee] ].map(function (o) {
         return '<button type="button" class="mq-md" data-m="' + o[0] + '" aria-pressed="' + (o[0] === "read") + '">' + o[2] + '<span>' + o[1] + '</span></button>'; }).join("") + '</div>' +
       '<div class="mq-rb" id="mqRb"></div><div class="mq-fin" id="mqFn"></div><div class="mq-act" id="mqAc"></div>' +
+      '<div class="mq-au"><button type="button" id="mqAuB"></button><select id="mqAuR" aria-label="' + (EN ? "Reciter" : "الشيخ") + '"></select></div>' +
       '<div class="mq-r1"><button type="button" class="mq-ic" id="mqPv" aria-label="' + T.prev + '">' + ICON.prev + '</button>' +
       '<select id="mqSs" aria-label="' + T.surah + '"></select><select id="mqSj" aria-label="' + T.juzSel + '"></select>' +
       '<button type="button" class="mq-ic" id="mqNx" aria-label="' + T.next + '">' + ICON.next + '</button></div></div>';
@@ -889,29 +890,35 @@ function tjPaint() {
   /* ===== سماع الآيات ===== */
   var SND = false;
   function recId() { try { return localStorage.getItem("mshf_rec") || "minshawi"; } catch (e) { return "minshawi"; } }
-  function sndUI() { var b = g("mqAuB"); if (b) b.textContent = SND ? "⏹ " + (EN ? "Stop" : "إيقاف") : "🔊 " + (EN ? "Listen" : "سماع الآية"); }
-  function sndStop() { if (G.IkAudio) G.IkAudio.stop(); if (SND) { SND = false; hlClear(); hlApply(); } sndUI(); }
-  function sndKeys() { var x = idx(), i = x.ps[cur - 1], end = cur < 604 ? x.ps[cur] : QV.W.length, out = []; for (; i < end; i++) { var k = x.s[i] + ":" + x.a[i]; if (out.indexOf(k) < 0) out.push(k); } return out; }
-  function sndPlay(list, n) {
+  function sndUI() { var b = g("mqAuB"); if (b) b.textContent = SND ? "⏹ " + (EN ? "Stop" : "إيقاف") : "🔊 " + (EN ? "Listen" : "تشغيل التلاوة"); }
+  function sndStop() { if (G.IkAudio) G.IkAudio.stop(); if (SND) { SND = false; hlKey = null; hlClear(); } sndUI(); }
+  /* تبدأ من الآية k وتستمر وتقلب الصفحات حتى الإيقاف؛ one = آية واحدة */
+  function sndPlay(k, one) {
     if (!G.IkAudio) return;
-    var k = list[n], p = k.split(":"), pg = cur;
-    SND = true; sndUI(); hlClear();
-    [].forEach.call(pageEl.querySelectorAll('[data-a="' + k + '"] .qw, .qw[data-a="' + k + '"]'), function (w) { w.classList.add("mq-hlw"); });
-    G.IkAudio.play(recId(), +p[0], +p[1], function (ok) {
-      if (!ok) { sndStop(); toast(EN ? "Couldn't play, check your connection" : "تعذّر تشغيل الصوت، تحقّق من الإنترنت"); }
-      else if (on && cur === pg && n + 1 < list.length) sndPlay(list, n + 1);
-      else sndStop();
+    var p = k.split(":");
+    SND = true; sndUI();
+    G.IkAudio.play(recId(), +p[0], +p[1], function (s) { return QV.SU[s - 1]; }, one, function (s, a) {
+      if (!on) return sndStop();
+      var x = idx(), key = s + ":" + a, pg = pageOfWord(x, x.first[x.keys[key]]);
+      if (pg !== cur) go(pg, key);
+      hlClear();
+      [].forEach.call(pageEl.querySelectorAll('[data-a="' + key + '"] .qw, .qw[data-a="' + key + '"]'), function (w) { w.classList.add("mq-hlw"); });
+      hlKey = key;
+    }, function (ok) {
+      sndStop();
+      if (!ok) toast(EN ? "Couldn't play, check your connection" : "تعذّر تشغيل الصوت، تحقّق من الإنترنت");
     });
   }
+  function sndPageStart() { var x = idx(), i = x.ps[cur - 1]; return x.s[i] + ":" + x.a[i]; }
   function sndInit() {
     var s = g("mqAuR"), b = g("mqAuB");
     if (!G.IkAudio) return;
     G.IkAudio.list().forEach(function (r) { var o = el("option", "", r.name); o.value = r.id; s.appendChild(o); });
     s.value = recId(); sndUI();
     s.onchange = function () { try { localStorage.setItem("mshf_rec", s.value); } catch (e) {} sndStop(); };
-    b.onclick = function () { if (SND) sndStop(); else sndPlay(sndKeys(), 0); };
+    b.onclick = function () { if (SND) sndStop(); else sndPlay(sndPageStart(), false); };
     ov.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-m]"); if (t && t.dataset.m !== "read") sndStop(); }, true);
-    var st = D.createElement("style"); st.textContent = ".mq-au{display:flex;gap:6px;justify-content:center;margin-top:2px;max-width:100%}.mq-au button,.mq-au select{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;min-width:0}.mq.tr .mq-au{display:none}"; D.head.appendChild(st);
+    var st = D.createElement("style"); st.textContent = ".mq-au{display:flex;gap:6px;justify-content:center;margin:0 0 6px;max-width:100%}.mq-au button,.mq-au select{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;min-width:0}.mq.tr .mq-au{display:none}"; D.head.appendChild(st);
   }
   function meta(pg) {
     var s = surahOfPage(idx(), pg), nm = surahName(QV, s);
@@ -1220,7 +1227,7 @@ function tjPaint() {
     var p = el("div", "mq-ask"), b = el("button", "", has ? "★ محفوظة في محفوظاتي" : "☆ أضف إلى محفوظاتي"); p.id = "mqAsk"; p.dir = "rtl"; b.type = "button"; b.disabled = has;
     p.appendChild(el("span", "", label)); p.appendChild(b);
     var pb = el("button", "mq-tfb", "▶ استمع للآية"); pb.type = "button"; p.appendChild(pb);
-    pb.onclick = function () { closeAsk(); sndPlay([k], 0); };
+    pb.onclick = function () { closeAsk(); sndPlay(k, true); };
     var tb = el("button", "mq-tfb", "📖 تفسير الآية"); tb.type = "button"; p.appendChild(tb); ov.appendChild(p);
     tb.onclick = function () { closeAsk(); window.Tafsir.open(ov, k, surahName(QV, +k.split(":")[0])); };
     p.style.left = Math.max(8, Math.min(ov.clientWidth - p.offsetWidth - 8, x - p.offsetWidth / 2)) + "px";

@@ -7,7 +7,7 @@
    أعلام التخزين: mtour1 (الجولة الكاملة)، mintro1 (مقدّمة «الجديد» للمستخدمين القدامى)، mgender1 (سؤال الجنس). */
 (function (G) {
   "use strict";
-  var D = document, EN = G.LANG === "en", KEY = "mintro1", TKEY = "mtour1", NKEY = "mnews8", ZKEY = "mzad1", UKEY = "mupd1";
+  var D = document, EN = G.LANG === "en", KEY = "mintro1", TKEY = "mtour1", NKEY = "mnews8", ZKEY = "mzad1", UKEY = "mupd2";
   function H(a, e) { return EN ? e : a; }
   function $(i) { return D.getElementById(i); }
   function girl() { return !!(G.S && G.S.ch === "girl"); }
@@ -253,9 +253,9 @@
     /* إضافات: سماع الآيات في «مصحفي»، والورد الإضافي والخطة الخاصة في «خريطة الحصاد» */
     var RD = { reader: true, stg: false }, HM = { tab: "map", hv: true, reader: false, stg: false };
     var newM = [
-      st("mush", "جديد: سماع الآيات! تحت اسم السورة والجزء زر «سماع الآية»، " + GN("اضغطه", "اضغطيه") + " فتُتلى آيات الصفحة بالترتيب، واضغط مرة أخرى للإيقاف.", "New: listening! Under the surah and juz, “Listen” plays the verses of the page in order. Tap again to stop.", { sel: "#mqAuB", ctx: RD, wait: 700 }),
+      st("mush", "جديد: التلاوة المتواصلة! في الشريط السفلي زر «تشغيل التلاوة»، " + GN("اضغطه", "اضغطيه") + " فتبدأ التلاوة من أول الصفحة، وتُقلب الصفحات وحدها، وتنتقل من سورة إلى التي بعدها حتى " + GN("تضغط", "تضغطي") + " «إيقاف».", "New: continuous recitation! “Listen” in the bottom bar starts from the top of the page, turns pages for you and moves from surah to surah until you tap “Stop”.", { sel: "#mqAuB", ctx: RD, wait: 700 }),
       st("mush", "ومن هذه القائمة " + GN("تختار", "تختارين") + " الشيخ، وهم شيوخ «اختباري» أنفسهم، ويُحفظ اختيارك. والصوت يحتاج إلى الإنترنت.", "Pick the reciter from this list, the same reciters as in “Test”. Your choice is saved. Audio needs an internet connection.", { sel: "#mqAuR", ctx: RD }),
-      st("mush", "ولسماع آية واحدة: " + GN("اضغط", "اضغطي") + " عليها مطولًا ثم " + GN("اختر", "اختاري") + " «▶ استمع للآية».", "To hear one verse: press and hold it, then choose “Listen to verse”.", { sel: "#mqBd", ctx: RD })
+      st("mush", "ولسماع آية واحدة فقط: " + GN("اضغط", "اضغطي") + " عليها مطولًا ثم " + GN("اختر", "اختاري") + " «▶ استمع للآية».", "To hear one verse: press and hold it, then choose “Listen to verse”.", { sel: "#mqBd", ctx: RD })
     ];
     var newH = [
       st("main", "جديد في «خريطة الحصاد»: بعد إنهاء ورد اليوم يظهر زر «اقرأ وردًا آخر اليوم»، فتزيد في قراءتك متى شئت، ويمكنك إلغاء الورد الإضافي.", "New in the Harvest map: after finishing today's portion, “Read another portion today” appears. You can also cancel the extra portion.", { sel: "#t-map .hv-top", ctx: HM, wait: 600 }),
